@@ -1,6 +1,5 @@
+# Excluded directories
+build/
+
 # Compiled files
-Bardlang-compiler
-!Bardlang-compiler/
-*.out
 *.o
-*.a
