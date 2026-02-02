@@ -26,18 +26,26 @@ namespace Bardlang::Lexing {
             Token getToken();
 
         private:
+            // Token creation:
             Token createToken(TokenType type);
+            Token createSymbol();
+            Token createNumber();
 
             // Lexer state manipulation:
             char consume();
             char skip();
             char peek();
             char peekNext();
+            bool match(char c);
 
+            // Ignored character:
             void skipWhitespace();
             bool skipComment();
             void skipIgnored();
 
+            // Utils:
             static bool isWhitespace(char c);
+            static bool isDigit(char c);
+            static bool isSymbol(char c, bool isFirst = false);
     };
 }

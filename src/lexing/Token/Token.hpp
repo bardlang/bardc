@@ -14,6 +14,23 @@
 
 namespace Bardlang::Lexing {
     enum class TokenType {
+        // Single character:
+        LPAREN,
+        RPAREN,
+        LBRACE,
+        RBRACE,
+        ASSIGN,
+        SEMICOLON,
+
+        // Two-character:
+        OP_EQUALS,
+
+        // Dynamic tokens:
+        SYMBOL,
+        INTEGER_LITERAL,
+        FLOAT_LITERAL,
+
+        // Misc:
         END,
     };
 

@@ -12,6 +12,23 @@
 std::string std::to_string(Bardlang::Lexing::TokenType type)
 {
     switch (type) {
+        // Single character:
+        case Bardlang::Lexing::TokenType::LPAREN: return "LPAREN";
+        case Bardlang::Lexing::TokenType::RPAREN: return "RPAREN";
+        case Bardlang::Lexing::TokenType::LBRACE: return "LBRACE";
+        case Bardlang::Lexing::TokenType::RBRACE: return "RBRACE";
+        case Bardlang::Lexing::TokenType::ASSIGN: return "ASSIGN";
+        case Bardlang::Lexing::TokenType::SEMICOLON: return "SEMICOLON";
+
+        // Two-character:
+        case Bardlang::Lexing::TokenType::OP_EQUALS: return "OP_EQUALS";
+
+        // Dynamic tokens:
+        case Bardlang::Lexing::TokenType::SYMBOL: return "SYMBOL";
+        case Bardlang::Lexing::TokenType::INTEGER_LITERAL: return "INTEGER_LITERAL";
+        case Bardlang::Lexing::TokenType::FLOAT_LITERAL: return "FLOAT_LITERAL";
+
+        // Misc:
         case Bardlang::Lexing::TokenType::END: return "END";
         default: return "<?>";
     }

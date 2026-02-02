@@ -35,12 +35,26 @@ Bardlang::Lexing::Token Bardlang::Lexing::Lexer::getToken()
     skipIgnored();
 
     char current = consume();
-    if (current == '\0')
-        return createToken(TokenType::END);
+
+    switch (current) {
+        case '(': return createToken(TokenType::LPAREN);
+        case ')': return createToken(TokenType::RPAREN);
+        case '{': return createToken(TokenType::LBRACE);
+        case '}': return createToken(TokenType::RBRACE);
+        case ';': return createToken(TokenType::SEMICOLON);
+
+        case '=': return createToken(match('=') ? TokenType::OP_EQUALS : TokenType::ASSIGN);
+
+        case '\0': return createToken(TokenType::END);
+    }
+
+    if (isSymbol(current, true))
+        return createSymbol();
+
+    if (isDigit(current))
+        return createNumber();
 
     throw Exceptions::IllegalCharacterException(current, m_Line, m_Col);
-
-    return createToken(TokenType::END);
 }
 
 /**
@@ -62,6 +76,48 @@ Bardlang::Lexing::Token Bardlang::Lexing::Lexer::createToken(TokenType type)
 
     m_CharBuf.clear();
     return token;
+}
+
+/**
+ * Creates a symbol token out of the
+ * current lexer's state.
+ *
+ * This assumes the first character of
+ * the symbol is already taken care of.
+ */
+Bardlang::Lexing::Token Bardlang::Lexing::Lexer::createSymbol()
+{
+    while (isSymbol(peek())) {
+        consume();
+    }
+
+    return createToken(TokenType::SYMBOL);
+}
+
+/**
+ * Creates either an integer literal or a floating-point
+ * literal, based on the characters it receives.
+ *
+ * This assumes the first character of the
+ * number is already taken care of.
+ */
+Bardlang::Lexing::Token Bardlang::Lexing::Lexer::createNumber()
+{
+    char next = peek();
+    bool hasDot = false;
+
+    while (isDigit(next) || next == '.') {
+        if (next == '.' && hasDot) {
+            throw Exceptions::AmbiguousFloatingDotException(m_Line, m_Col);
+        }
+
+        if (next == '.')
+            hasDot = true;
+
+        consume();
+    }
+
+    return createToken(hasDot ? TokenType::FLOAT_LITERAL : TokenType::INTEGER_LITERAL);
 }
 
 /**
@@ -96,7 +152,7 @@ char Bardlang::Lexing::Lexer::skip()
 
     int next = m_Input.get();
     m_Next = next != EOF
-        ? next
+        ? (char)next
         : '\0';
 
     if (c == '\n') {
@@ -133,6 +189,22 @@ char Bardlang::Lexing::Lexer::peekNext()
 }
 
 /**
+ * Compares the next character from the
+ * input to `c`. If both characters match,
+ * the character is consumed and `true` is
+ * returned. Otherwise, returns `false` and
+ * leaves the lexer's state unchanged.
+ */
+bool Bardlang::Lexing::Lexer::match(char c)
+{
+    if (peek() != c)
+        return false;
+
+    consume();
+    return true;
+}
+
+/**
  * Skips all subsequent whitespace
  * without adding it to the current
  * token's lexeme.
@@ -163,6 +235,8 @@ bool Bardlang::Lexing::Lexer::skipComment()
         next = peek();
     }
 
+    skip();  // skip '\n'
+
     return true;
 }
 
@@ -174,7 +248,7 @@ bool Bardlang::Lexing::Lexer::skipComment()
  */
 void Bardlang::Lexing::Lexer::skipIgnored()
 {
-    while (true) {
+    while (peek() != '\0') {
         skipWhitespace();
         bool wasSkipped = skipComment();
 
@@ -194,4 +268,29 @@ bool Bardlang::Lexing::Lexer::isWhitespace(char c)
         (c == ' ') ||
         (c == '\t') ||
         (c == '\n');
+}
+
+/**
+ * Determines if the given character
+ * represents a digit or not.
+ */
+bool Bardlang::Lexing::Lexer::isDigit(char c)
+{
+    return '0' <= c && c <= '9';
+}
+
+/**
+ * Determines if the given character
+ * is part of a symbol in Bardlang.
+ */
+bool Bardlang::Lexing::Lexer::isSymbol(char c, bool isFirst)
+{
+    if (isFirst && isDigit(c))
+        return false;
+
+    return
+        ('a' <= c && c <= 'z') ||
+        ('A' <= c && c <= 'Z') ||
+        ('0' <= c && c <= '9') ||
+        (c == '_');
 }
