@@ -14,15 +14,20 @@ project(Bardlang-Compiler VERSION 1.0
 set(CMAKE_CXX_STANDARD 20)
 
 # Add custom asan build type to run the address sanitizer:
-if(CMAKE_BUILD_TYPE MATCHES "asan")
+if(CMAKE_BUILD_TYPE MATCHES "Asan")
    set(
       CMAKE_CXX_FLAGS
-      "${CMAKE_CXX_FLAGS} -g -fsanitize=address -DMCS_ASAN_ACTIVE"
+      "${CMAKE_CXX_FLAGS} -g -fsanitize=address"
    )
 endif()
 
 
 add_executable(bardlangc
-   src/main.cpp)
+   src/main.cpp
+   src/exceptions/BaseException/BaseException.cpp
+   src/exceptions/IllegalCharacterException/IllegalCharacterException.cpp
+   src/exceptions/LexerException/LexerException.cpp
+   src/lexing/Lexer/Lexer.cpp
+   src/lexing/Token/Token.cpp)
 
-target_include_directories(bardlangc PUBLIC "../include")
+target_include_directories(bardlangc PUBLIC "include")
