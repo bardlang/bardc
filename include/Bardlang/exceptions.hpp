@@ -1,0 +1,13 @@
+/*
+** EPITECH PROJECT, 2026
+** Project - Bardlang
+** File description:
+** Utility header file
+** for everything related
+** to exceptions
+*/
+
+#pragma once
+
+#include "../../src/exceptions/BaseException/BaseException.hpp"
+#include "../../src/exceptions/LexerException/LexerException.hpp"
