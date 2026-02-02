@@ -1,0 +1,43 @@
+/*
+** EPITECH PROJECT, 2026
+** Project - Bardlang
+** File description:
+** Header file for
+** Lexer class
+*/
+
+#pragma once
+
+#include "../Token/Token.hpp"
+#include <istream>
+
+
+namespace Bardlang::Lexing {
+    class Lexer {
+        std::istream& m_Input;
+        std::string m_CharBuf;
+        std::size_t m_Line;
+        std::size_t m_Col;
+        char m_Next;
+
+        public:
+            Lexer(std::istream& input);
+
+            Token getToken();
+
+        private:
+            Token createToken(TokenType type);
+
+            // Lexer state manipulation:
+            char consume();
+            char skip();
+            char peek();
+            char peekNext();
+
+            void skipWhitespace();
+            bool skipComment();
+            void skipIgnored();
+
+            static bool isWhitespace(char c);
+    };
+}
