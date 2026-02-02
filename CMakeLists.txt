@@ -24,6 +24,7 @@ endif()
 
 add_executable(bardlangc
    src/main.cpp
+   src/exceptions/AmbiguousFloatingDotException/AmbiguousFloatingDotException.cpp
    src/exceptions/BaseException/BaseException.cpp
    src/exceptions/IllegalCharacterException/IllegalCharacterException.cpp
    src/exceptions/LexerException/LexerException.cpp
