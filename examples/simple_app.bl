@@ -1,0 +1,21 @@
+scene main {
+    void init()
+    {
+        int a = 3;
+    }
+
+    void update()
+    {
+
+    }
+
+    void fixedUpdate()
+    {
+
+    }
+
+    void end()
+    {
+
+    }
+}
