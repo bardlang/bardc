@@ -1,0 +1,5 @@
+#+title: Bardlang-compiler
+#+author: chris
+#+date: Mon Feb 02 13:04:16 2026
+
+#+HTML: <img src="https://img.shields.io/badge/Release-v1.0.0-brightgreen">
