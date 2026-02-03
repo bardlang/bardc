@@ -91,7 +91,7 @@ Bardlang::Lexing::Token Bardlang::Lexing::Lexer::createSymbol()
         consume();
     }
 
-    return createToken(TokenType::SYMBOL);
+    return createToken(getKeywordType(m_CharBuf));
 }
 
 /**
@@ -115,6 +115,7 @@ Bardlang::Lexing::Token Bardlang::Lexing::Lexer::createNumber()
             hasDot = true;
 
         consume();
+        next = peek();
     }
 
     return createToken(hasDot ? TokenType::FLOAT_LITERAL : TokenType::INTEGER_LITERAL);
@@ -255,6 +256,41 @@ void Bardlang::Lexing::Lexer::skipIgnored()
         if (!wasSkipped)
             return;
     }
+}
+
+/**
+ * Uses a trie to retrieve the given
+ * identifier's keyword type.
+ *
+ * If the given identifier doesn't correspond
+ * to any keyword type, TokenType::SYMBOL is
+ * returned instead.
+ */
+Bardlang::Lexing::TokenType Bardlang::Lexing::Lexer::getKeywordType(const std::string& identifier)
+{
+    switch (identifier[0]) {
+        case 'b': return matchKeyword(identifier, "break", TokenType::BREAK);
+        case 'c': return matchKeyword(identifier, "continue", TokenType::CONTINUE);
+        case 'e': return matchKeyword(identifier, "else", TokenType::ELSE);
+        case 'f': return matchKeyword(identifier, "for", TokenType::FOR);
+        case 'i': return matchKeyword(identifier, "if", TokenType::IF);
+        case 'r': return matchKeyword(identifier, "return", TokenType::RETURN);
+        case 'w': return matchKeyword(identifier, "while", TokenType::WHILE);
+        default: return TokenType::SYMBOL;
+    }
+}
+
+/**
+ * Returns the specified type if the
+ * identifier matches the specified
+ * reference, or TokenType::SYMBOL
+ * otherwise.
+ */
+Bardlang::Lexing::TokenType Bardlang::Lexing::Lexer::matchKeyword(const std::string& id, std::string_view ref, Bardlang::Lexing::TokenType type)
+{
+    return id != ref
+        ? TokenType::SYMBOL
+        : type;
 }
 
 /**

@@ -44,6 +44,8 @@ namespace Bardlang::Lexing {
             void skipIgnored();
 
             // Utils:
+            static TokenType getKeywordType(const std::string& identifier);
+            static TokenType matchKeyword(const std::string& id, std::string_view ref, TokenType type);
             static bool isWhitespace(char c);
             static bool isDigit(char c);
             static bool isSymbol(char c, bool isFirst = false);
