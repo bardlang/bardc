@@ -9,4 +9,7 @@
 
 #pragma once
 
+#include "../../src/parsing/nodes/Node.hpp"
+#include "../../src/parsing/nodes/ContainerNode/ContainerNode.hpp"
+#include "../../src/parsing/nodes/StringLiteralNode/StringLiteralNode.hpp"
 #include "../../src/parsing/Parser/Parser.hpp"
