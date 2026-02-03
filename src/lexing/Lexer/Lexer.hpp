@@ -29,6 +29,7 @@ namespace Bardlang::Lexing {
             // Token creation:
             Token createToken(TokenType type);
             Token createSymbol();
+            Token createString();
             Token createNumber();
 
             // Lexer state manipulation:

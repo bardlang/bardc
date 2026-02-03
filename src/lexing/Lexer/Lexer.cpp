@@ -45,6 +45,8 @@ Bardlang::Lexing::Token Bardlang::Lexing::Lexer::getToken()
 
         case '=': return createToken(match('=') ? TokenType::OP_EQUALS : TokenType::ASSIGN);
 
+        case '"': return createString();
+
         case '\0': return createToken(TokenType::END);
     }
 
@@ -92,6 +94,30 @@ Bardlang::Lexing::Token Bardlang::Lexing::Lexer::createSymbol()
     }
 
     return createToken(getKeywordType(m_CharBuf));
+}
+
+/**
+ * Creates a string literal token out of
+ * the lexer's current state.
+ *
+ * This assumes the starting quote of the string
+ * is the previously consumed character.
+ */
+Bardlang::Lexing::Token Bardlang::Lexing::Lexer::createString()
+{
+    m_CharBuf.pop_back();  // remove '"' in buffer
+
+    char current = consume();
+    while (current != '"' && current != '\n' && current != '\0') {
+        current = consume();
+    }
+
+    if (current != '"')
+        throw Exceptions::UnmatchedQuotesException('"', m_Line, m_Col);
+
+    m_CharBuf.pop_back();
+
+    return createToken(TokenType::STRING_LITERAL);
 }
 
 /**

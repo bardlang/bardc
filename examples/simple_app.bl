@@ -1,12 +1,12 @@
 scene main {
     void init()
     {
-        int a = 3;
+        string a = "well damn bro";
     }
 
     void update()
     {
-
+        return;
     }
 
     void fixedUpdate()
