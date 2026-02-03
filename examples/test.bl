@@ -2,4 +2,5 @@
 
 string a = "Hello, World";
 int b = 123;
+float c = 12.34;
 "haha";

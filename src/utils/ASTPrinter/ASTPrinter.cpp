@@ -29,6 +29,13 @@ void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::ContainerNode
     m_Depth--;
 }
 
+void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::FloatLiteralNode& node)
+{
+    stream() << "Float: "
+             << std::fixed << std::setprecision(2) << node.value()
+             << "\n";
+}
+
 void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::IntegerLiteralNode& node)
 {
     stream() << "Integer: "
