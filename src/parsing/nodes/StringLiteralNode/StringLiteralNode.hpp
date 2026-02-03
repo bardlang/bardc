@@ -8,11 +8,16 @@
 
 #pragma once
 
-#include "../INode/INode.hpp"
+#include <Bardlang/lexing.hpp>
 
 
 namespace Bardlang::Parsing::Nodes {
-    class StringLiteralNode : public INode {
+    class StringLiteralNode {
+        Lexing::Token m_Token;
 
+        public:
+            StringLiteralNode(Lexing::Token token);
+
+            inline const std::string& value() const { return m_Token.lexeme; }
     };
 }

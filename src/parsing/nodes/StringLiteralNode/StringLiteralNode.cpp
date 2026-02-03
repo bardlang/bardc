@@ -9,7 +9,8 @@
 #include "StringLiteralNode.hpp"
 
 
-Bardlang::Parsing::Nodes::StringLiteralNode::StringLiteralNode()
+Bardlang::Parsing::Nodes::StringLiteralNode::StringLiteralNode(Lexing::Token token)
+    : m_Token(token)
 {
 
 }
