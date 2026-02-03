@@ -14,11 +14,13 @@
 
 namespace Bardlang::Parsing::Nodes {
     class ContainerNode;
+    class FloatLiteralNode;
     class IntegerLiteralNode;
     class StringLiteralNode;
     class VariableAssignmentNode;
 
     using Node = std::variant<ContainerNode,
+                              FloatLiteralNode,
                               IntegerLiteralNode,
                               StringLiteralNode,
                               VariableAssignmentNode>;
