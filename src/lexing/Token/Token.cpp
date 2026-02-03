@@ -23,6 +23,15 @@ std::string std::to_string(Bardlang::Lexing::TokenType type)
         // Two-character:
         case Bardlang::Lexing::TokenType::OP_EQUALS: return "OP_EQUALS";
 
+        // Keywords:
+        case Bardlang::Lexing::TokenType::RETURN: return "RETURN";
+        case Bardlang::Lexing::TokenType::IF: return "IF";
+        case Bardlang::Lexing::TokenType::ELSE: return "ELSE";
+        case Bardlang::Lexing::TokenType::WHILE: return "WHILE";
+        case Bardlang::Lexing::TokenType::FOR: return "FOR";
+        case Bardlang::Lexing::TokenType::CONTINUE: return "CONTINUE";
+        case Bardlang::Lexing::TokenType::BREAK: return "BREAK";
+
         // Dynamic tokens:
         case Bardlang::Lexing::TokenType::SYMBOL: return "SYMBOL";
         case Bardlang::Lexing::TokenType::INTEGER_LITERAL: return "INTEGER_LITERAL";

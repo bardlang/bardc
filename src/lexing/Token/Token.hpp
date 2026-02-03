@@ -25,6 +25,15 @@ namespace Bardlang::Lexing {
         // Two-character:
         OP_EQUALS,
 
+        // Keywords:
+        RETURN,
+        IF,
+        ELSE,
+        WHILE,
+        FOR,
+        CONTINUE,
+        BREAK,
+
         // Dynamic tokens:
         SYMBOL,
         INTEGER_LITERAL,
