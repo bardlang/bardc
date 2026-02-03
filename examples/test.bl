@@ -1,4 +1,5 @@
 ;;;;
 
 string a = "Hello, World";
+int b = 123;
 "haha";

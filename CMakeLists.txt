@@ -33,6 +33,7 @@ add_executable(bardlangc
    src/lexing/Lexer/Lexer.cpp
    src/lexing/Token/Token.cpp
    src/parsing/nodes/ContainerNode/ContainerNode.cpp
+   src/parsing/nodes/IntegerLiteralNode/IntegerLiteralNode.cpp
    src/parsing/nodes/StringLiteralNode/StringLiteralNode.cpp
    src/parsing/nodes/VariableAssignmentNode/VariableAssignmentNode.cpp
    src/parsing/Parser/Parser.cpp

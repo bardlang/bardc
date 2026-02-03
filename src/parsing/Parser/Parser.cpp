@@ -80,6 +80,7 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseSubAtom()
 {
     switch (m_Current.type) {
         case Lexing::TokenType::STRING_LITERAL: return makeSubAtom<Nodes::StringLiteralNode>();
+        case Lexing::TokenType::INTEGER_LITERAL: return makeSubAtom<Nodes::IntegerLiteralNode>();
         default: throw Exceptions::SyntaxError::fromToken(m_Current);
     }
 }
