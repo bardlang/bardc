@@ -20,4 +20,10 @@ namespace Bardlang::Parsing::Nodes {
                               StringLiteralNode>;
 
     using NodePtr = std::unique_ptr<Node>;
+
+    template<class T, class... Args>
+    inline NodePtr makeNodePtr(Args&&... args)
+    {
+        return std::make_unique<Node>(T(args...));
+    }
 }
