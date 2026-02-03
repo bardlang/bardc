@@ -1,0 +1,55 @@
+/*
+** EPITECH PROJECT, 2026
+** Project - Bardlang
+** File description:
+** Implementation for
+** ASTPrinter utility
+*/
+
+#include "ASTPrinter.hpp"
+#include <iomanip>
+
+
+Bardlang::Utils::ASTPrinter::ASTPrinter(std::ostream& stream)
+    : m_Depth(0)
+    , m_Stream(stream)
+{
+
+}
+
+void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::ContainerNode& node)
+{
+    stream() << "Container:\n";
+
+    m_Depth++;
+    for (const auto& subNode : node) {
+        std::visit(*this, *subNode);
+        m_Stream << "\n";
+    }
+    m_Depth--;
+}
+
+void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::StringLiteralNode& node)
+{
+    stream() << "String: "
+             << std::quoted(node.value())
+             << "\n";
+}
+
+void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::VariableAssignmentNode& node)
+{
+    stream() << "Var Assign:\n";
+
+    m_Depth++;
+    stream() << "type: " << std::quoted(node.getType().lexeme) << "\n";
+    stream() << "name: " << std::quoted(node.getIdentifier().lexeme) << "\n";
+    stream() << "value:\n";
+    m_Depth--;
+
+    if (!node.getInitValue())
+        return;
+
+    m_Depth += 2;
+    std::visit(*this, *node.getInitValue());
+    m_Depth -= 2;
+}

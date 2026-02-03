@@ -1,0 +1,31 @@
+/*
+** EPITECH PROJECT, 2026
+** Project - Bardlang
+** File description:
+** Header file for
+** ASTPrinter utility
+*/
+
+#pragma once
+
+#include <Bardlang/parsing.hpp>
+#include <ostream>
+#include <string>
+
+
+namespace Bardlang::Utils {
+    class ASTPrinter {
+        unsigned short m_Depth;
+        std::ostream& m_Stream;
+
+        public:
+            ASTPrinter(std::ostream& stream);
+
+            void operator()(const Bardlang::Parsing::Nodes::ContainerNode& node);
+            void operator()(const Bardlang::Parsing::Nodes::StringLiteralNode& node);
+            void operator()(const Bardlang::Parsing::Nodes::VariableAssignmentNode& node);
+
+        private:
+            inline std::ostream& stream() { return m_Stream << std::string(m_Depth * 2, ' '); }
+    };
+}

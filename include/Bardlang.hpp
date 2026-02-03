@@ -11,3 +11,4 @@
 #include "Bardlang/exceptions.hpp"
 #include "Bardlang/lexing.hpp"
 #include "Bardlang/parsing.hpp"
+#include "Bardlang/utils.hpp"

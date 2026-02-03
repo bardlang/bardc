@@ -35,6 +35,7 @@ add_executable(bardlangc
    src/parsing/nodes/ContainerNode/ContainerNode.cpp
    src/parsing/nodes/StringLiteralNode/StringLiteralNode.cpp
    src/parsing/nodes/VariableAssignmentNode/VariableAssignmentNode.cpp
-   src/parsing/Parser/Parser.cpp)
+   src/parsing/Parser/Parser.cpp
+   src/utils/ASTPrinter/ASTPrinter.cpp)
 
 target_include_directories(bardlangc PUBLIC "include")
