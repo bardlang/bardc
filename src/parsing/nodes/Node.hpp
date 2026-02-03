@@ -15,15 +15,17 @@
 namespace Bardlang::Parsing::Nodes {
     class ContainerNode;
     class StringLiteralNode;
+    class VariableAssignmentNode;
 
     using Node = std::variant<ContainerNode,
-                              StringLiteralNode>;
+                              StringLiteralNode,
+                              VariableAssignmentNode>;
 
     using NodePtr = std::unique_ptr<Node>;
 
-    template<class T, class... Args>
+    template<typename T, typename... Args>
     inline NodePtr makeNodePtr(Args&&... args)
     {
-        return std::make_unique<Node>(T(args...));
+        return std::make_unique<Node>(T(std::forward<Args>(args)...));
     }
 }

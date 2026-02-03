@@ -28,8 +28,13 @@ add_executable(bardlangc
    src/exceptions/BaseException/BaseException.cpp
    src/exceptions/IllegalCharacterException/IllegalCharacterException.cpp
    src/exceptions/LexerException/LexerException.cpp
+   src/exceptions/SyntaxError/SyntaxError.cpp
    src/exceptions/UnmatchedQuotesException/UnmatchedQuotesException.cpp
    src/lexing/Lexer/Lexer.cpp
-   src/lexing/Token/Token.cpp)
+   src/lexing/Token/Token.cpp
+   src/parsing/nodes/ContainerNode/ContainerNode.cpp
+   src/parsing/nodes/StringLiteralNode/StringLiteralNode.cpp
+   src/parsing/nodes/VariableAssignmentNode/VariableAssignmentNode.cpp
+   src/parsing/Parser/Parser.cpp)
 
 target_include_directories(bardlangc PUBLIC "include")

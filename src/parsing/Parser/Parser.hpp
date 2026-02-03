@@ -41,9 +41,20 @@ namespace Bardlang::Parsing {
 
             // Parser state manip:
             void advance();
+
             inline bool match(Lexing::TokenType expected) const { return m_Current.type == expected; }
             inline bool matchNext(Lexing::TokenType expected) const { return m_Next.type == expected; }
             void matchErr(Lexing::TokenType expected);
+
             void skipSemicolons();
+
+            template<typename T>
+            Nodes::NodePtr makeSubAtom()
+            {
+                Nodes::NodePtr ptr = Nodes::makeNodePtr<T>(m_Current);
+                advance();
+
+                return ptr;
+            }
     };
 }

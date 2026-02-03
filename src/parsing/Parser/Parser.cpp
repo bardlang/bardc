@@ -79,16 +79,32 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseAtom()
 Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseSubAtom()
 {
     switch (m_Current.type) {
-        case Lexing::TokenType::STRING_LITERAL: return Nodes::makeNodePtr<Nodes::StringLiteralNode>(m_Current);
+        case Lexing::TokenType::STRING_LITERAL: return makeSubAtom<Nodes::StringLiteralNode>();
         default: throw Exceptions::SyntaxError::fromToken(m_Current);
     }
 }
 
 /* ---------------------------- Implementation ---------------------------- */
 
-Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseVariableAssignments()
+Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseVariableAssignment()
 {
+    Lexing::Token type = m_Current;
+    advance();
 
+    Lexing::Token identifier = m_Current;
+    advance();
+
+    if (!match(Lexing::TokenType::ASSIGN)) {
+        return Nodes::makeNodePtr<Nodes::VariableAssignmentNode>(type, identifier);
+    }
+    advance();
+
+    Nodes::NodePtr initValue = parseExpression();
+
+    matchErr(Lexing::TokenType::SEMICOLON);
+    advance();
+
+    return Nodes::makeNodePtr<Nodes::VariableAssignmentNode>(type, identifier, std::move(initValue));
 }
 
 /* ----------------------------- Parser Utils ----------------------------- */
