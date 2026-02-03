@@ -8,6 +8,7 @@
 
 #pragma once
 
+#include "../nodes/Node.hpp"
 #include <Bardlang/lexing.hpp>
 #include <istream>
 
@@ -16,16 +17,33 @@ namespace Bardlang::Parsing {
     class Parser {
         Lexing::Lexer m_Lexer;
         Lexing::Token m_Current;
+        Lexing::Token m_Next;
 
         public:
             Parser(std::istream& input);
 
-            void parse();
+            Nodes::NodePtr parse();
+            inline bool eof() const { return m_Current.type == Lexing::TokenType::END; }
 
         private:
             // Grammar:
+            Nodes::NodePtr parseProgram();
+            Nodes::NodePtr parseStatement();
+            Nodes::NodePtr parseExpression();
+            Nodes::NodePtr parseLogicalOperation();
+            Nodes::NodePtr parseTerm();
+            Nodes::NodePtr parseFactor();
+            Nodes::NodePtr parseAtom();
+            Nodes::NodePtr parseSubAtom();
+
+            // Implementation:
+            Nodes::NodePtr parseVariableAssignment();
 
             // Parser state manip:
             void advance();
+            inline bool match(Lexing::TokenType expected) const { return m_Current.type == expected; }
+            inline bool matchNext(Lexing::TokenType expected) const { return m_Next.type == expected; }
+            void matchErr(Lexing::TokenType expected);
+            void skipSemicolons();
     };
 }

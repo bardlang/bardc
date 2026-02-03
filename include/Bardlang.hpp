@@ -8,7 +8,6 @@
 
 #pragma once
 
-#include "Bardlang/compiling.hpp"
 #include "Bardlang/exceptions.hpp"
 #include "Bardlang/lexing.hpp"
 #include "Bardlang/parsing.hpp"
