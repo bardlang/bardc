@@ -23,5 +23,8 @@ namespace Bardlang::Parsing::Nodes {
 
             std::vector<NodePtr>::iterator begin();
             std::vector<NodePtr>::iterator end();
+
+            std::vector<NodePtr>::const_iterator begin() const;
+            std::vector<NodePtr>::const_iterator end() const;
     };
 }

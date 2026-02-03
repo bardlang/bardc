@@ -46,3 +46,21 @@ std::vector<Bardlang::Parsing::Nodes::NodePtr>::iterator Bardlang::Parsing::Node
 {
     return m_Nodes.end();
 }
+
+/**
+ * Note:
+ * Don't inline. Same reason as for pushNode().
+ */
+std::vector<Bardlang::Parsing::Nodes::NodePtr>::const_iterator Bardlang::Parsing::Nodes::ContainerNode::begin() const
+{
+    return m_Nodes.begin();
+}
+
+/**
+ * Note:
+ * Don't inline. Same reason as for pushNode().
+ */
+std::vector<Bardlang::Parsing::Nodes::NodePtr>::const_iterator Bardlang::Parsing::Nodes::ContainerNode::end() const
+{
+    return m_Nodes.end();
+}
