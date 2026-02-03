@@ -38,6 +38,7 @@ namespace Bardlang::Lexing {
         SYMBOL,
         INTEGER_LITERAL,
         FLOAT_LITERAL,
+        STRING_LITERAL,
 
         // Misc:
         END,

@@ -36,6 +36,7 @@ std::string std::to_string(Bardlang::Lexing::TokenType type)
         case Bardlang::Lexing::TokenType::SYMBOL: return "SYMBOL";
         case Bardlang::Lexing::TokenType::INTEGER_LITERAL: return "INTEGER_LITERAL";
         case Bardlang::Lexing::TokenType::FLOAT_LITERAL: return "FLOAT_LITERAL";
+        case Bardlang::Lexing::TokenType::STRING_LITERAL: return "STRING_LITERAL";
 
         // Misc:
         case Bardlang::Lexing::TokenType::END: return "END";
