@@ -31,6 +31,7 @@ std::string std::to_string(Bardlang::Lexing::TokenType type)
         case Bardlang::Lexing::TokenType::FOR: return "FOR";
         case Bardlang::Lexing::TokenType::CONTINUE: return "CONTINUE";
         case Bardlang::Lexing::TokenType::BREAK: return "BREAK";
+        case Bardlang::Lexing::TokenType::SCENE: return "SCENE";
 
         // Dynamic tokens:
         case Bardlang::Lexing::TokenType::SYMBOL: return "SYMBOL";

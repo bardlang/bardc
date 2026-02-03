@@ -301,6 +301,7 @@ Bardlang::Lexing::TokenType Bardlang::Lexing::Lexer::getKeywordType(const std::s
         case 'f': return matchKeyword(identifier, "for", TokenType::FOR);
         case 'i': return matchKeyword(identifier, "if", TokenType::IF);
         case 'r': return matchKeyword(identifier, "return", TokenType::RETURN);
+        case 's': return matchKeyword(identifier, "scene", TokenType::SCENE);
         case 'w': return matchKeyword(identifier, "while", TokenType::WHILE);
         default: return TokenType::SYMBOL;
     }

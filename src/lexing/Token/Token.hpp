@@ -33,6 +33,7 @@ namespace Bardlang::Lexing {
         FOR,
         CONTINUE,
         BREAK,
+        SCENE,
 
         // Dynamic tokens:
         SYMBOL,
