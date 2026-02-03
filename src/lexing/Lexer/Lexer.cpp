@@ -37,11 +37,16 @@ Bardlang::Lexing::Token Bardlang::Lexing::Lexer::getToken()
     char current = consume();
 
     switch (current) {
+        case ';': return createToken(TokenType::SEMICOLON);
         case '(': return createToken(TokenType::LPAREN);
         case ')': return createToken(TokenType::RPAREN);
         case '{': return createToken(TokenType::LBRACE);
         case '}': return createToken(TokenType::RBRACE);
-        case ';': return createToken(TokenType::SEMICOLON);
+        case '+': return createToken(TokenType::OP_ADD);
+        case '-': return createToken(TokenType::OP_SUB);
+        case '*': return createToken(TokenType::OP_MUL);
+        case '/': return createToken(TokenType::OP_DIV);
+        case '%': return createToken(TokenType::OP_MOD);
 
         case '=': return createToken(match('=') ? TokenType::OP_EQUALS : TokenType::ASSIGN);
 

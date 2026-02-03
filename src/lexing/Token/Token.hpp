@@ -15,12 +15,17 @@
 namespace Bardlang::Lexing {
     enum class TokenType {
         // Single character:
+        SEMICOLON,
         LPAREN,
         RPAREN,
         LBRACE,
         RBRACE,
         ASSIGN,
-        SEMICOLON,
+        OP_ADD,
+        OP_SUB,
+        OP_MUL,
+        OP_DIV,
+        OP_MOD,
 
         // Two-character:
         OP_EQUALS,
