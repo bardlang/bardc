@@ -127,7 +127,19 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseUnaryOperation
 
 Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseAtom()
 {
-    return parseSubAtom();
+    return parseAtom(parseSubAtom());
+}
+
+Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseAtom(Nodes::NodePtr&& atom)
+{
+    switch (m_Current.type) {
+        case Lexing::TokenType::LPAREN: {
+            Nodes::NodePtr fncCall = parseFunctionCall(std::move(atom));
+            return parseAtom(std::move(fncCall));
+        }
+
+        default: return atom;
+    }
 }
 
 Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseSubAtom()
@@ -264,6 +276,38 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseFunctionDefini
 
     return Nodes::makeNodePtr<Nodes::FunctionDefinitionNode>(
         type, name, std::move(body)
+    );
+}
+
+/**
+ * Parses a function call.
+ *
+ * Grammar:
+ * args := <expr> "," <args>
+ *      |  <expr>
+ * fnc call := <atom> "(" <args>? ")"
+ */
+Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseFunctionCall(Nodes::NodePtr&& fnc)
+{
+    matchErr(Lexing::TokenType::LPAREN);
+    advance();
+
+    std::vector<Nodes::NodePtr> args;
+
+    if (!match(Lexing::TokenType::RPAREN)) {
+        args.push_back(parseExpression());
+    }
+
+    while (match(Lexing::TokenType::COMMA)) {
+        advance();
+        args.push_back(parseExpression());
+    }
+
+    matchErr(Lexing::TokenType::RPAREN);
+    advance();
+
+    return Nodes::makeNodePtr<Nodes::FunctionCallNode>(
+        std::move(fnc), std::move(args)
     );
 }
 

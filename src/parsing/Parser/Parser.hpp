@@ -38,6 +38,7 @@ namespace Bardlang::Parsing {
             Nodes::NodePtr parseFactor();
             Nodes::NodePtr parseUnaryOperation();
             Nodes::NodePtr parseAtom();
+            Nodes::NodePtr parseAtom(Nodes::NodePtr&& atom);
             Nodes::NodePtr parseSubAtom();
 
             // Implementation:
@@ -45,6 +46,7 @@ namespace Bardlang::Parsing {
             Nodes::NodePtr parseBinaryOperation(std::function<Nodes::NodePtr()> parseOperand, const std::vector<Lexing::TokenType>& allowedOps);
             Nodes::NodePtr parseVariableAssignment();
             Nodes::NodePtr parseFunctionDefinition();
+            Nodes::NodePtr parseFunctionCall(Nodes::NodePtr&& node);
 
             // Parser state manip:
             void advance();
