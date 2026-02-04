@@ -19,7 +19,7 @@ Bardlang::Utils::ASTPrinter::ASTPrinter(std::ostream& stream)
 
 void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::BinaryOperationNode& node)
 {
-    stream() << "Binary Operation:\n";
+    stream() << "Binary Operation: " << node.op().lexeme << "\n";
 
     m_Depth++;
 
@@ -27,8 +27,6 @@ void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::BinaryOperati
     m_Depth++;
     std::visit(*this, *node.left());
     m_Depth--;
-
-    stream() << "OP: " << node.op().lexeme << "\n";
 
     stream() << "RHS:\n";
     m_Depth++;
@@ -69,6 +67,15 @@ void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::StringLiteral
     stream() << "String: "
              << std::quoted(node.value())
              << "\n";
+}
+
+void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::UnaryOperationNode& node)
+{
+    stream() << "Unary Operation: " << node.op().lexeme << "\n";
+
+    m_Depth++;
+    std::visit(*this, node.value());
+    m_Depth--;
 }
 
 void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::VariableAssignmentNode& node)
