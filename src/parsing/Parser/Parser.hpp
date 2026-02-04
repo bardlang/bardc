@@ -24,12 +24,14 @@ namespace Bardlang::Parsing {
             Parser(std::istream& input);
 
             Nodes::NodePtr parse();
+
             inline bool eof() const { return m_Current.type == Lexing::TokenType::END; }
 
         private:
             // Grammar:
             Nodes::NodePtr parseProgram();
             Nodes::NodePtr parseStatement();
+            Nodes::NodePtr parseStatementBlock();
             Nodes::NodePtr parseExpression();
             Nodes::NodePtr parseComparisonOperation();
             Nodes::NodePtr parseBooleanOperation();
@@ -40,6 +42,7 @@ namespace Bardlang::Parsing {
             Nodes::NodePtr parseSubAtom();
 
             // Implementation:
+            Nodes::NodePtr parseStatementGroup(Lexing::TokenType endCondition);
             Nodes::NodePtr parseBinaryOperation(std::function<Nodes::NodePtr()> parseOperand, const std::vector<Lexing::TokenType>& allowedOps);
             Nodes::NodePtr parseVariableAssignment();
 

@@ -26,34 +26,52 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parse()
 
 /* -------------------------------- Grammar ------------------------------- */
 
+/**
+ * Parses a program.
+ *
+ * Grammar:
+ * [ ";"* <stmt> ]*
+ */
 Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseProgram()
 {
-    Nodes::NodePtr node = Nodes::makeNodePtr<Nodes::ContainerNode>();
-    Nodes::ContainerNode& programNodes = std::get<Nodes::ContainerNode>(*node);
-
-    while (true) {
-        skipSemicolons();
-        if (eof())
-            break;
-
-        Nodes::NodePtr stmt = parseStatement();
-        matchErr(Lexing::TokenType::SEMICOLON);
-
-        programNodes.pushNode(std::move(stmt));
-    }
-
-    return node;
+    return parseStatementGroup(Lexing::TokenType::END);
 }
 
+/**
+ * Parses a statement.
+ *
+ * Grammar:
+ * <var assign>
+ * <stmt block>
+ */
 Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseStatement()
 {
     switch (m_Current.type) {
         case Lexing::TokenType::SYMBOL: return matchNext(Lexing::TokenType::SYMBOL)
             ? parseVariableAssignment()
-            : parseExpression();
+            : parseStatementBlock();
 
-        default: return parseExpression();
+        default: return parseStatementBlock();
     }
+}
+
+/**
+ * Parses a statement block.
+ *
+ * Grammar:
+ * "{" [ ";"* <stmt> ]* "}"
+ * <expr>
+ */
+Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseStatementBlock()
+{
+    if (!match(Lexing::TokenType::LBRACE))
+        return parseExpression();
+
+    advance();  // skip "{"
+    Nodes::NodePtr block = parseStatementGroup(Lexing::TokenType::RBRACE);
+    advance();  // skip "}"
+
+    return block;
 }
 
 Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseExpression()
@@ -137,6 +155,29 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseSubAtom()
 /* ---------------------------- Implementation ---------------------------- */
 
 /**
+ * Parses a sequence of statements until
+ * the given end token type is reached.
+ */
+Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseStatementGroup(Lexing::TokenType endCondition)
+{
+    Nodes::NodePtr node = Nodes::makeNodePtr<Nodes::ContainerNode>();
+    Nodes::ContainerNode& programNodes = std::get<Nodes::ContainerNode>(*node);
+
+    while (true) {
+        skipSemicolons();
+        if (match(endCondition))
+            break;
+
+        if (eof())
+            throw Exceptions::SyntaxError::fromToken(m_Current, endCondition);
+
+        programNodes.pushNode(parseStatement());
+    }
+
+    return node;
+}
+
+/**
  * Parses a binary operation.
  *
  * Grammar:
@@ -183,6 +224,9 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseVariableAssign
     advance();
 
     Nodes::NodePtr initValue = parseExpression();
+
+    matchErr(Lexing::TokenType::SEMICOLON);
+    advance();
 
     return Nodes::makeNodePtr<Nodes::VariableAssignmentNode>(type, identifier, std::move(initValue));
 }
