@@ -20,6 +20,7 @@ namespace Bardlang::Lexing {
         RPAREN,     // i.e. ')'
         LBRACE,     // i.e. '{'
         RBRACE,     // i.e. '}'
+        COMMA,      // i.e. ','
         ASSIGN,     // i.e. '='
         OP_ADD,     // i.e. '+'
         OP_SUB,     // i.e. '-'
@@ -47,13 +48,13 @@ namespace Bardlang::Lexing {
         SCENE,
 
         // Dynamic tokens:
-        SYMBOL,
-        INTEGER_LITERAL,
-        FLOAT_LITERAL,
-        STRING_LITERAL,
+        SYMBOL,           // e.g. `variableName`
+        INTEGER_LITERAL,  // e.g. `3`
+        FLOAT_LITERAL,    // e.g. `3.2`
+        STRING_LITERAL,   // e.g. `"Hello, World!"`
 
         // Misc:
-        END,
+        END,  // end of input
     };
 
     struct Token {

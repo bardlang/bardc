@@ -18,6 +18,7 @@ std::string std::to_string(Bardlang::Lexing::TokenType type)
         case Bardlang::Lexing::TokenType::RPAREN: return "RPAREN";
         case Bardlang::Lexing::TokenType::LBRACE: return "LBRACE";
         case Bardlang::Lexing::TokenType::RBRACE: return "RBRACE";
+        case Bardlang::Lexing::TokenType::COMMA: return "COMMA";
         case Bardlang::Lexing::TokenType::ASSIGN: return "ASSIGN";
         case Bardlang::Lexing::TokenType::OP_ADD: return "OP_ADD";
         case Bardlang::Lexing::TokenType::OP_SUB: return "OP_SUB";

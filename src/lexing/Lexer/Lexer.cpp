@@ -42,6 +42,7 @@ Bardlang::Lexing::Token Bardlang::Lexing::Lexer::getToken()
         case ')': return createToken(TokenType::RPAREN);
         case '{': return createToken(TokenType::LBRACE);
         case '}': return createToken(TokenType::RBRACE);
+        case ',': return createToken(TokenType::COMMA);
         case '+': return createToken(TokenType::OP_ADD);
         case '-': return createToken(TokenType::OP_SUB);
         case '*': return createToken(TokenType::OP_MUL);
