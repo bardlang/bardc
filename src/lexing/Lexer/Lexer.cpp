@@ -49,6 +49,9 @@ Bardlang::Lexing::Token Bardlang::Lexing::Lexer::getToken()
         case '%': return createToken(TokenType::OP_MOD);
 
         case '=': return createToken(match('=') ? TokenType::OP_EQUALS : TokenType::ASSIGN);
+        case '!': return createToken(match('=') ? TokenType::OP_NEQUALS : TokenType::OP_NOT);
+        case '<': return createToken(match('=') ? TokenType::OP_LT_EQ : TokenType::OP_LT);
+        case '>': return createToken(match('=') ? TokenType::OP_GT_EQ : TokenType::OP_GT);
 
         case '"': return createString();
 

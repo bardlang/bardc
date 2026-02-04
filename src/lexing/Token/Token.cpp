@@ -24,9 +24,14 @@ std::string std::to_string(Bardlang::Lexing::TokenType type)
         case Bardlang::Lexing::TokenType::OP_MUL: return "OP_MUL";
         case Bardlang::Lexing::TokenType::OP_DIV: return "OP_DIV";
         case Bardlang::Lexing::TokenType::OP_MOD: return "OP_MOD";
+        case Bardlang::Lexing::TokenType::OP_LT: return "OP_LT";
+        case Bardlang::Lexing::TokenType::OP_GT: return "OP_GT";
 
         // Two-character:
         case Bardlang::Lexing::TokenType::OP_EQUALS: return "OP_EQUALS";
+        case Bardlang::Lexing::TokenType::OP_NEQUALS: return "OP_NEQUALS";
+        case Bardlang::Lexing::TokenType::OP_LT_EQ: return "OP_LT_EQ";
+        case Bardlang::Lexing::TokenType::OP_GT_EQ: return "OP_GT_EQ";
 
         // Keywords:
         case Bardlang::Lexing::TokenType::RETURN: return "RETURN";

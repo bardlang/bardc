@@ -15,20 +15,26 @@
 namespace Bardlang::Lexing {
     enum class TokenType {
         // Single character:
-        SEMICOLON,
-        LPAREN,
-        RPAREN,
-        LBRACE,
-        RBRACE,
-        ASSIGN,
-        OP_ADD,
-        OP_SUB,
-        OP_MUL,
-        OP_DIV,
-        OP_MOD,
+        SEMICOLON,  // i.e. ';'
+        LPAREN,     // i.e. '('
+        RPAREN,     // i.e. ')'
+        LBRACE,     // i.e. '{'
+        RBRACE,     // i.e. '}'
+        ASSIGN,     // i.e. '='
+        OP_ADD,     // i.e. '+'
+        OP_SUB,     // i.e. '-'
+        OP_MUL,     // i.e. '*'
+        OP_DIV,     // i.e. '/'
+        OP_MOD,     // i.e. '%'
+        OP_NOT,     // i.e. '!'
+        OP_LT,      // i.e. '<'
+        OP_GT,      // i.e. '>'
 
         // Two-character:
-        OP_EQUALS,
+        OP_EQUALS,   // i.e. "=="
+        OP_NEQUALS,  // i.e. "!="
+        OP_LT_EQ,    // i.e. "<="
+        OP_GT_EQ,    // i.e. ">="
 
         // Keywords:
         RETURN,
