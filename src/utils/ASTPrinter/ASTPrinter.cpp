@@ -55,6 +55,20 @@ void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::FloatLiteralN
              << "\n";
 }
 
+void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::FunctionDefinitionNode& node)
+{
+    stream() << "Function: " << std::quoted(node.getName().lexeme) << "\n";
+
+    m_Depth++;
+
+    stream() << "body:\n";
+    m_Depth++;
+    std::visit(*this, node.getDefinition());
+    m_Depth--;
+
+    m_Depth--;
+}
+
 void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::IntegerLiteralNode& node)
 {
     stream() << "Integer: "
