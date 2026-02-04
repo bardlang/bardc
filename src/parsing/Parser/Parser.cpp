@@ -136,6 +136,7 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseSubAtom()
         case Lexing::TokenType::STRING_LITERAL: return makeSubAtom<Nodes::StringLiteralNode>();
         case Lexing::TokenType::INTEGER_LITERAL: return makeSubAtom<Nodes::IntegerLiteralNode>();
         case Lexing::TokenType::FLOAT_LITERAL: return makeSubAtom<Nodes::FloatLiteralNode>();
+        case Lexing::TokenType::SYMBOL: return makeSubAtom<Nodes::VariableAccessNode>();
         case Lexing::TokenType::LPAREN: {
             advance();
             Nodes::NodePtr expr = parseExpression();

@@ -1,5 +1,5 @@
 int main()
 {
     int val = 3 + 2 + 1;
-    string txt = "Well damn bro";
+    string txt = "Well damn bro" + val;
 }
