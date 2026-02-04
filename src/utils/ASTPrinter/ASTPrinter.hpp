@@ -21,6 +21,7 @@ namespace Bardlang::Utils {
         public:
             ASTPrinter(std::ostream& stream);
 
+            void operator()(const Bardlang::Parsing::Nodes::BinaryOperationNode& node);
             void operator()(const Bardlang::Parsing::Nodes::ContainerNode& node);
             void operator()(const Bardlang::Parsing::Nodes::FloatLiteralNode& node);
             void operator()(const Bardlang::Parsing::Nodes::IntegerLiteralNode& node);

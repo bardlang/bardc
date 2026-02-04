@@ -17,6 +17,27 @@ Bardlang::Utils::ASTPrinter::ASTPrinter(std::ostream& stream)
 
 }
 
+void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::BinaryOperationNode& node)
+{
+    stream() << "Binary Operation:\n";
+
+    m_Depth++;
+
+    stream() << "LHS:\n";
+    m_Depth++;
+    std::visit(*this, *node.left());
+    m_Depth--;
+
+    stream() << "OP: " << node.op().lexeme << "\n";
+
+    stream() << "RHS:\n";
+    m_Depth++;
+    std::visit(*this, *node.right());
+    m_Depth--;
+
+    m_Depth--;
+}
+
 void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::ContainerNode& node)
 {
     stream() << "Container:\n";
