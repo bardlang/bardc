@@ -16,7 +16,10 @@ Bardlang::Parsing::Parser::Parser(std::istream& input)
     : m_Lexer(input)
 {
     m_Current = m_Lexer.getToken();
-    m_Next = m_Lexer.getToken();
+
+    for (auto& slot : m_Lookahead) {
+        slot = m_Lexer.getToken();
+    }
 }
 
 Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parse()
@@ -30,7 +33,7 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parse()
  * Parses a program.
  *
  * Grammar:
- * [ ";"* <stmt> ]*
+ * program := [ ";"* <stmt> ]*
  */
 Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseProgram()
 {
@@ -41,13 +44,22 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseProgram()
  * Parses a statement.
  *
  * Grammar:
- * <var assign>
- * <stmt block>
+ * stmt := <var assign>
+ *      |  <stmt block>
  */
 Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseStatement()
 {
     switch (m_Current.type) {
-        case Lexing::TokenType::SYMBOL: return matchNext(Lexing::TokenType::SYMBOL)
+        case Lexing::TokenType::SYMBOL: {
+            if (!matchNext(Lexing::TokenType::SYMBOL))
+                return parseStatementBlock();
+
+            return match(2, Lexing::TokenType::LPAREN)
+                ? parseFunctionDefinition()
+                : parseVariableAssignment();
+        }
+
+            return matchNext(Lexing::TokenType::SYMBOL)
             ? parseVariableAssignment()
             : parseStatementBlock();
 
@@ -59,8 +71,8 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseStatement()
  * Parses a statement block.
  *
  * Grammar:
- * "{" [ ";"* <stmt> ]* "}"
- * <expr>
+ * stmt block := "{" [ ";"* <stmt> ]* "}"
+ *            |  <expr>
  */
 Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseStatementBlock()
 {
@@ -201,7 +213,6 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseBinaryOperatio
     return lhs;
 }
 
-
 /**
  * Parses a variable assignment.
  *
@@ -231,6 +242,44 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseVariableAssign
     return Nodes::makeNodePtr<Nodes::VariableAssignmentNode>(type, identifier, std::move(initValue));
 }
 
+/**
+ * Parses a function definition.
+ *
+ * Grammar:
+ * params := <symbol> <symbol> "," <params>
+ *        |  <symbol> <symbol>
+ *
+ * fnc def := <symbol> <symbol> "(" <params>? ")" "{" [";"* <stmt>]* "}"
+ *
+ * Example:
+ * int main() { return 5; }
+ */
+Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseFunctionDefinition()
+{
+    Lexing::Token type = m_Current;
+    advance();
+
+    Lexing::Token name = m_Current;
+    advance();
+
+    matchErr(Lexing::TokenType::LPAREN);
+    advance();
+
+    // TODO: parse params
+
+    matchErr(Lexing::TokenType::RPAREN);
+    advance();
+
+    matchErr(Lexing::TokenType::LBRACE);
+    advance();  // skip '{'
+    Nodes::NodePtr body = parseStatementGroup(Lexing::TokenType::RBRACE);
+    advance();  // skip '}'
+
+    return Nodes::makeNodePtr<Nodes::FunctionDefinitionNode>(
+        type, name, std::move(body)
+    );
+}
+
 /* ----------------------------- Parser Utils ----------------------------- */
 
 /**
@@ -239,8 +288,27 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseVariableAssign
  */
 void Bardlang::Parsing::Parser::advance()
 {
-    m_Current = m_Next;
-    m_Next = m_Lexer.getToken();
+    m_Current = m_Lookahead[0];
+
+    for (std::size_t i = 0; i < m_Lookahead.size() - 1; i++) {
+        m_Lookahead[i] = m_Lookahead[i + 1];
+    }
+
+    m_Lookahead.back() = m_Lexer.getToken();
+}
+
+/**
+ * Determines if the token at the specified
+ * lookahead matches the expected token.
+ *
+ * Returns `true` if they match and `false`
+ * if not.
+ */
+bool Bardlang::Parsing::Parser::match(std::size_t offset, Lexing::TokenType expected) const
+{
+    return offset > 0
+        ? m_Lookahead[offset - 1].type == expected
+        : m_Current.type == expected;
 }
 
 /**

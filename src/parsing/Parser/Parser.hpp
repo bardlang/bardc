@@ -18,7 +18,7 @@ namespace Bardlang::Parsing {
     class Parser {
         Lexing::Lexer m_Lexer;
         Lexing::Token m_Current;
-        Lexing::Token m_Next;
+        std::array<Lexing::Token, 2> m_Lookahead;  // note: lookahead must be >0
 
         public:
             Parser(std::istream& input);
@@ -45,12 +45,14 @@ namespace Bardlang::Parsing {
             Nodes::NodePtr parseStatementGroup(Lexing::TokenType endCondition);
             Nodes::NodePtr parseBinaryOperation(std::function<Nodes::NodePtr()> parseOperand, const std::vector<Lexing::TokenType>& allowedOps);
             Nodes::NodePtr parseVariableAssignment();
+            Nodes::NodePtr parseFunctionDefinition();
 
             // Parser state manip:
             void advance();
 
-            inline bool match(Lexing::TokenType expected) const { return m_Current.type == expected; }
-            inline bool matchNext(Lexing::TokenType expected) const { return m_Next.type == expected; }
+            bool match(std::size_t lookahead, Lexing::TokenType expected) const;
+            inline bool match(Lexing::TokenType expected) const { return match(0, expected); }
+            inline bool matchNext(Lexing::TokenType expected) const { return match(1, expected); }
             bool matchAny(const std::vector<Lexing::TokenType>& expectedTypes) const;
 
             void matchErr(Lexing::TokenType expected);
