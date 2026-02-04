@@ -1,0 +1,12 @@
+/*
+** EPITECH PROJECT, 2026
+** Project - Bardlang
+** File description:
+** Utility header file for
+** everything related to
+** compiling
+*/
+
+#pragma once
+
+#include "../../src/compiling/Compiler/Compiler.hpp"

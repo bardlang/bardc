@@ -15,12 +15,10 @@ void run(int argc, char *argv[])
         throw std::runtime_error("invalid argument count");
     }
 
+    Bardlang::Compiling::Compiler compiler;
+
     std::ifstream input(argv[1]);
-    Bardlang::Parsing::Parser parser(input);
-
-    auto ast = parser.parse();
-
-    std::visit(Bardlang::Utils::ASTPrinter(std::cout), *ast);
+    compiler.compile(input);
 }
 
 std::string_view basename(std::string_view path)
