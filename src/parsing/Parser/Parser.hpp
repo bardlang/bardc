@@ -10,6 +10,7 @@
 
 #include "../nodes/Node.hpp"
 #include <Bardlang/lexing.hpp>
+#include <functional>
 #include <istream>
 
 
@@ -37,6 +38,7 @@ namespace Bardlang::Parsing {
             Nodes::NodePtr parseSubAtom();
 
             // Implementation:
+            Nodes::NodePtr parseBinaryOperation(std::function<Nodes::NodePtr()> parseOperand, const std::vector<Lexing::TokenType>& allowedOps);
             Nodes::NodePtr parseVariableAssignment();
 
             // Parser state manip:
@@ -44,6 +46,8 @@ namespace Bardlang::Parsing {
 
             inline bool match(Lexing::TokenType expected) const { return m_Current.type == expected; }
             inline bool matchNext(Lexing::TokenType expected) const { return m_Next.type == expected; }
+            bool matchAny(const std::vector<Lexing::TokenType>& expectedTypes) const;
+
             void matchErr(Lexing::TokenType expected);
 
             void skipSemicolons();

@@ -9,6 +9,7 @@
 #include "Parser.hpp"
 #include <Bardlang/parsing.hpp>
 #include <Bardlang/exceptions.hpp>
+#include <algorithm>
 
 
 Bardlang::Parsing::Parser::Parser(std::istream& input)
@@ -35,7 +36,10 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseProgram()
         if (eof())
             break;
 
-        programNodes.pushNode(parseStatement());
+        Nodes::NodePtr stmt = parseStatement();
+        matchErr(Lexing::TokenType::SEMICOLON);
+
+        programNodes.pushNode(std::move(stmt));
     }
 
     return node;
@@ -47,6 +51,7 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseStatement()
         case Lexing::TokenType::SYMBOL: return matchNext(Lexing::TokenType::SYMBOL)
             ? parseVariableAssignment()
             : parseExpression();
+
         default: return parseExpression();
     }
 }
@@ -63,12 +68,18 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseLogicalOperati
 
 Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseTerm()
 {
-    return parseFactor();
+    return parseBinaryOperation(
+        [this](){ return this->parseFactor(); },
+        { Lexing::TokenType::OP_ADD, Lexing::TokenType::OP_SUB }
+    );
 }
 
 Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseFactor()
 {
-    return parseAtom();
+    return parseBinaryOperation(
+        [this](){ return this->parseAtom(); },
+        { Lexing::TokenType::OP_MUL, Lexing::TokenType::OP_DIV, Lexing::TokenType::OP_MOD }
+    );
 }
 
 Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseAtom()
@@ -88,6 +99,40 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseSubAtom()
 
 /* ---------------------------- Implementation ---------------------------- */
 
+/**
+ * Parses a binary operation.
+ *
+ * Grammar:
+ * <operand> [<operator> <operand>]*
+ *
+ * Example:
+ * 5 + 3
+ */
+Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseBinaryOperation(std::function<Nodes::NodePtr()> parseOperand, const std::vector<Lexing::TokenType>& allowedOps)
+{
+    Nodes::NodePtr lhs = parseOperand();
+
+    while (matchAny(allowedOps)) {
+        Lexing::Token op = m_Current;
+        advance();
+
+        Nodes::NodePtr rhs = parseOperand();
+        lhs = Nodes::makeNodePtr<Nodes::BinaryOperationNode>(op, std::move(lhs), std::move(rhs));
+    }
+
+    return lhs;
+}
+
+
+/**
+ * Parses a variable assignment.
+ *
+ * Grammar:
+ * <symbol> <symbol> "=" <expr> ";"
+ *
+ * Example:
+ * string text = "Hello, World!";
+ */
 Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseVariableAssignment()
 {
     Lexing::Token type = m_Current;
@@ -96,15 +141,11 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseVariableAssign
     Lexing::Token identifier = m_Current;
     advance();
 
-    if (!match(Lexing::TokenType::ASSIGN)) {
+    if (!match(Lexing::TokenType::ASSIGN))
         return Nodes::makeNodePtr<Nodes::VariableAssignmentNode>(type, identifier);
-    }
     advance();
 
     Nodes::NodePtr initValue = parseExpression();
-
-    matchErr(Lexing::TokenType::SEMICOLON);
-    advance();
 
     return Nodes::makeNodePtr<Nodes::VariableAssignmentNode>(type, identifier, std::move(initValue));
 }
@@ -119,6 +160,23 @@ void Bardlang::Parsing::Parser::advance()
 {
     m_Current = m_Next;
     m_Next = m_Lexer.getToken();
+}
+
+/**
+ * Matches any of the specified token
+ * types, returning true if the current
+ * token matches any of the specified tokens,
+ * and false otherwise.
+ */
+bool Bardlang::Parsing::Parser::matchAny(const std::vector<Lexing::TokenType>& expectedTypes) const
+{
+    auto endIter = expectedTypes.end();
+
+    return std::find(
+        expectedTypes.begin(),
+        endIter,
+        m_Current.type
+    ) != endIter;
 }
 
 /**
