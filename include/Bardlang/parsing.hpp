@@ -14,6 +14,7 @@
 #include "../../src/parsing/nodes/BinaryOperationNode/BinaryOperationNode.hpp"
 #include "../../src/parsing/nodes/ContainerNode/ContainerNode.hpp"
 #include "../../src/parsing/nodes/FloatLiteralNode/FloatLiteralNode.hpp"
+#include "../../src/parsing/nodes/FunctionDefinitionNode/FunctionDefinitionNode.hpp"
 #include "../../src/parsing/nodes/IntegerLiteralNode/IntegerLiteralNode.hpp"
 #include "../../src/parsing/nodes/StringLiteralNode/StringLiteralNode.hpp"
 #include "../../src/parsing/nodes/UnaryOperationNode/UnaryOperationNode.hpp"
