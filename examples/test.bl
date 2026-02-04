@@ -1,14 +1,5 @@
-;;;;
-
-string a = "Hello, World";
-int b = 123 + 3 - 2 * 3;
-float c = 12.34;
-bool isGtEq = !(5 >= 3) != 0;
-
+int main()
 {
-    int d = 3;
-    int e;
+    int val = 3 + 2 + 1;
+    string txt = "Well damn bro";
 }
-
-type val;
-"haha";
