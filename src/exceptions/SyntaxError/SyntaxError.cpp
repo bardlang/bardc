@@ -24,6 +24,7 @@ Bardlang::Exceptions::SyntaxError Bardlang::Exceptions::SyntaxError::fromToken(c
     msg << "error: "
         << "unexpected token "
         << '"' << token.lexeme << '"'
+        << ' '
         << "("
         << "ln. " << token.line << ", "
         << "col. " << token.col
