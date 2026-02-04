@@ -10,6 +10,7 @@
 #pragma once
 
 #include "../../src/parsing/nodes/Node.hpp"
+#include "../../src/parsing/nodes/BinaryOperationNode/BinaryOperationNode.hpp"
 #include "../../src/parsing/nodes/ContainerNode/ContainerNode.hpp"
 #include "../../src/parsing/nodes/FloatLiteralNode/FloatLiteralNode.hpp"
 #include "../../src/parsing/nodes/IntegerLiteralNode/IntegerLiteralNode.hpp"
