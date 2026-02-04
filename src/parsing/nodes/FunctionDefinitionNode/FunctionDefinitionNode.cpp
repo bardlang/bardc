@@ -10,8 +10,11 @@
 #include <Bardlang/parsing.hpp>
 
 
-Bardlang::Parsing::Nodes::FunctionDefinitionNode::FunctionDefinitionNode(const Lexing::Token& name, Nodes::NodePtr&& definition)
-    : m_Name(name)
+Bardlang::Parsing::Nodes::FunctionDefinitionNode::FunctionDefinitionNode(const Lexing::Token& type,
+                                                                         const Lexing::Token& name,
+                                                                         Nodes::NodePtr&& definition)
+    : m_Type(type)
+    , m_Name(name)
     , m_Definition(std::move(definition))
 {
 
