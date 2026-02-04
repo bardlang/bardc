@@ -37,6 +37,7 @@ add_executable(bardlangc
    src/parsing/nodes/FloatLiteralNode/FloatLiteralNode.cpp
    src/parsing/nodes/IntegerLiteralNode/IntegerLiteralNode.cpp
    src/parsing/nodes/StringLiteralNode/StringLiteralNode.cpp
+   src/parsing/nodes/UnaryOperationNode/UnaryOperationNode.cpp
    src/parsing/nodes/VariableAssignmentNode/VariableAssignmentNode.cpp
    src/parsing/Parser/Parser.cpp
    src/utils/ASTPrinter/ASTPrinter.cpp)
