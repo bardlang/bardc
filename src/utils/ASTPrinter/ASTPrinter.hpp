@@ -14,19 +14,19 @@
 
 
 namespace Bardlang::Utils {
-    class ASTPrinter {
+    class ASTPrinter : public Parsing::Nodes::INodeVisitor<void> {
         unsigned short m_Depth;
         std::ostream& m_Stream;
 
         public:
             ASTPrinter(std::ostream& stream);
 
-            void operator()(const Bardlang::Parsing::Nodes::BinaryOperationNode& node);
-            void operator()(const Bardlang::Parsing::Nodes::ContainerNode& node);
-            void operator()(const Bardlang::Parsing::Nodes::FloatLiteralNode& node);
-            void operator()(const Bardlang::Parsing::Nodes::IntegerLiteralNode& node);
-            void operator()(const Bardlang::Parsing::Nodes::StringLiteralNode& node);
-            void operator()(const Bardlang::Parsing::Nodes::VariableAssignmentNode& node);
+            void operator()(const Bardlang::Parsing::Nodes::BinaryOperationNode& node) override;
+            void operator()(const Bardlang::Parsing::Nodes::ContainerNode& node) override;
+            void operator()(const Bardlang::Parsing::Nodes::FloatLiteralNode& node) override;
+            void operator()(const Bardlang::Parsing::Nodes::IntegerLiteralNode& node) override;
+            void operator()(const Bardlang::Parsing::Nodes::StringLiteralNode& node) override;
+            void operator()(const Bardlang::Parsing::Nodes::VariableAssignmentNode& node) override;
 
         private:
             inline std::ostream& stream() { return m_Stream << std::string(m_Depth * 2, ' '); }
