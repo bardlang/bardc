@@ -57,7 +57,7 @@ void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::FloatLiteralN
 
 void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::FunctionDefinitionNode& node)
 {
-    stream() << "Function: " << std::quoted(node.getName().lexeme) << "\n";
+    stream() << "Function: " << node.getType().lexeme << " " << node.getName().lexeme << "()" << "\n";
 
     m_Depth++;
 
