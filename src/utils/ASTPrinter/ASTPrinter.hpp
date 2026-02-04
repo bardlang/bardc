@@ -28,6 +28,7 @@ namespace Bardlang::Utils {
             void operator()(const Bardlang::Parsing::Nodes::IntegerLiteralNode& node) override;
             void operator()(const Bardlang::Parsing::Nodes::StringLiteralNode& node) override;
             void operator()(const Bardlang::Parsing::Nodes::UnaryOperationNode& node) override;
+            void operator()(const Bardlang::Parsing::Nodes::VariableAccessNode& node) override;
             void operator()(const Bardlang::Parsing::Nodes::VariableAssignmentNode& node) override;
 
         private:

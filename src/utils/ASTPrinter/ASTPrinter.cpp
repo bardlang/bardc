@@ -92,6 +92,13 @@ void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::UnaryOperatio
     m_Depth--;
 }
 
+void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::VariableAccessNode& node)
+{
+    stream() << "var: "
+             << node.getIdentifier().lexeme
+             << "\n";
+}
+
 void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::VariableAssignmentNode& node)
 {
     stream() << "Var Assign:\n";
