@@ -31,9 +31,11 @@ namespace Bardlang::Parsing {
             Nodes::NodePtr parseProgram();
             Nodes::NodePtr parseStatement();
             Nodes::NodePtr parseExpression();
-            Nodes::NodePtr parseLogicalOperation();
+            Nodes::NodePtr parseComparisonOperation();
+            Nodes::NodePtr parseBooleanOperation();
             Nodes::NodePtr parseTerm();
             Nodes::NodePtr parseFactor();
+            Nodes::NodePtr parseUnaryOperation();
             Nodes::NodePtr parseAtom();
             Nodes::NodePtr parseSubAtom();
 

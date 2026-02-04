@@ -3,4 +3,6 @@
 string a = "Hello, World";
 int b = 123 + 3 - 2 * 3;
 float c = 12.34;
+bool isGtEq = !(5 >= 3) != 0;
+type val;
 "haha";

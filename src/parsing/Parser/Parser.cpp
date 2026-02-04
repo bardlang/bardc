@@ -58,10 +58,22 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseStatement()
 
 Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseExpression()
 {
-    return parseLogicalOperation();
+    return parseComparisonOperation();
 }
 
-Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseLogicalOperation()
+Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseComparisonOperation()
+{
+    return parseBinaryOperation(
+        [this](){ return this->parseBooleanOperation(); },
+        {
+            Lexing::TokenType::OP_EQUALS, Lexing::TokenType::OP_NEQUALS,
+            Lexing::TokenType::OP_LT, Lexing::TokenType::OP_LT_EQ,
+            Lexing::TokenType::OP_GT, Lexing::TokenType::OP_GT_EQ,
+        }
+    );
+}
+
+Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseBooleanOperation()
 {
     return parseTerm();
 }
@@ -77,9 +89,24 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseTerm()
 Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseFactor()
 {
     return parseBinaryOperation(
-        [this](){ return this->parseAtom(); },
+        [this](){ return this->parseUnaryOperation(); },
         { Lexing::TokenType::OP_MUL, Lexing::TokenType::OP_DIV, Lexing::TokenType::OP_MOD }
     );
+}
+
+Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseUnaryOperation()
+{
+    switch (m_Current.type) {
+        case Lexing::TokenType::OP_NOT: {
+            Lexing::Token op = m_Current;
+            advance();
+
+            Nodes::NodePtr value = parseUnaryOperation();
+            return Nodes::makeNodePtr<Nodes::UnaryOperationNode>(op, std::move(value));
+        }
+
+        default: return parseAtom();
+    }
 }
 
 Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseAtom()
@@ -93,6 +120,16 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseSubAtom()
         case Lexing::TokenType::STRING_LITERAL: return makeSubAtom<Nodes::StringLiteralNode>();
         case Lexing::TokenType::INTEGER_LITERAL: return makeSubAtom<Nodes::IntegerLiteralNode>();
         case Lexing::TokenType::FLOAT_LITERAL: return makeSubAtom<Nodes::FloatLiteralNode>();
+        case Lexing::TokenType::LPAREN: {
+            advance();
+            Nodes::NodePtr expr = parseExpression();
+
+            matchErr(Lexing::TokenType::RPAREN);
+            advance();
+
+            return expr;
+        }
+
         default: throw Exceptions::SyntaxError::fromToken(m_Current);
     }
 }
