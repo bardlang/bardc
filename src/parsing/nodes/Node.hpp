@@ -16,6 +16,7 @@ namespace Bardlang::Parsing::Nodes {
     class BinaryOperationNode;
     class ContainerNode;
     class FloatLiteralNode;
+    class FunctionCallNode;
     class FunctionDefinitionNode;
     class IntegerLiteralNode;
     class StringLiteralNode;
@@ -26,6 +27,7 @@ namespace Bardlang::Parsing::Nodes {
     using Node = std::variant<BinaryOperationNode,
                               ContainerNode,
                               FloatLiteralNode,
+                              FunctionCallNode,
                               FunctionDefinitionNode,
                               IntegerLiteralNode,
                               StringLiteralNode,

@@ -22,6 +22,7 @@ namespace Bardlang::Parsing::Nodes {
             virtual Ret operator()(const BinaryOperationNode& node) = 0;
             virtual Ret operator()(const ContainerNode& node) = 0;
             virtual Ret operator()(const FloatLiteralNode& node) = 0;
+            virtual Ret operator()(const FunctionCallNode& node) = 0;
             virtual Ret operator()(const FunctionDefinitionNode& node) = 0;
             virtual Ret operator()(const IntegerLiteralNode& node) = 0;
             virtual Ret operator()(const StringLiteralNode& node) = 0;

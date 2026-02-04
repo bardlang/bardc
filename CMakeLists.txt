@@ -36,6 +36,7 @@ add_executable(bardlangc
    src/parsing/nodes/BinaryOperationNode/BinaryOperationNode.cpp
    src/parsing/nodes/ContainerNode/ContainerNode.cpp
    src/parsing/nodes/FloatLiteralNode/FloatLiteralNode.cpp
+   src/parsing/nodes/FunctionCallNode/FunctionCallNode.cpp
    src/parsing/nodes/FunctionDefinitionNode/FunctionDefinitionNode.cpp
    src/parsing/nodes/IntegerLiteralNode/IntegerLiteralNode.cpp
    src/parsing/nodes/StringLiteralNode/StringLiteralNode.cpp
