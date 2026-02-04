@@ -45,45 +45,31 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseProgram()
  *
  * Grammar:
  * stmt := <var assign>
- *      |  <stmt block>
+ *      |  "{" [ ";"* <stmt> ]* "}"
+ *      |  <expr>
  */
 Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseStatement()
 {
     switch (m_Current.type) {
+        case Lexing::TokenType::LBRACE: {
+            advance();  // skip "{"
+            Nodes::NodePtr block = parseStatementGroup(Lexing::TokenType::RBRACE);
+            advance();  // skip "}"
+
+            return block;
+        }
+
         case Lexing::TokenType::SYMBOL: {
             if (!matchNext(Lexing::TokenType::SYMBOL))
-                return parseStatementBlock();
+                return parseExpression();
 
             return match(2, Lexing::TokenType::LPAREN)
                 ? parseFunctionDefinition()
                 : parseVariableAssignment();
         }
 
-            return matchNext(Lexing::TokenType::SYMBOL)
-            ? parseVariableAssignment()
-            : parseStatementBlock();
-
-        default: return parseStatementBlock();
+        default: return parseExpression();
     }
-}
-
-/**
- * Parses a statement block.
- *
- * Grammar:
- * stmt block := "{" [ ";"* <stmt> ]* "}"
- *            |  <expr>
- */
-Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseStatementBlock()
-{
-    if (!match(Lexing::TokenType::LBRACE))
-        return parseExpression();
-
-    advance();  // skip "{"
-    Nodes::NodePtr block = parseStatementGroup(Lexing::TokenType::RBRACE);
-    advance();  // skip "}"
-
-    return block;
 }
 
 Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseExpression()
