@@ -10,6 +10,7 @@
 
 #include "IValue.hpp"
 #include "../Bytecode.hpp"
+#include <memory>
 
 
 namespace Bardlang::Compiling::Values {
@@ -48,4 +49,9 @@ namespace Bardlang::Compiling::Values {
     using FloatValue = FixedValue<double, Bytecode::ConstantType::FLOAT>;
     using CharValue = FixedValue<unsigned char, Bytecode::ConstantType::CHAR>;
     using BoolValue = FixedValue<bool, Bytecode::ConstantType::BOOL>;
+
+    inline std::unique_ptr<IValue> makeValue(std::int64_t value) { return std::make_unique<IntegerValue>(value); }
+    inline std::unique_ptr<IValue> makeValue(double value) { return std::make_unique<FloatValue>(value); }
+    inline std::unique_ptr<IValue> makeValue(char value) { return std::make_unique<CharValue>(value); }
+    inline std::unique_ptr<IValue> makeValue(bool value) { return std::make_unique<BoolValue>(value); }
 }

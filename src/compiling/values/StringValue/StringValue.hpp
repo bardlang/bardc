@@ -10,6 +10,8 @@
 
 #include "../IValue.hpp"
 #include "../../Bytecode.hpp"
+#include <string_view>
+#include <memory>
 
 
 namespace Bardlang::Compiling::Values {
@@ -28,4 +30,6 @@ namespace Bardlang::Compiling::Values {
         private:
             Constant toConst() const;
     };
+
+    inline std::unique_ptr<IValue> makeValue(std::string_view value) { return std::make_unique<StringValue>(value); }
 }
