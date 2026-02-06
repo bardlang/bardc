@@ -17,5 +17,13 @@ namespace Bardlang::Compiling::Values {
             virtual ~IValue() = default;
 
             virtual void write(std::ostream& stream) const = 0;
+
+            // Implement operator<() so a set
+            // can be constructed
+            virtual bool operator<(const IValue& other) const = 0;
+
+            // To allow implementation of operator<()
+            // across all value types
+            virtual std::size_t hash() const = 0;
     };
 }

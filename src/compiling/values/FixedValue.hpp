@@ -32,7 +32,22 @@ namespace Bardlang::Compiling::Values {
 
             void write(std::ostream &stream) const override
             {
-                stream.write(&m_Value, sizeof(Constant));
+                stream.write((const char *)&m_Value, sizeof(Constant));
+            }
+
+            inline bool operator<(const IValue& other) const override
+            {
+                return hash() < other.hash();
+            }
+
+            inline std::size_t hash() const override
+            {
+                std::string_view bytes(
+                    reinterpret_cast<const char *>(&m_Value),
+                    sizeof(Constant)
+                );
+
+                return std::hash<std::string_view>{}(bytes);
             }
 
         private:
