@@ -10,3 +10,9 @@
 #pragma once
 
 #include "../../src/compiling/Compiler/Compiler.hpp"
+#include "../../src/compiling/Context/Context.hpp"
+#include "../../src/compiling/values/StringValue/StringValue.hpp"
+#include "../../src/compiling/values/FixedValue.hpp"
+#include "../../src/compiling/values/IValue.hpp"
+#include "../../src/compiling/Visitor/Visitor.hpp"
+#include "../../src/compiling/Bytecode.hpp"

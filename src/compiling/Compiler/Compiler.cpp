@@ -7,8 +7,9 @@
 */
 
 #include "Compiler.hpp"
+#include <Bardlang/compiling.hpp>
 #include <Bardlang/parsing.hpp>
-#include <Bardlang/utils.hpp>
+#include <fstream>
 #include <sstream>
 
 
@@ -27,10 +28,17 @@ void Bardlang::Compiling::Compiler::compile(std::string_view input)
 
 void Bardlang::Compiling::Compiler::compile(std::istream& input)
 {
+    std::ofstream output;
+
     Parsing::Parser parser(input);
-
     auto ast = parser.parse();
-    // FIXME: temporary
 
-    std::visit(Utils::ASTPrinter(std::cout), *ast);
+    output.open(m_OutputPath);
+
+    Context context(output);
+    std::visit(Visitor(context), *ast);
+
+    context.writeHeader(output);
+
+    output.close();
 }
