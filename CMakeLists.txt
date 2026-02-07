@@ -23,7 +23,6 @@ endif()
 
 
 add_executable(bardlangc
-   src/main.cpp
    src/compiling/Compiler/Compiler.cpp
    src/compiling/Context/Context.cpp
    src/compiling/values/StringValue/StringValue.cpp
@@ -47,6 +46,8 @@ add_executable(bardlangc
    src/parsing/nodes/VariableAccessNode/VariableAccessNode.cpp
    src/parsing/nodes/VariableAssignmentNode/VariableAssignmentNode.cpp
    src/parsing/Parser/Parser.cpp
-   src/utils/ASTPrinter/ASTPrinter.cpp)
+   src/utils/ASTPrinter/ASTPrinter.cpp
+   src/utils/TmpFile/TmpFile.cpp
+   src/main.cpp)
 
 target_include_directories(bardlangc PUBLIC "include")

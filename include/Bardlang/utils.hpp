@@ -9,3 +9,5 @@
 #pragma once
 
 #include "../../src/utils/ASTPrinter/ASTPrinter.hpp"
+#include "../../src/utils/TmpFile/TmpFile.hpp"
+#include "../../src/utils/PtrLess.hpp"
