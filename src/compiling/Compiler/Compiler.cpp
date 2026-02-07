@@ -14,7 +14,7 @@
 
 
 Bardlang::Compiling::Compiler::Compiler()
-    : m_OutputPath("a.out")
+    : m_OutputPath("out.bl.ir")
 {
 
 }
