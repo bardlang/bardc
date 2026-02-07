@@ -15,4 +15,3 @@
 #include "../../src/compiling/values/FixedValue.hpp"
 #include "../../src/compiling/values/IValue.hpp"
 #include "../../src/compiling/Visitor/Visitor.hpp"
-#include "../../src/compiling/Bytecode.hpp"
