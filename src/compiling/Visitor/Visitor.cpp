@@ -19,7 +19,21 @@ Bardlang::Compiling::Visitor::Visitor(Context& context)
 
 void Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::BinaryOperationNode& node)
 {
+    visit(node.left());
+    visit(node.right());
 
+    Bytecode::OpCode opCode;
+
+    switch (node.op().type) {
+        case Bardlang::Lexing::TokenType::OP_ADD: opCode = Bytecode::OpCode::ADD; break;
+        case Bardlang::Lexing::TokenType::OP_SUB: opCode = Bytecode::OpCode::SUB; break;
+        case Bardlang::Lexing::TokenType::OP_MUL: opCode = Bytecode::OpCode::MUL; break;
+        case Bardlang::Lexing::TokenType::OP_DIV: opCode = Bytecode::OpCode::DIV; break;
+        case Bardlang::Lexing::TokenType::OP_MOD: opCode = Bytecode::OpCode::MOD; break;
+        default: throw std::runtime_error("invalid operand type");  // FIXME
+    }
+
+    m_Context.writeByte((std::uint8_t)opCode);
 }
 
 void Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::ContainerNode& node)
