@@ -28,17 +28,17 @@ void Bardlang::Compiling::Compiler::compile(std::string_view input)
 
 void Bardlang::Compiling::Compiler::compile(std::istream& input)
 {
-    std::ofstream output;
-
     Parsing::Parser parser(input);
     auto ast = parser.parse();
 
-    output.open(m_OutputPath);
 
-    Context context(output);
+    Context context;
     std::visit(Visitor(context), *ast);
 
-    context.writeHeader(output);
+    std::ofstream output(m_OutputPath);
+    if (!output) {
+        throw std::runtime_error("failed to open file");  // TODO: update error type + msg
+    }
 
-    output.close();
+    context.write(output);
 }
