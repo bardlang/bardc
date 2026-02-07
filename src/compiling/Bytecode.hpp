@@ -81,9 +81,18 @@ namespace Bardlang::Compiling::Bytecode {
      * machine instructions.
      */
     enum class OpCode: std::uint8_t {
+        NO_OP = 0,
+
         RETURN,
         LOAD_CONST,
         LOAD_CONST_LONG,
+
+        // Arithmetic:
+        ADD,
+        SUB,
+        MUL,
+        DIV,
+        MOD,
     };
 
 
