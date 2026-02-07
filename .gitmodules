@@ -1,0 +1,3 @@
+[submodule "include/IR"]
+	path = include/IR
+	url = git@github.com:Bard-Gaming/Bardlang-IR.git
