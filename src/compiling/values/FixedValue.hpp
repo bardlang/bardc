@@ -9,15 +9,16 @@
 #pragma once
 
 #include "IValue.hpp"
-#include "../Bytecode.hpp"
+#include <IR/Bytecode.hpp>
+#include <IR/Utils.hpp>
 #include <memory>
 
 
 namespace Bardlang::Compiling::Values {
-    template <typename T, Bytecode::ConstantType CT>
+    template <typename T, IR::ConstantType CT>
     class FixedValue : public IValue {
         using ValueType = T;
-        using Constant = Bytecode::Constant<ValueType>;
+        using Constant = IR::Constant<ValueType>;
 
         Constant m_Value;
 
@@ -28,11 +29,11 @@ namespace Bardlang::Compiling::Values {
 
             }
 
-            static inline Bytecode::ConstantType getConstantType() { return CT; }
+            static inline IR::ConstantType getConstantType() { return CT; }
 
             void write(std::ostream &stream) const override
             {
-                stream.write((const char *)&m_Value, sizeof(Constant));
+                IR::Utils::write(stream, m_Value);
             }
 
             inline bool operator<(const IValue& other) const override
@@ -51,7 +52,7 @@ namespace Bardlang::Compiling::Values {
             }
 
         private:
-            static Bytecode::Constant<ValueType> toConst(ValueType value)
+            static IR::Constant<ValueType> toConst(ValueType value)
             {
                 return {
                     getConstantType(),
@@ -60,10 +61,10 @@ namespace Bardlang::Compiling::Values {
             }
     };
 
-    using IntegerValue = FixedValue<std::int64_t, Bytecode::ConstantType::INTEGER>;
-    using FloatValue = FixedValue<double, Bytecode::ConstantType::FLOAT>;
-    using CharValue = FixedValue<unsigned char, Bytecode::ConstantType::CHAR>;
-    using BoolValue = FixedValue<bool, Bytecode::ConstantType::BOOL>;
+    using IntegerValue = FixedValue<std::int64_t, IR::ConstantType::INTEGER>;
+    using FloatValue = FixedValue<double, IR::ConstantType::FLOAT>;
+    using CharValue = FixedValue<unsigned char, IR::ConstantType::CHAR>;
+    using BoolValue = FixedValue<bool, IR::ConstantType::BOOL>;
 
     inline std::unique_ptr<IValue> makeValue(std::int64_t value) { return std::make_unique<IntegerValue>(value); }
     inline std::unique_ptr<IValue> makeValue(double value) { return std::make_unique<FloatValue>(value); }

@@ -22,14 +22,14 @@ void Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::BinaryOperat
     visit(node.left());
     visit(node.right());
 
-    Bytecode::OpCode opCode;
+    IR::OpCode opCode;
 
     switch (node.op().type) {
-        case Bardlang::Lexing::TokenType::OP_ADD: opCode = Bytecode::OpCode::ADD; break;
-        case Bardlang::Lexing::TokenType::OP_SUB: opCode = Bytecode::OpCode::SUB; break;
-        case Bardlang::Lexing::TokenType::OP_MUL: opCode = Bytecode::OpCode::MUL; break;
-        case Bardlang::Lexing::TokenType::OP_DIV: opCode = Bytecode::OpCode::DIV; break;
-        case Bardlang::Lexing::TokenType::OP_MOD: opCode = Bytecode::OpCode::MOD; break;
+        case Bardlang::Lexing::TokenType::OP_ADD: opCode = IR::OpCode::ADD; break;
+        case Bardlang::Lexing::TokenType::OP_SUB: opCode = IR::OpCode::SUB; break;
+        case Bardlang::Lexing::TokenType::OP_MUL: opCode = IR::OpCode::MUL; break;
+        case Bardlang::Lexing::TokenType::OP_DIV: opCode = IR::OpCode::DIV; break;
+        case Bardlang::Lexing::TokenType::OP_MOD: opCode = IR::OpCode::MOD; break;
         default: throw std::runtime_error("invalid operand type");  // FIXME
     }
 

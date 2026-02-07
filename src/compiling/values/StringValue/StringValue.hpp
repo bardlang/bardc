@@ -9,16 +9,16 @@
 #pragma once
 
 #include "../IValue.hpp"
-#include "../../Bytecode.hpp"
-#include <set>
+#include <IR/Bytecode.hpp>
 #include <string_view>
 #include <memory>
+#include <set>
 
 
 namespace Bardlang::Compiling::Values {
     class StringValue : public IValue {
         public:
-            using Constant = Bytecode::Constant<Bytecode::VariableLengthConstant>;
+            using Constant = IR::Constant<IR::VariableLengthConstant>;
 
         private:
             std::string m_Value;

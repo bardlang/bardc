@@ -7,6 +7,7 @@
 */
 
 #include "StringValue.hpp"
+#include <IR/Utils.hpp>
 
 
 Bardlang::Compiling::Values::StringValue::StringValue(std::string_view value)
@@ -22,7 +23,7 @@ Bardlang::Compiling::Values::StringValue::StringValue(std::string_view value)
 void Bardlang::Compiling::Values::StringValue::write(std::ostream &stream) const
 {
     Constant value = toConst();
-    stream.write((const char *)&value, sizeof(Constant));
+    IR::Utils::write(stream, value);
 
     // Note: don't include the null byte. The size of the string
     // is already written in the stream, so a null byte is redundant
@@ -36,9 +37,9 @@ void Bardlang::Compiling::Values::StringValue::write(std::ostream &stream) const
 Bardlang::Compiling::Values::StringValue::Constant Bardlang::Compiling::Values::StringValue::toConst() const
 {
     return {
-        Bytecode::ConstantType::VARIABLE_LENGTH,
+        IR::ConstantType::VARIABLE_LENGTH,
         {
-            Bytecode::VariableLengthConstantType::STRING,
+            IR::VariableLengthType::STRING,
             m_Value.length()
         }
     };
