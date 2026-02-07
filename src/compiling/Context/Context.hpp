@@ -8,6 +8,7 @@
 
 #pragma once
 
+#include "../../utils/TmpFile/TmpFile.hpp"
 #include "../../utils/PtrLess.hpp"
 #include "../values/StringValue/StringValue.hpp"
 #include "../values/FixedValue.hpp"
@@ -26,10 +27,10 @@ namespace Bardlang::Compiling {
         >;
 
         ValueSet m_Constants;
-        std::ostream& m_OutputStream;
+        Utils::TmpFile m_OutputStream;
 
         public:
-            Context(std::ostream& output);
+            Context();
 
             inline const ValueSet& constants() const { return m_Constants; }
 
@@ -39,9 +40,14 @@ namespace Bardlang::Compiling {
             inline void addConstant(char value) { m_Constants.insert(Values::makeValue(value)); }
             inline void addConstant(bool value) { m_Constants.insert(Values::makeValue(value)); }
 
-            void writeHeader(std::ostream& output) const;
+            inline void writeByte(std::uint8_t byte) { m_OutputStream.write(reinterpret_cast<char *>(&byte), 1); }
+
+            void write(std::ostream& output);
 
         private:
             inline Bytecode::Header generateHeader() const { return Bytecode::Header(m_Constants.size()); }
+
+            void writeHeader(std::ostream& output) const;
+            void writeProgram(std::ostream& output);
     };
 }
