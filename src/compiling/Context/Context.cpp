@@ -8,6 +8,8 @@
 
 #include "Context.hpp"
 #include <Bardlang/compiling.hpp>
+#include <IR/Bytecode.hpp>
+#include <IR/Utils.hpp>
 
 
 Bardlang::Compiling::Context::Context()
@@ -25,12 +27,9 @@ void Bardlang::Compiling::Context::write(std::ostream &output)
 
 void Bardlang::Compiling::Context::writeHeader(std::ostream &output) const
 {
-    Bytecode::Header header = generateHeader();
+    IR::Header header = generateHeader();
 
-    output.write(
-        reinterpret_cast<const char *>(&header),
-        sizeof(Bytecode::Header)
-    );
+    IR::Utils::write(output, header);
 
     for (const auto& cnst : m_Constants) {
         cnst->write(output);

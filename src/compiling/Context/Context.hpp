@@ -45,7 +45,7 @@ namespace Bardlang::Compiling {
             void write(std::ostream& output);
 
         private:
-            inline Bytecode::Header generateHeader() const { return Bytecode::Header(m_Constants.size()); }
+            inline IR::Header generateHeader() const { return IR::Header(m_Constants.size()); }
 
             void writeHeader(std::ostream& output) const;
             void writeProgram(std::ostream& output);
