@@ -11,6 +11,7 @@
 
 #include "../../src/compiling/Compiler/Compiler.hpp"
 #include "../../src/compiling/Context/Context.hpp"
+#include "../../src/compiling/Stack/Stack.hpp"
 #include "../../src/compiling/values/StringValue/StringValue.hpp"
 #include "../../src/compiling/values/FixedValue.hpp"
 #include "../../src/compiling/values/IValue.hpp"

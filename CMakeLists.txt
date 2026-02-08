@@ -25,6 +25,7 @@ endif()
 add_executable(bardlangc
    src/compiling/Compiler/Compiler.cpp
    src/compiling/Context/Context.cpp
+   src/compiling/Stack/Stack.cpp
    src/compiling/values/StringValue/StringValue.cpp
    src/compiling/Visitor/Visitor.cpp
    src/exceptions/AmbiguousFloatingDotException/AmbiguousFloatingDotException.cpp
