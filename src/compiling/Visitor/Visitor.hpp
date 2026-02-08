@@ -36,5 +36,7 @@ namespace Bardlang::Compiling {
         private:
             Ret visit(const Parsing::Nodes::NodePtr& node);
             Ret visit(const Parsing::Nodes::Node& node);
+
+            Ret loadConst(std::uint64_t index);
     };
 }
