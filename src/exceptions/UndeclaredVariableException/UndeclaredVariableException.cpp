@@ -28,7 +28,6 @@ std::string Bardlang::Exceptions::UndeclaredVariableException::generateMessage(c
     std::stringstream msg;
 
     msg << "Use of undeclared variable "
-        << "Declaration of already declared variable "
         << '"' << name << '"';
 
     return msg.str();
