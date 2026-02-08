@@ -7,7 +7,7 @@
 */
 
 #include "StringValue.hpp"
-#include <IR/Utils.hpp>
+#include <IR/utils.hpp>
 
 
 Bardlang::Compiling::Values::StringValue::StringValue(std::string_view value)

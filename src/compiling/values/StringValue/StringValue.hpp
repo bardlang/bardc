@@ -9,7 +9,7 @@
 #pragma once
 
 #include "../IValue.hpp"
-#include <IR/Bytecode.hpp>
+#include <IR/bytecode.hpp>
 #include <string_view>
 #include <memory>
 #include <set>

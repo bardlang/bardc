@@ -9,8 +9,8 @@
 #pragma once
 
 #include "IValue.hpp"
-#include <IR/Bytecode.hpp>
-#include <IR/Utils.hpp>
+#include <IR/bytecode.hpp>
+#include <IR/utils.hpp>
 #include <memory>
 
 

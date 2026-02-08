@@ -13,5 +13,5 @@
 #include "Bardlang/lexing.hpp"
 #include "Bardlang/parsing.hpp"
 #include "Bardlang/utils.hpp"
-#include "IR/Bytecode.hpp"
-#include "IR/Utils.hpp"
+#include "IR/bytecode.hpp"
+#include "IR/utils.hpp"

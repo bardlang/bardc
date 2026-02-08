@@ -8,8 +8,8 @@
 
 #include "Context.hpp"
 #include <Bardlang/compiling.hpp>
-#include <IR/Bytecode.hpp>
-#include <IR/Utils.hpp>
+#include <IR/bytecode.hpp>
+#include <IR/utils.hpp>
 
 
 Bardlang::Compiling::Context::Context()
