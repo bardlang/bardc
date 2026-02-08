@@ -10,4 +10,5 @@
 
 #include "../../src/utils/ASTPrinter/ASTPrinter.hpp"
 #include "../../src/utils/TmpFile/TmpFile.hpp"
+#include "../../src/utils/IndexedSet.hpp"
 #include "../../src/utils/PtrLess.hpp"
