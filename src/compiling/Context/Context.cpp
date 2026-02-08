@@ -19,12 +19,37 @@ Bardlang::Compiling::Context::Context()
 
 }
 
-void Bardlang::Compiling::Context::write(std::ostream &output)
+/**
+ * Creates a new stack on top of
+ * the current stack (if any).
+ */
+void Bardlang::Compiling::Context::pushStack()
 {
-    writeHeader(output);
-    writeProgram(output);
+    Stack *parent = !m_Stack.empty()
+        ? &m_Stack.back()
+        : nullptr;
+
+    std::uint32_t offset = parent
+        ? parent->getOffset()
+        : 0;
+
+    m_Stack.emplace_back(offset, parent);
 }
 
+/**
+ * Writes the resulting program into
+ * the specified result buffer.
+ */
+void Bardlang::Compiling::Context::writeResult(std::ostream &output)
+{
+    writeHeader(output);
+    writeInstructions(output);
+}
+
+/**
+ * Writes the header section into the
+ * specified output buffer.
+ */
 void Bardlang::Compiling::Context::writeHeader(std::ostream &output) const
 {
     IR::Header header = generateHeader();
@@ -36,7 +61,12 @@ void Bardlang::Compiling::Context::writeHeader(std::ostream &output) const
     }
 }
 
-void Bardlang::Compiling::Context::writeProgram(std::ostream& output)
+/**
+ * Writes the instructions stored in
+ * the context's intermediate buffer
+ * into the specified output buffer.
+ */
+void Bardlang::Compiling::Context::writeInstructions(std::ostream& output)
 {
     m_OutputStream.seekg(0);
 
