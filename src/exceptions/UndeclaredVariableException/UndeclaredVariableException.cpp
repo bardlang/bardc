@@ -17,16 +17,31 @@ Bardlang::Exceptions::UndeclaredVariableException::UndeclaredVariableException(c
 
 }
 
-std::string Bardlang::Exceptions::UndeclaredVariableException::generateMessage(const Lexing::Token& token)
+Bardlang::Exceptions::UndeclaredVariableException::UndeclaredVariableException(const std::string& name)
+    : CompileError(generateMessage(name))
+{
+
+}
+
+std::string Bardlang::Exceptions::UndeclaredVariableException::generateMessage(const std::string& name)
 {
     std::stringstream msg;
 
     msg << "Use of undeclared variable "
-        << '"' << token.lexeme << '"' << ' '
-        << '('
-        << "ln. " << token.line << ", "
-        << "col. " << token.col
-        << ')';
+        << "Declaration of already declared variable "
+        << '"' << name << '"';
 
     return msg.str();
+}
+
+std::string Bardlang::Exceptions::UndeclaredVariableException::generateMessage(const Lexing::Token& token)
+{
+    std::stringstream lineInfo;
+
+    lineInfo << '('
+             << "ln. " << token.line << ", "
+             << "col. " << token.col
+             << ')';
+
+    return generateMessage(token.lexeme) + ' ' + lineInfo.str();
 }

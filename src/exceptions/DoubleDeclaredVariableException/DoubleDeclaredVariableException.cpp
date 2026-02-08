@@ -17,16 +17,30 @@ Bardlang::Exceptions::DoubleDeclaredVariableException::DoubleDeclaredVariableExc
 
 }
 
-std::string Bardlang::Exceptions::DoubleDeclaredVariableException::generateMessage(const Lexing::Token& token)
+Bardlang::Exceptions::DoubleDeclaredVariableException::DoubleDeclaredVariableException(const std::string& name)
+    : CompileError(generateMessage(name))
+{
+
+}
+
+std::string Bardlang::Exceptions::DoubleDeclaredVariableException::generateMessage(const std::string& name)
 {
     std::stringstream msg;
 
     msg << "Declaration of already declared variable "
-        << '"' << token.lexeme << '"' << ' '
-        << '('
-        << "ln. " << token.line << ", "
-        << "col. " << token.col
-        << ')';
+        << '"' << name << '"';
 
     return msg.str();
+}
+
+std::string Bardlang::Exceptions::DoubleDeclaredVariableException::generateMessage(const Lexing::Token& token)
+{
+    std::stringstream lineInfo;
+
+    lineInfo << '('
+             << "ln. " << token.line << ", "
+             << "col. " << token.col
+             << ')';
+
+    return generateMessage(token.lexeme) + ' ' + lineInfo.str();
 }

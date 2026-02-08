@@ -29,9 +29,12 @@ add_executable(bardlangc
    src/compiling/Visitor/Visitor.cpp
    src/exceptions/AmbiguousFloatingDotException/AmbiguousFloatingDotException.cpp
    src/exceptions/BaseException/BaseException.cpp
+   src/exceptions/CompileError/CompileError.cpp
+   src/exceptions/DoubleDeclaredVariableException/DoubleDeclaredVariableException.cpp
    src/exceptions/IllegalCharacterException/IllegalCharacterException.cpp
    src/exceptions/LexerException/LexerException.cpp
    src/exceptions/SyntaxError/SyntaxError.cpp
+   src/exceptions/UndeclaredVariableException/UndeclaredVariableException.cpp
    src/exceptions/UnmatchedQuotesException/UnmatchedQuotesException.cpp
    src/lexing/Lexer/Lexer.cpp
    src/lexing/Token/Token.cpp

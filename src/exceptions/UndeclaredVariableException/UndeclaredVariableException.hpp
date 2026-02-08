@@ -19,8 +19,10 @@ namespace Bardlang::Exceptions {
     class UndeclaredVariableException : public CompileError {
         public:
             UndeclaredVariableException(const Lexing::Token& variableToken);
+            UndeclaredVariableException(const std::string& variableName);
 
         private:
             static std::string generateMessage(const Lexing::Token& variableToken);
+            static std::string generateMessage(const std::string& variableName);
     };
 }
