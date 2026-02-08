@@ -15,7 +15,7 @@ Bardlang::Utils::TmpFile::TmpFile()
     : std::fstream()
     , m_Path(generatePath())
 {
-    open(m_Path, std::ios::out | std::ios::in | std::ios::app);
+    open(m_Path, std::ios::out | std::ios::in | std::ios::trunc);
 }
 
 Bardlang::Utils::TmpFile::~TmpFile()
