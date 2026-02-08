@@ -40,5 +40,5 @@ void Bardlang::Compiling::Compiler::compile(std::istream& input)
         throw std::runtime_error("failed to open file");  // TODO: update error type + msg
     }
 
-    context.write(output);
+    context.writeResult(output);
 }
