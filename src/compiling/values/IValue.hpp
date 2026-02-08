@@ -27,3 +27,8 @@ namespace Bardlang::Compiling::Values {
             virtual std::size_t hash() const = 0;
     };
 }
+
+template <>
+struct std::hash<Bardlang::Compiling::Values::IValue> {
+    inline std::size_t operator()(const Bardlang::Compiling::Values::IValue& val) const noexcept { return val.hash(); }
+};
