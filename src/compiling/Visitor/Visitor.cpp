@@ -41,15 +41,10 @@ void Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::ContainerNod
 {
     m_Context.pushStack();
     m_Context.write(IR::OpCode::PUSH_STACK);
-    std::size_t variableCountPos = m_Context.getPosition();
-    m_Context.write((std::uint32_t)0);
 
     for (const auto& subNode : node) {
         visit(subNode);
     }
-
-    // Update variable count
-    m_Context.writeAt(m_Context.stack().getVariableCount(), variableCountPos);
 
     m_Context.write(IR::OpCode::POP_STACK);
     m_Context.popStack();
@@ -90,7 +85,7 @@ void Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::UnaryOperati
 
 void Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::VariableAccessNode& node)
 {
-    std::uint32_t id = m_Context.stack().getVariableId(node.getIdentifier().lexeme);
+    std::uint32_t id = m_Context.stack().getVariableId(node.getIdentifier());
 
     m_Context.write(IR::OpCode::LOAD_VARIABLE);
     m_Context.write(id);
@@ -98,21 +93,18 @@ void Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::VariableAcce
 
 void Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::VariableAssignmentNode& node)
 {
-    std::uint32_t id = m_Context.stack().declareVariable(node.getIdentifier().lexeme);
+    std::uint32_t typeId = m_Context.stack().getTypeId(node.getType());
+    std::uint32_t varId = m_Context.stack().declareVariable(node.getIdentifier().lexeme);
 
-    // since the amount of variables
-    // is constant after compilation,
-    // variables are already declared at runtime.
-    // As such, declaring a variable
-    // with no init value doesn't generate any
-    // instructions at runtime.
+    m_Context.write(IR::OpCode::DECL_VARIABLE);
+    m_Context.write(typeId);
 
     if (!node.getInitValue())
         return;
 
     visit(*node.getInitValue());
     m_Context.write(IR::OpCode::STORE_VARIABLE);
-    m_Context.write(id);
+    m_Context.write(varId);
 }
 
 void Bardlang::Compiling::Visitor::visit(const Parsing::Nodes::NodePtr& node)
