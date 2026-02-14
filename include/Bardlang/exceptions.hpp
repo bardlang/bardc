@@ -17,4 +17,5 @@
 #include "../../src/exceptions/LexerException/LexerException.hpp"
 #include "../../src/exceptions/SyntaxError/SyntaxError.hpp"
 #include "../../src/exceptions/UndeclaredVariableException/UndeclaredVariableException.hpp"
+#include "../../src/exceptions/UnknownTypeException/UnknownTypeException.hpp"
 #include "../../src/exceptions/UnmatchedQuotesException/UnmatchedQuotesException.hpp"

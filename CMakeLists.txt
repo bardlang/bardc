@@ -36,6 +36,7 @@ add_executable(bardlangc
    src/exceptions/LexerException/LexerException.cpp
    src/exceptions/SyntaxError/SyntaxError.cpp
    src/exceptions/UndeclaredVariableException/UndeclaredVariableException.cpp
+   src/exceptions/UnknownTypeException/UnknownTypeException.cpp
    src/exceptions/UnmatchedQuotesException/UnmatchedQuotesException.cpp
    src/lexing/Lexer/Lexer.cpp
    src/lexing/Token/Token.cpp
