@@ -25,7 +25,7 @@ std::string Bardlang::Exceptions::UnknownTypeException::generateMessage(const Le
         << '"' << type.lexeme << '"' << ' '
         << '('
         << "ln. " << type.line << ", "
-        << "col. " << type.col
+        << "col. " << type.col + 1 - type.lexeme.length()
         << ')';
 
     return msg.str();
