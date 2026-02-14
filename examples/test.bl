@@ -1,4 +1,4 @@
-int result = 52 - 2.1 * 3;
+int result = 52 - 2 * 3;
 
 {
     int result2 = 34;
@@ -6,4 +6,5 @@ int result = 52 - 2.1 * 3;
 
 result;
 
-string bob = "hihi";
+string bob1 = "hihi";
+string bob2 = "hihi";
