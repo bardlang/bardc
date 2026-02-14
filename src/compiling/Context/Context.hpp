@@ -16,10 +16,10 @@
 #include "../values/IValue.hpp"
 #include "../Stack/Stack.hpp"
 #include <cstdint>
-#include <ios>
 #include <ostream>
 #include <memory>
 #include <deque>
+#include <ios>
 
 
 namespace Bardlang::Compiling {

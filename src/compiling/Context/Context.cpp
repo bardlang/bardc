@@ -29,11 +29,7 @@ void Bardlang::Compiling::Context::pushStack()
         ? &m_Stack.back()
         : nullptr;
 
-    std::uint32_t offset = parent
-        ? parent->getOffset()
-        : 0;
-
-    m_Stack.emplace_back(offset, parent);
+    m_Stack.emplace_back(parent);
 }
 
 /**
