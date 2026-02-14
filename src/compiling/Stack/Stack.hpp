@@ -13,20 +13,27 @@
 #include <map>
 
 
+namespace Bardlang::Lexing {
+    class Token;
+}
+
 namespace Bardlang::Compiling {
     class Stack {
+        static std::uint32_t s_VariableID;
+        static std::uint32_t s_TypeID;
+
         std::map<std::string, std::uint32_t> m_VariableMap;
-        std::uint32_t m_AvailableSlot;
-        Stack *m_Parent;  // use pointer as it may be nullptr
+        std::map<std::string, std::uint32_t> m_TypeMap;
+        Stack *m_Parent;  // use pointer as it may be null
 
         public:
             Stack();
-            Stack(std::uint32_t offset, Stack *parent);
-
-            inline std::uint32_t getOffset() const { return m_AvailableSlot; }
-            inline std::uint32_t getVariableCount() const { return m_VariableMap.size(); }
+            Stack(Stack *parent);
 
             std::uint32_t declareVariable(const std::string& name);
-            std::uint32_t getVariableId(const std::string& name);
+            std::uint32_t defineType(const std::string& name);
+
+            std::uint32_t getVariableId(const Lexing::Token& name) const;
+            std::uint32_t getTypeId(const Lexing::Token& type) const;
     };
 }
