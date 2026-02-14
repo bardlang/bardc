@@ -98,6 +98,7 @@ void Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::VariableAssi
 
     m_Context.write(IR::OpCode::DECL_VARIABLE);
     m_Context.write(typeId);
+    m_Context.write(varId);
 
     if (!node.getInitValue())
         return;
