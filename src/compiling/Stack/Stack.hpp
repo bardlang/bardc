@@ -27,8 +27,7 @@ namespace Bardlang::Compiling {
         Stack *m_Parent;  // use pointer as it may be null
 
         public:
-            Stack();
-            Stack(Stack *parent);
+            Stack(Stack *parent = nullptr);
 
             std::uint32_t declareVariable(const std::string& name);
             std::uint32_t defineType(const std::string& name);

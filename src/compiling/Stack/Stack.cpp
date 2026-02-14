@@ -17,23 +17,20 @@ std::uint32_t Bardlang::Compiling::Stack::s_VariableID = 0;
 std::uint32_t Bardlang::Compiling::Stack::s_TypeID = static_cast<std::uint32_t>(IR::BuiltinType::COUNT);
 
 
-Bardlang::Compiling::Stack::Stack()
-    : Stack(nullptr)
+Bardlang::Compiling::Stack::Stack(Stack *parent)
+    : m_VariableMap()
+    , m_TypeMap()
+    , m_Parent(parent)
 {
+    if (parent != nullptr)
+        return;
+
     // Load default types:
     m_TypeMap["string"] = static_cast<std::uint32_t>(IR::BuiltinType::STRING);
     m_TypeMap["float"] = static_cast<std::uint32_t>(IR::BuiltinType::FLOAT);
     m_TypeMap["char"] = static_cast<std::uint32_t>(IR::BuiltinType::CHAR);
     m_TypeMap["bool"] = static_cast<std::uint32_t>(IR::BuiltinType::BOOL);
     m_TypeMap["int"] = static_cast<std::uint32_t>(IR::BuiltinType::INTEGER);
-}
-
-Bardlang::Compiling::Stack::Stack(Stack *parent)
-    : m_VariableMap()
-    , m_TypeMap()
-    , m_Parent(parent)
-{
-
 }
 
 /**
@@ -71,7 +68,7 @@ std::uint32_t Bardlang::Compiling::Stack::declareVariable(const std::string &nam
 std::uint32_t Bardlang::Compiling::Stack::defineType(const std::string &name)
 {
     // Don't check parent to allow for shadowing
-    if (m_VariableMap.contains(name))
+    if (m_TypeMap.contains(name))
         throw Exceptions::DoubleDeclaredVariableException(name);  // TODO: update
 
     std::uint32_t identifier = s_TypeID++;
