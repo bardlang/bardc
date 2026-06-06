@@ -80,7 +80,7 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseExpression()
 Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseComparisonOperation()
 {
     return parseBinaryOperation(
-        [this](){ return this->parseBooleanOperation(); },
+        [&](){ return parseBooleanOperation(); },
         {
             Lexing::TokenType::OP_EQUALS, Lexing::TokenType::OP_NEQUALS,
             Lexing::TokenType::OP_LT, Lexing::TokenType::OP_LT_EQ,
@@ -97,7 +97,7 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseBooleanOperati
 Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseTerm()
 {
     return parseBinaryOperation(
-        [this](){ return this->parseFactor(); },
+        [&](){ return parseFactor(); },
         { Lexing::TokenType::OP_ADD, Lexing::TokenType::OP_SUB }
     );
 }
@@ -105,7 +105,7 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseTerm()
 Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseFactor()
 {
     return parseBinaryOperation(
-        [this](){ return this->parseUnaryOperation(); },
+        [&](){ return parseUnaryOperation(); },
         { Lexing::TokenType::OP_MUL, Lexing::TokenType::OP_DIV, Lexing::TokenType::OP_MOD }
     );
 }
