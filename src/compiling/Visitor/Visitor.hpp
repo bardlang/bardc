@@ -12,15 +12,11 @@
 
 
 namespace Bardlang::Compiling {
-    class Context;
-
     class Visitor {
         using Ret = void;
 
-        Context& m_Context;
-
         public:
-            Visitor(Context& context);
+            Visitor();
 
             Ret operator()(const Parsing::Nodes::BinaryOperationNode& node);
             Ret operator()(const Parsing::Nodes::ContainerNode& node);

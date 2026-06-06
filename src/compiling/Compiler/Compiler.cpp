@@ -32,13 +32,10 @@ void Bardlang::Compiling::Compiler::compile(std::istream& input)
     auto ast = parser.parse();
 
 
-    Context context;
-    std::visit(Visitor(context), *ast);
+    std::visit(Visitor(), *ast);
 
     std::ofstream output(m_OutputPath);
     if (!output) {
         throw std::runtime_error("failed to open file");  // TODO: update error type + msg
     }
-
-    context.writeResult(output);
 }
