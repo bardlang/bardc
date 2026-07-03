@@ -13,70 +13,30 @@
 
 Bardlang::Compiling::Context::Context(std::ostream& output)
     : m_Output(output)
-    , m_HeaderPos(m_Output.tellp())
     , m_Header{
         .magic = IR::MAGIC_NUMBER,
         .version = IR::LANGUAGE_VERSION,
-        .chunk_count = 0,
-        .stack_size = 2'097'152,
+        .chunk_count = 1,
+        .stack_size = DEFAULT_STACK_SIZE,
     }
-    , m_InstructionHeader()
-    , m_CurrentInstructions()
-    , m_FunctionIds()
+    , m_Chunks()
 {
-    if (m_HeaderPos < 0)
-        throw Exceptions::CompileError("given output stream doesn't support seeking");
-
-    m_InstructionHeader.chunk_id = IR::RESERVED_FUNCTION_INDICES;
+    // Ensure there is always at least
+    // one chunk / function (main)
+    newFunction("main");
 }
 
-/**
- * Associates the specified function name
- * with the current chunk (using its id).
- */
-void Bardlang::Compiling::Context::setChunkName(const std::string& name)
+void Bardlang::Compiling::Context::newFunction(std::string_view name)
 {
-    m_FunctionIds[name] = m_InstructionHeader.chunk_id;
-}
+    auto [it, _] = m_Functions.emplace(std::string(name), IR::FunctionReference{
+        .arity = 0,
+        .chunk = m_Chunks.size(),
+        .name = { 0 },
+    });
 
-/**
- * Writes the file header at m_HeaderPos
- * in the output file.
- */
-void Bardlang::Compiling::Context::writeHeader()
-{
-    auto currentPos = getOutputPos();
+    auto end = name.copy(it->second.name, IR::FUNCTION_NAME_MAX_LENGTH - 1);
+    it->second.name[end] = '\0';
 
-    if (currentPos != m_HeaderPos)
-        setOutputPos(m_HeaderPos);
-
-    m_Output.write(reinterpret_cast<const char*>(&m_Header), sizeof(IR::Header));
-
-    if (currentPos != m_HeaderPos)
-        setOutputPos(currentPos);
-}
-
-/**
- * Writes the current chunk into the
- * output and starts a new chunk.
- */
-void Bardlang::Compiling::Context::writeChunk()
-{
-    m_Output.write(
-        reinterpret_cast<char*>(&m_InstructionHeader),
-        sizeof(IR::InstructionChunkHeader)
-    );
-
-    m_Output.write(
-        reinterpret_cast<char*>(m_CurrentInstructions.data()),
-        m_CurrentInstructions.size() * sizeof(uint8_t)
-    );
-
-    m_Header.chunk_count++;
-
-    auto newId = ++m_InstructionHeader.chunk_id;
-    m_InstructionHeader = { 0 };
-    m_InstructionHeader.chunk_id = newId;
-
-    m_CurrentInstructions.clear();
+    // Create a new chunk for the function
+    m_Chunks.emplace_back();
 }
