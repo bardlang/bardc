@@ -10,11 +10,17 @@
 #include <Bardlang/exceptions.hpp>
 
 
+/**
+ * Creates an instruction chunk
+ * header based on the current
+ * state of the instruction chunk.
+ */
 auto Bardlang::Compiling::InstructionChunk::header() -> IR::InstructionChunkHeader
 {
-    // TODO: implement
     return {
-
+        .constant_pool_size = constants.size(),
+        .instructions_size  = instructions.size(),
+        .local_variables    = static_cast<std::uint32_t>(variables.size()),
     };
 }
 

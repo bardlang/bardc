@@ -19,13 +19,13 @@
 namespace Bardlang::Compiling {
     class Context {
         std::ostream& m_Output;
-        std::ostream::pos_type m_HeaderPos;
 
         IR::Header m_Header;
-        IR::InstructionChunkHeader m_InstructionHeader;
-        std::vector<std::uint8_t> m_CurrentInstructions;
 
         std::unordered_map<std::string, std::uint32_t> m_FunctionIds;
+
+        public:
+
 
         public:
             Context(std::ostream& output);

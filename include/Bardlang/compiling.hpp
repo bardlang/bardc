@@ -11,4 +11,7 @@
 
 #include "../../src/compiling/Compiler/Compiler.hpp"
 #include "../../src/compiling/Context/Context.hpp"
+#include "../../src/compiling/InstructionChunk/InstructionChunk.hpp"
 #include "../../src/compiling/Visitor/Visitor.hpp"
+#include "../../src/compiling/ConstantPool.hpp"
+#include "../../src/compiling/DataPool.hpp"
