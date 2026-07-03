@@ -42,9 +42,8 @@ void Bardlang::Compiling::Compiler::compile(std::istream& input, std::ostream& o
     Parsing::Parser parser(input);
     auto ast = parser.parse();
 
-    Context context(output);
+    Context context;
 
-    context.writeHeader();  // write default values
     std::visit(Visitor(context), *ast);
-    context.writeHeader();  // overwrite defaults
+    context.write(output);
 }
