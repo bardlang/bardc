@@ -8,39 +8,23 @@
 
 #pragma once
 
-#include <Bardlang/utils.hpp>
-#include <cstdint>
-#include <vector>
-#include <span>
+#include "DataPool.hpp"
 
 
 namespace Bardlang::Compiling {
-    class ConstantPool {
-        std::vector<std::uint8_t> m_DataPool;
-
+    class ConstantPool : public DataPool {
         public:
-            ConstantPool();
-
-            constexpr std::size_t size() const noexcept { return m_DataPool.size(); }
+            using DataPool::DataPool;
 
             template <Utils::NumberType T>
-            std::size_t add(T value)
+            std::size_t emit(T value)
             {
                 ssize_t position = findValue(value);
                 if (position >= 0)
                     return position;
 
-                std::size_t index = m_DataPool.size();
-                std::uint8_t* valueBytes = reinterpret_cast<uint8_t*>(&valueBytes);
-
-                for (std::size_t i = 0; i < sizeof(T); i++)
-                    m_DataPool.push_back(valueBytes[i]);
-
-                return index;
+                return DataPool::emit(value);
             }
-
-            constexpr operator std::span<std::uint8_t>() noexcept             { return m_DataPool; }
-            constexpr operator std::span<const std::uint8_t>() const noexcept { return m_DataPool; }
 
         private:
             template <Utils::NumberType T>
