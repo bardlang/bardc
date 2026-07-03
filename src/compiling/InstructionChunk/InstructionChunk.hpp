@@ -8,16 +8,17 @@
 
 #pragma once
 
+#include "../BardlangType.hpp"
 #include "../ConstantPool.hpp"
 #include <IR/bytecode.hpp>
-#include <set>
+#include <map>
 
 
 namespace Bardlang::Compiling {
     struct InstructionChunk {
         ConstantPool constants;
         DataPool instructions;
-        std::set<std::string> variables;
+        std::map<std::string, BardlangType> variables;
 
         IR::InstructionChunkHeader header() const noexcept;
         std::size_t variableId(const std::string& name) const;
