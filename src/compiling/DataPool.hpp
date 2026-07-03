@@ -36,6 +36,8 @@ namespace Bardlang::Compiling {
                 return index;
             }
 
+            constexpr std::uint8_t* data() noexcept { return m_DataPool.data(); }
+            constexpr const std::uint8_t* data() const noexcept { return m_DataPool.data(); }
             constexpr operator std::span<std::uint8_t>() noexcept             { return m_DataPool; }
             constexpr operator std::span<const std::uint8_t>() const noexcept { return m_DataPool; }
     };

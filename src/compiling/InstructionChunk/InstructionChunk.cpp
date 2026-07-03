@@ -15,7 +15,7 @@
  * header based on the current
  * state of the instruction chunk.
  */
-auto Bardlang::Compiling::InstructionChunk::header() -> IR::InstructionChunkHeader
+auto Bardlang::Compiling::InstructionChunk::header() const noexcept -> IR::InstructionChunkHeader
 {
     return {
         .constant_pool_size = constants.size(),
@@ -40,4 +40,17 @@ std::size_t Bardlang::Compiling::InstructionChunk::variableId(const std::string&
         throw Exceptions::UndeclaredVariableException(name);
 
     return std::distance(variables.begin(), it);
+}
+
+/**
+ * Writes the instruction chunk
+ * into the given output stream.
+ */
+void Bardlang::Compiling::InstructionChunk::write(std::ostream& output) const
+{
+    auto chunkHeader = header();
+
+    output.write(reinterpret_cast<const char*>(&chunkHeader), sizeof(chunkHeader));
+    output.write(reinterpret_cast<const char*>(constants.data()), constants.size());
+    output.write(reinterpret_cast<const char*>(instructions.data()), constants.size());
 }

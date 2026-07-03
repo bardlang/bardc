@@ -19,7 +19,9 @@ namespace Bardlang::Compiling {
         DataPool instructions;
         std::set<std::string> variables;
 
-        IR::InstructionChunkHeader header();
+        IR::InstructionChunkHeader header() const noexcept;
         std::size_t variableId(const std::string& name) const;
+
+        void write(std::ostream& output) const;
     };
 }
