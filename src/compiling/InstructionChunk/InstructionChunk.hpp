@@ -1,0 +1,25 @@
+/*
+** EPITECH PROJECT, 2026
+** Project - Bardlang
+** File description:
+** Header file for
+** InstructionChunk struct
+*/
+
+#pragma once
+
+#include "../ConstantPool.hpp"
+#include <IR/bytecode.hpp>
+#include <set>
+
+
+namespace Bardlang::Compiling {
+    struct InstructionChunk {
+        ConstantPool constants;
+        DataPool instructions;
+        std::set<std::string> variables;
+
+        IR::InstructionChunkHeader header();
+        std::size_t variableId(const std::string& name) const;
+    };
+}
