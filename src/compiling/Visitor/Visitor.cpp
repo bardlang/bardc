@@ -7,6 +7,7 @@
 */
 
 #include "Visitor.hpp"
+#include <Bardlang/compiling.hpp>
 #include <Bardlang/parsing.hpp>
 #include <IR/bytecode.hpp>
 
@@ -35,7 +36,6 @@ void Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::FunctionCall
 
 void Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::FunctionDefinitionNode& node)
 {
-
 }
 
 void Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::IntegerLiteralNode& node)
@@ -70,8 +70,4 @@ void Bardlang::Compiling::Visitor::visit(const Parsing::Nodes::NodePtr& node)
 void Bardlang::Compiling::Visitor::visit(const Parsing::Nodes::Node& node)
 {
     return std::visit(*this, node);
-}
-
-void Bardlang::Compiling::Visitor::loadConst(std::uint64_t index)
-{
 }
