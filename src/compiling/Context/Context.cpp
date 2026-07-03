@@ -11,22 +11,50 @@
 #include <IR/bytecode.hpp>
 
 
-Bardlang::Compiling::Context::Context(std::ostream& output)
-    : m_Output(output)
-    , m_Header{
+Bardlang::Compiling::Context::Context()
+    : m_Header{
         .magic = IR::MAGIC_NUMBER,
         .version = IR::LANGUAGE_VERSION,
         .chunk_count = 1,
         .stack_size = DEFAULT_STACK_SIZE,
     }
+    , m_Functions()
     , m_Chunks()
+    , m_CurrentChunk(nullptr)
+    , types()
 {
+    loadDefaultTypes();
+
     // Ensure there is always at least
     // one chunk / function (main)
-    newFunction("main");
+    newFunctionUnsafe("main");
 }
 
 void Bardlang::Compiling::Context::newFunction(std::string_view name)
+{
+    if (name == "main") {
+        m_CurrentChunk = &m_Chunks[0];
+        return;
+    }
+
+    return newFunctionUnsafe(name);
+}
+
+/**
+ * Writes the bytecode the context
+ * generated into the given output
+ * stream.
+ */
+void Bardlang::Compiling::Context::write(std::ostream& output) const
+{
+    output.write(reinterpret_cast<const char*>(&m_Header), sizeof(IR::Header));
+
+    for (auto& chunk : m_Chunks) {
+        chunk.write(output);
+    }
+}
+
+void Bardlang::Compiling::Context::newFunctionUnsafe(std::string_view name)
 {
     auto [it, _] = m_Functions.emplace(std::string(name), IR::FunctionReference{
         .arity = 0,
@@ -38,5 +66,21 @@ void Bardlang::Compiling::Context::newFunction(std::string_view name)
     it->second.name[end] = '\0';
 
     // Create a new chunk for the function
-    m_Chunks.emplace_back();
+    auto& newChunk = m_Chunks.emplace_back();
+    m_CurrentChunk = &newChunk;
+
+    m_Header.chunk_count = m_Chunks.size();
+}
+
+void Bardlang::Compiling::Context::loadDefaultTypes()
+{
+    types["bool"]    = BLBool{};
+    types["char"]    = BLChar{};
+    types["int32"]   = BLInt32{};
+    types["int64"]   = BLInt64{};
+    types["uint32"]  = BLUint32{};
+    types["uint64"]  = BLUint64{};
+    types["float32"] = BLFloat32{};
+    types["float64"] = BLFloat64{};
+    types["string"]  = BLString{};
 }
