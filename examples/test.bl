@@ -1,10 +1,5 @@
-int result = 52 - 2 * 3;
-
-{
-    int result2 = 34;
+int main() {
+    int32 a = 5;
+    int32 b = 3;
+    int32 c = a + b;
 }
-
-result;
-
-string bob1 = "hihi";
-string bob2 = "hihi";

@@ -10,4 +10,5 @@
 #pragma once
 
 #include "../../src/compiling/Compiler/Compiler.hpp"
+#include "../../src/compiling/Context/Context.hpp"
 #include "../../src/compiling/Visitor/Visitor.hpp"
