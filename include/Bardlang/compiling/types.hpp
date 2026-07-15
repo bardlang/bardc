@@ -14,5 +14,7 @@
 #include "../../../src/compiling/types/Float64/Float64.hpp"
 #include "../../../src/compiling/types/Int32/Int32.hpp"
 #include "../../../src/compiling/types/Int64/Int64.hpp"
+#include "../../../src/compiling/types/Uint32/Uint32.hpp"
+#include "../../../src/compiling/types/Uint64/Uint64.hpp"
 #include "../../../src/compiling/types/BaseType.hpp"
 #include "../../../src/compiling/types/IBardlangType.hpp"
