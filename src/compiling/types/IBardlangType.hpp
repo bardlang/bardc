@@ -31,6 +31,14 @@ namespace Bardlang::Compiling {
             virtual std::size_t size() const noexcept = 0;
 
             /**
+             * Determines if the value is a compile-
+             * time constant or not. This is used
+             * to enable constant folding and other
+             * optimizations.
+             */
+            virtual bool isCompileConstant() const noexcept = 0;
+
+            /**
              * Type-specific instructions.
              *
              * The return value of a given function
@@ -48,6 +56,7 @@ namespace Bardlang::Compiling {
             virtual IR::OpCode mulInstr() const noexcept = 0;
             virtual IR::OpCode divInstr() const noexcept = 0;
             virtual IR::OpCode modInstr() const noexcept = 0;
+            virtual IR::OpCode cmpInstr() const noexcept = 0;
 
             /**
              * Returns the "promotion level" of the type,
