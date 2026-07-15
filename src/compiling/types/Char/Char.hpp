@@ -19,6 +19,7 @@ namespace Bardlang::Compiling::Types {
             Char();
 
             inline unsigned int promotionLevel() const noexcept override { return 1; }
+            inline std::unique_ptr<IBardlangType> clone() const override { return std::make_unique<Char>(); }
 
         private:
             inline InstructionType typeClass() const noexcept override { return UINT; }

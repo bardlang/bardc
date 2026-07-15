@@ -19,6 +19,7 @@ namespace Bardlang::Compiling::Types {
             Float32();
 
             inline unsigned int promotionLevel() const noexcept override { return 6; }
+            inline std::unique_ptr<IBardlangType> clone() const override { return std::make_unique<Float32>(); }
 
         private:
             inline InstructionType typeClass() const noexcept override { return FLOAT; }
