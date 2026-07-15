@@ -18,9 +18,9 @@
 auto Bardlang::Compiling::InstructionChunk::header() const noexcept -> IR::InstructionChunkHeader
 {
     return {
-        .constant_pool_size = constants.size(),
-        .instructions_size  = instructions.size(),
-        .local_variables    = static_cast<std::uint32_t>(variables.size()),
+        .constant_pool_size   = constants.size(),
+        .instructions_size    = instructions.size(),
+        .local_variables_size = totalVariableSize(),
     };
 }
 
@@ -53,4 +53,20 @@ void Bardlang::Compiling::InstructionChunk::write(std::ostream& output) const
     output.write(reinterpret_cast<const char*>(&chunkHeader), sizeof(chunkHeader));
     output.write(reinterpret_cast<const char*>(constants.data()), constants.size());
     output.write(reinterpret_cast<const char*>(instructions.data()), constants.size());
+}
+
+/**
+ * Computes the total size, in bytes,
+ * that all variables stored in the
+ * chunk take up.
+ */
+std::size_t Bardlang::Compiling::InstructionChunk::totalVariableSize() const noexcept
+{
+    std::size_t size = 0;
+
+    for (auto& [_, value] : variables) {
+        size += value->size();
+    }
+
+    return size;
 }
