@@ -97,6 +97,14 @@ namespace Bardlang::Compiling {
             virtual const std::uint8_t* constantValue() const noexcept = 0;
 
             /**
+             * Sets the compile-time constant
+             * value of the current type instance.
+             * The given data must be at least
+             * .size() bytes long.
+             */
+            virtual void setConstantValue(const std::uint8_t* data) noexcept = 0;
+
+            /**
              * Type clone function to allow
              * for polymorphic type copying.
              *

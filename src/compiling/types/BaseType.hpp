@@ -12,6 +12,7 @@
 #include <Bardlang/exceptions.hpp>
 #include <optional>
 #include <cassert>
+#include <cstring>
 
 
 namespace Bardlang::Compiling::Types {
@@ -26,8 +27,6 @@ namespace Bardlang::Compiling::Types {
 
             inline std::string_view name() const noexcept override { return N; }
             inline std::size_t size() const noexcept override { return sizeof(NativeType); }
-            inline bool isCompileConstant() const noexcept override { return m_ConstantValue.has_value(); }
-            inline const std::uint8_t* constantValue() const noexcept override { return m_ConstantValue ? &*m_ConstantValue : nullptr; }
 
             inline IR::OpCode addInstr() const noexcept override { return static_cast<IR::OpCode>(static_cast<int>(IR::OpCode::ADD_INT) + typeClass()); }
             inline IR::OpCode subInstr() const noexcept override { return static_cast<IR::OpCode>(static_cast<int>(IR::OpCode::SUB_INT) + typeClass()); }
@@ -36,19 +35,23 @@ namespace Bardlang::Compiling::Types {
             inline IR::OpCode modInstr() const noexcept override { return static_cast<IR::OpCode>(static_cast<int>(IR::OpCode::MOD_INT) + typeClass()); }
             inline IR::OpCode cmpInstr() const noexcept override { return static_cast<IR::OpCode>(static_cast<int>(IR::OpCode::CMP_INT) + typeClass()); }
 
+            inline bool isCompileConstant() const noexcept override { return m_ConstantValue.has_value(); }
+            inline const std::uint8_t* constantValue() const noexcept override { return m_ConstantValue ? &*m_ConstantValue : nullptr; }
+            void setConstantValue(const std::uint8_t* data) noexcept override
+            {
+                // developer error: constant value cannot be replaced
+                assert(!m_ConstantValue.has_value());
+
+                m_ConstantValue = 0;
+                std::memcpy(&*m_ConstantValue, data, size());
+            }
+
         protected:
             enum InstructionType {
                 INT = 0,
                 UINT,
                 FLOAT,
             };
-
-            void setConstantValue(NativeType value)
-            {
-                // developer error: constant value cannot be replaced
-                assert(!m_ConstantValue.has_value());
-                m_ConstantValue = value;
-            }
 
         private:
             virtual InstructionType typeClass() const noexcept = 0;
