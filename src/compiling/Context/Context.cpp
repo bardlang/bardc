@@ -7,6 +7,7 @@
 */
 
 #include "Context.hpp"
+#include <Bardlang/compiling/types.hpp>
 #include <Bardlang/exceptions.hpp>
 #include <IR/bytecode.hpp>
 
@@ -74,13 +75,13 @@ void Bardlang::Compiling::Context::newFunctionUnsafe(std::string_view name)
 
 void Bardlang::Compiling::Context::loadDefaultTypes()
 {
-    types["bool"]    = BLBool{};
-    types["char"]    = BLChar{};
-    types["int32"]   = BLInt32{};
-    types["int64"]   = BLInt64{};
-    types["uint32"]  = BLUint32{};
-    types["uint64"]  = BLUint64{};
-    types["float32"] = BLFloat32{};
-    types["float64"] = BLFloat64{};
-    types["string"]  = BLString{};
+    types.registerType<Types::Bool>();
+    types.registerType<Types::Char>();
+    types.registerType<Types::Float32>();
+    types.registerType<Types::Float64>();
+    types.registerType<Types::Int32>();
+    types.registerType<Types::Int64>();
+    types.registerType<Types::Uint32>();
+    types.registerType<Types::Uint64>();
+    // types["string"]  = BLString{};
 }

@@ -9,7 +9,6 @@
 #pragma once
 
 #include "../InstructionChunk/InstructionChunk.hpp"
-#include "../BardlangType.hpp"
 #include <Bardlang/exceptions.hpp>
 #include <Bardlang/utils.hpp>
 #include <IR/bytecode.hpp>
@@ -19,7 +18,10 @@
 
 namespace Bardlang::Compiling {
     class Context {
-        static constexpr std::size_t DEFAULT_STACK_SIZE = 2'147'483'648;
+        using TypeContainer = Utils::CloneFactory<IBardlangType>;
+
+        // Use Linux' default 8192 KiB stack size as default
+        static constexpr std::size_t DEFAULT_STACK_SIZE = 8'388'608;
 
         IR::Header m_Header;
         std::unordered_map<std::string, IR::FunctionReference> m_Functions;
@@ -27,7 +29,7 @@ namespace Bardlang::Compiling {
         InstructionChunk* m_CurrentChunk;
 
         public:
-            std::unordered_map<std::string, BardlangType> types;
+            TypeContainer types;
 
         public:
             Context();
