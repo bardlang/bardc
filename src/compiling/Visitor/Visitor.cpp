@@ -44,6 +44,10 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::BinaryOperat
 
 auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::ContainerNode& node) -> Ret
 {
+    for (auto& subnode : node) {
+        visit(subnode);
+    }
+
     return BLNone{};
 }
 
