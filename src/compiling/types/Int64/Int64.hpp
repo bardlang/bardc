@@ -18,7 +18,7 @@ namespace Bardlang::Compiling::Types {
         public:
             Int64();
 
-            inline unsigned int promotionLevel() const noexcept override { return 3; }
+            inline unsigned int promotionLevel() const noexcept override { return 5; }
 
         private:
             inline InstructionType typeClass() const noexcept override { return INT; }
