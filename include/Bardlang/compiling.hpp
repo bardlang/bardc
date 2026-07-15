@@ -9,6 +9,7 @@
 
 #pragma once
 
+#include "compiling/types.hpp"
 #include "../../src/compiling/Compiler/Compiler.hpp"
 #include "../../src/compiling/Context/Context.hpp"
 #include "../../src/compiling/InstructionChunk/InstructionChunk.hpp"
