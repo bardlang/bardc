@@ -19,12 +19,6 @@ namespace Bardlang::Compiling::Types {
     class BaseType : public IBardlangType {
         using NativeType = T;
 
-        enum InstructionType {
-            INT = 0,
-            UINT,
-            FLOAT,
-        };
-
         std::optional<NativeType> m_ConstantValue;
 
         public:
@@ -33,6 +27,7 @@ namespace Bardlang::Compiling::Types {
             inline std::string_view name() const noexcept override { return N; }
             inline std::size_t size() const noexcept override { return sizeof(NativeType); }
             inline bool isCompileConstant() const noexcept override { return m_ConstantValue.has_value(); }
+            inline const std::uint8_t* constantValue() const noexcept override { return m_ConstantValue ? &*m_ConstantValue : nullptr; }
 
             inline IR::OpCode addInstr() const noexcept override { return static_cast<IR::OpCode>(static_cast<int>(IR::OpCode::ADD_INT) + typeClass()); }
             inline IR::OpCode subInstr() const noexcept override { return static_cast<IR::OpCode>(static_cast<int>(IR::OpCode::SUB_INT) + typeClass()); }
@@ -42,6 +37,12 @@ namespace Bardlang::Compiling::Types {
             inline IR::OpCode cmpInstr() const noexcept override { return static_cast<IR::OpCode>(static_cast<int>(IR::OpCode::CMP_INT) + typeClass()); }
 
         protected:
+            enum InstructionType {
+                INT = 0,
+                UINT,
+                FLOAT,
+            };
+
             void setConstantValue(NativeType value)
             {
                 // developer error: constant value cannot be replaced
