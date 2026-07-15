@@ -37,6 +37,7 @@ void Bardlang::Compiling::Compiler::compile(std::istream& input)
     compile(input, output);
 }
 
+#include <Bardlang/utils.hpp>
 void Bardlang::Compiling::Compiler::compile(std::istream& input, std::ostream& output)
 {
     Parsing::Parser parser(input);
@@ -44,6 +45,7 @@ void Bardlang::Compiling::Compiler::compile(std::istream& input, std::ostream& o
 
     Context context;
 
+    std::visit(Utils::ASTPrinter(std::cout), *ast);
     std::visit(Visitor(context), *ast);
     context.write(output);
 }
