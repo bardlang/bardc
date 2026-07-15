@@ -36,15 +36,15 @@ namespace Bardlang::Compiling::Types {
             inline IR::OpCode cmpInstr() const noexcept override { return static_cast<IR::OpCode>(static_cast<int>(IR::OpCode::CMP_INT) + typeClass()); }
 
             inline bool isCompileConstant() const noexcept override { return m_ConstantValue.has_value(); }
-            inline const std::uint8_t* constantValue() const noexcept override { return m_ConstantValue ? &*m_ConstantValue : nullptr; }
-            void setConstantValue(const std::uint8_t* data) noexcept override
+            inline const std::uint8_t* constantValue() const noexcept override { return m_ConstantValue ? reinterpret_cast<const std::uint8_t*>(&*m_ConstantValue) : nullptr; }
+
+            inline void setConstantValue(NativeType value)
             {
                 // developer error: constant value cannot be replaced
                 assert(!m_ConstantValue.has_value());
-
-                m_ConstantValue = 0;
-                std::memcpy(&*m_ConstantValue, data, size());
+                m_ConstantValue = value;
             }
+
 
         protected:
             enum InstructionType {

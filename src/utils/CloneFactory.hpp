@@ -49,12 +49,13 @@ namespace Bardlang::Utils {
             template <std::derived_from<Base> D>
             void registerType(std::unique_ptr<D>&& type)
             {
-                auto [it, success] = m_Types.emplace(type.name(), nullptr);
+                auto [it, success] = m_Types.emplace(type->name(), nullptr);
 
                 if (!success)
                     return;
 
-                *it = std::move(type);
+                auto& [_, emplacedType] = *it;
+                emplacedType = std::move(type);
             }
 
             /**
@@ -70,7 +71,8 @@ namespace Bardlang::Utils {
                 if (typeIt == m_Types.end())
                     return nullptr;
 
-                return typeIt->clone();
+                auto& [_, type] = *typeIt;
+                return type->clone();
             }
     };
 }

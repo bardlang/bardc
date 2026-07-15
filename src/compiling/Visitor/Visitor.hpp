@@ -9,7 +9,7 @@
 #pragma once
 
 #include "../../parsing/nodes/Node.hpp"
-#include "../BardlangType.hpp"
+#include "../types/IBardlangType.hpp"
 #include <IR/bytecode.hpp>
 
 
@@ -17,7 +17,7 @@ namespace Bardlang::Compiling {
     class Context;
 
     class Visitor {
-        using Ret = BardlangType;
+        using Ret = std::unique_ptr<IBardlangType>;
 
         Context& m_Context;
 
@@ -38,11 +38,5 @@ namespace Bardlang::Compiling {
         private:
             Ret visit(const Parsing::Nodes::NodePtr& node);
             Ret visit(const Parsing::Nodes::Node& node);
-
-            IR::OpCode opCodeAdd(BardlangTypeIndex type);
-            IR::OpCode opCodeSub(BardlangTypeIndex type);
-            IR::OpCode opCodeMul(BardlangTypeIndex type);
-            IR::OpCode opCodeDiv(BardlangTypeIndex type);
-            IR::OpCode opCodeMod(BardlangTypeIndex type);
     };
 }
