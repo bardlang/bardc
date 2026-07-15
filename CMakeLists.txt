@@ -26,6 +26,14 @@ add_executable(bardlangc
    src/compiling/Compiler/Compiler.cpp
    src/compiling/Context/Context.cpp
    src/compiling/InstructionChunk/InstructionChunk.cpp
+   src/compiling/types/Bool/Bool.cpp
+   src/compiling/types/Char/Char.cpp
+   src/compiling/types/Float32/Float32.cpp
+   src/compiling/types/Float64/Float64.cpp
+   src/compiling/types/Int32/Int32.cpp
+   src/compiling/types/Int64/Int64.cpp
+   src/compiling/types/Uint32/Uint32.cpp
+   src/compiling/types/Uint64/Uint64.cpp
    src/compiling/Visitor/Visitor.cpp
    src/exceptions/AmbiguousFloatingDotException/AmbiguousFloatingDotException.cpp
    src/exceptions/BaseException/BaseException.cpp
