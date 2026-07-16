@@ -32,8 +32,6 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::BinaryOperat
         ? left->clone()
         : right->clone();
 
-    // TODO: add constant folding
-
     switch (node.op().type) {
         case Lexing::TokenType::OP_ADD: chunk.instructions.emit(resultType->addInstr()); return resultType;
         case Lexing::TokenType::OP_SUB: chunk.instructions.emit(resultType->subInstr()); return resultType;
@@ -58,17 +56,9 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::FloatLiteral
 {
     auto blValue = std::make_unique<Types::Float32>();
     blValue->setConstantValue(node.value());
-    std::size_t addr = chunk.constants.emit(node.value());
+    std::size_t addr = chunk.constants.emit<float>(node.value());
 
-    if (addr <= UINT16_MAX) {
-        chunk.instructions.emit(IR::OpCode::LOADCONST);
-        chunk.instructions.emit(static_cast<std::uint16_t>(blValue->size()));
-        chunk.instructions.emit(static_cast<std::uint16_t>(addr));
-    } else {
-        chunk.instructions.emit(IR::OpCode::LOADCONST_LONG);
-        chunk.instructions.emit(static_cast<std::uint32_t>(blValue->size()));
-        chunk.instructions.emit(static_cast<std::uint32_t>(addr));
-    }
+    loadConstant(addr, *blValue);
 
     return blValue;
 }
@@ -90,17 +80,9 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::IntegerLiter
 {
     auto blValue = std::make_unique<Types::Int32>();
     blValue->setConstantValue(node.value());
-    std::size_t addr = chunk.constants.emit(node.value());
+    std::size_t addr = chunk.constants.emit<std::uint32_t>(node.value());
 
-    if (addr <= UINT16_MAX) {
-        chunk.instructions.emit(IR::OpCode::LOADCONST);
-        chunk.instructions.emit(static_cast<std::uint16_t>(blValue->size()));
-        chunk.instructions.emit(static_cast<std::uint16_t>(addr));
-    } else {
-        chunk.instructions.emit(IR::OpCode::LOADCONST_LONG);
-        chunk.instructions.emit(static_cast<std::uint32_t>(blValue->size()));
-        chunk.instructions.emit(static_cast<std::uint32_t>(addr));
-    }
+    loadConstant(addr, *blValue);
 
     return blValue;
 }
@@ -199,4 +181,17 @@ auto Bardlang::Compiling::Visitor::visit(const Parsing::Nodes::NodePtr& node) ->
 auto Bardlang::Compiling::Visitor::visit(const Parsing::Nodes::Node& node) -> Ret
 {
     return std::visit(*this, node);
+}
+
+void Bardlang::Compiling::Visitor::loadConstant(std::size_t address, const IBardlangType& value)
+{
+    if (address <= UINT16_MAX) {
+        chunk.instructions.emit(IR::OpCode::LOADCONST);
+        chunk.instructions.emit<std::uint16_t>(value.size());
+        chunk.instructions.emit<std::uint16_t>(address);
+    } else {
+        chunk.instructions.emit(IR::OpCode::LOADCONST_LONG);
+        chunk.instructions.emit<std::uint32_t>(value.size());
+        chunk.instructions.emit<std::uint32_t>(address);
+    }
 }
