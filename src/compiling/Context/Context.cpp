@@ -16,7 +16,7 @@ Bardlang::Compiling::Context::Context()
     : m_Header{
         .magic = IR::MAGIC_NUMBER,
         .version = IR::LANGUAGE_VERSION,
-        .chunk_count = 1,
+        .chunk_count = 0,
         .stack_size = DEFAULT_STACK_SIZE,
     }
     , m_Functions()
