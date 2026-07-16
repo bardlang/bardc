@@ -52,7 +52,7 @@ void Bardlang::Compiling::InstructionChunk::write(std::ostream& output) const
 
     output.write(reinterpret_cast<const char*>(&chunkHeader), sizeof(chunkHeader));
     output.write(reinterpret_cast<const char*>(constants.data()), constants.size());
-    output.write(reinterpret_cast<const char*>(instructions.data()), constants.size());
+    output.write(reinterpret_cast<const char*>(instructions.data()), instructions.size());
 }
 
 /**
