@@ -162,9 +162,11 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::VariableAssi
     if (variableId <= UINT8_MAX) {
         chunk.instructions.emit(IR::OpCode::STORVAR);
         chunk.instructions.emit(static_cast<std::uint8_t>(variableId));
+        chunk.instructions.emit(static_cast<std::uint16_t>(blInitType->size()));
     } else {
         chunk.instructions.emit(IR::OpCode::STORVAR_LONG);
         chunk.instructions.emit(static_cast<std::uint32_t>(variableId));
+        chunk.instructions.emit(static_cast<std::uint32_t>(blInitType->size()));
     }
 
     return nullptr;
