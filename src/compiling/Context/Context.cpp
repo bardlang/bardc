@@ -3,79 +3,85 @@
 ** Project - Bardlang
 ** File description:
 ** Implementation for
-** Context class
+** Compiler Context class
 */
 
 #include "Context.hpp"
-#include <Bardlang/compiling.hpp>
+#include <Bardlang/compiling/types.hpp>
+#include <Bardlang/exceptions.hpp>
 #include <IR/bytecode.hpp>
-#include <IR/utils.hpp>
 
 
 Bardlang::Compiling::Context::Context()
-    : m_Constants()
-    , m_OutputStream()
+    : m_Header{
+        .magic = IR::MAGIC_NUMBER,
+        .version = IR::LANGUAGE_VERSION,
+        .chunk_count = 0,
+        .stack_size = DEFAULT_STACK_SIZE,
+    }
+    , m_Functions()
+    , m_Chunks()
+    , m_CurrentChunk(nullptr)
+    , types()
 {
+    loadDefaultTypes();
 
+    // Ensure there is always at least
+    // one chunk / function (main)
+    newFunctionUnsafe("main");
+}
+
+void Bardlang::Compiling::Context::newFunction(std::string_view name)
+{
+    if (name == "main") {
+        m_CurrentChunk = &m_Chunks[0];
+        return;
+    }
+
+    return newFunctionUnsafe(name);
 }
 
 /**
- * Creates a new stack on top of
- * the current stack (if any).
+ * Writes the bytecode the context
+ * generated into the given output
+ * stream.
  */
-void Bardlang::Compiling::Context::pushStack()
+void Bardlang::Compiling::Context::write(std::ostream& output) const
 {
-    Stack *parent = !m_Stack.empty()
-        ? &m_Stack.back()
-        : nullptr;
+    output.write(reinterpret_cast<const char*>(&m_Header), sizeof(IR::Header));
 
-    std::uint32_t offset = parent
-        ? parent->getOffset()
-        : 0;
-
-    m_Stack.emplace_back(offset, parent);
-}
-
-/**
- * Writes the resulting program into
- * the specified result buffer.
- */
-void Bardlang::Compiling::Context::writeResult(std::ostream &output)
-{
-    writeHeader(output);
-    writeInstructions(output);
-}
-
-/**
- * Writes the header section into the
- * specified output buffer.
- */
-void Bardlang::Compiling::Context::writeHeader(std::ostream &output) const
-{
-    IR::Header header = generateHeader();
-
-    IR::Utils::write(output, header);
-
-    for (const auto& cnst : m_Constants) {
-        cnst->write(output);
+    for (auto& chunk : m_Chunks) {
+        chunk.write(output);
     }
 }
 
-/**
- * Writes the instructions stored in
- * the context's intermediate buffer
- * into the specified output buffer.
- */
-void Bardlang::Compiling::Context::writeInstructions(std::ostream& output)
+void Bardlang::Compiling::Context::newFunctionUnsafe(std::string_view name)
 {
-    m_OutputStream.seekg(0);
+    auto [it, _] = m_Functions.emplace(std::string(name), IR::FunctionReference{
+        .arity = 0,
+        .chunk = m_Chunks.size(),
+        .name = { 0 },
+    });
 
-    constexpr std::size_t buffSize = 4096;
-    char buff[buffSize] = { 0 };
+    auto end = name.copy(it->second.name, IR::FUNCTION_NAME_MAX_LENGTH - 1);
+    it->second.name[end] = '\0';
 
-    std::size_t readSize = buffSize;
-    while (readSize == buffSize) {
-        readSize = m_OutputStream.readsome(buff, buffSize);
-        output.write(buff, readSize);
-    }
+    // Create a new chunk for the function
+    auto& newChunk = m_Chunks.emplace_back();
+    m_CurrentChunk = &newChunk;
+
+    m_Header.chunk_count = m_Chunks.size();
+}
+
+void Bardlang::Compiling::Context::loadDefaultTypes()
+{
+    types.registerType<Types::Bool>();
+    types.registerType<Types::Char>();
+    types.registerType<Types::Float32>();
+    types.registerType<Types::Float64>();
+    types.registerType<Types::Int32>();
+    types.registerType<Types::Int64>();
+    types.registerType<Types::Uint32>();
+    types.registerType<Types::Uint64>();
+    // types["string"]  = BLString{};
 }

@@ -10,6 +10,7 @@
 #include <Bardlang/compiling.hpp>
 #include <Bardlang/parsing.hpp>
 #include <fstream>
+#include <ios>
 #include <sstream>
 
 
@@ -28,17 +29,23 @@ void Bardlang::Compiling::Compiler::compile(std::string_view input)
 
 void Bardlang::Compiling::Compiler::compile(std::istream& input)
 {
-    Parsing::Parser parser(input);
-    auto ast = parser.parse();
-
-
-    Context context;
-    std::visit(Visitor(context), *ast);
-
     std::ofstream output(m_OutputPath);
     if (!output) {
         throw std::runtime_error("failed to open file");  // TODO: update error type + msg
     }
 
-    context.writeResult(output);
+    compile(input, output);
+}
+
+#include <Bardlang/utils.hpp>
+void Bardlang::Compiling::Compiler::compile(std::istream& input, std::ostream& output)
+{
+    Parsing::Parser parser(input);
+    auto ast = parser.parse();
+
+    Context context;
+
+    std::visit(Utils::ASTPrinter(std::cout), *ast);
+    std::visit(Visitor(context), *ast);
+    context.write(output);
 }

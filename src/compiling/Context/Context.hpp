@@ -3,73 +3,47 @@
 ** Project - Bardlang
 ** File description:
 ** Header file for
-** Context class
+** Compiler Context class
 */
 
 #pragma once
 
-#include "../../utils/TmpFile/TmpFile.hpp"
-#include "../../utils/IndexedSet.hpp"
-#include "../../utils/PtrLess.hpp"
-#include "../values/StringValue/StringValue.hpp"
-#include "../values/FixedValue.hpp"
-#include "../values/IValue.hpp"
-#include "../Stack/Stack.hpp"
-#include <cstdint>
-#include <ios>
+#include "../InstructionChunk/InstructionChunk.hpp"
+#include <Bardlang/exceptions.hpp>
+#include <Bardlang/utils.hpp>
+#include <IR/bytecode.hpp>
 #include <ostream>
-#include <memory>
-#include <deque>
+#include <vector>
 
 
 namespace Bardlang::Compiling {
     class Context {
-        using ValueSet = Utils::IndexedSet<
-            std::unique_ptr<Values::IValue>,
-            Utils::PtrLess<Values::IValue>
-        >;
+        using TypeContainer = Utils::CloneFactory<IBardlangType>;
 
-        ValueSet m_Constants;
-        std::deque<Stack> m_Stack;
-        Utils::TmpFile m_OutputStream;
+        // Use Linux' default 8192 KiB stack size as default
+        static constexpr std::size_t DEFAULT_STACK_SIZE = 8'388'608;
+
+        IR::Header m_Header;
+        std::unordered_map<std::string, IR::FunctionReference> m_Functions;
+        std::vector<InstructionChunk> m_Chunks;
+        InstructionChunk* m_CurrentChunk;
+
+        public:
+            TypeContainer types;
 
         public:
             Context();
 
-            inline const ValueSet& constants() const { return m_Constants; }
+            inline InstructionChunk& currentChunk() noexcept { return *m_CurrentChunk; }
+            inline const InstructionChunk& currentChunk() const noexcept { return *m_CurrentChunk; }
 
-            inline ValueSet::size_type addConstant(std::string_view value) { return m_Constants.insert(Values::makeValue(value)); }
-            inline ValueSet::size_type addConstant(std::int64_t value) { return m_Constants.insert(Values::makeValue(value)); }
-            inline ValueSet::size_type addConstant(double value) { return m_Constants.insert(Values::makeValue(value)); }
-            inline ValueSet::size_type addConstant(char value) { return m_Constants.insert(Values::makeValue(value)); }
-            inline ValueSet::size_type addConstant(bool value) { return m_Constants.insert(Values::makeValue(value)); }
+            bool isFunctionDefined(const std::string& name) const { return m_Functions.contains(name); }
+            void newFunction(std::string_view name);
 
-            void pushStack();
-            inline void popStack() { m_Stack.pop_back(); }
-            inline Stack& stack() { return m_Stack.back(); }
-
-            inline std::size_t getPosition() { return m_OutputStream.tellp(); };
-
-            template <typename T>
-            void write(const T& byte)
-            {
-                m_OutputStream.write(reinterpret_cast<const char *>(&byte), sizeof(T));
-            }
-
-            template <typename T>
-            void writeAt(const T& byte, std::size_t pos)
-            {
-                m_OutputStream.seekp(pos);
-                write(byte);
-                m_OutputStream.seekp(0, std::ios_base::end);
-            }
-
-            void writeResult(std::ostream& output);
+            void write(std::ostream& output) const;
 
         private:
-            inline IR::Header generateHeader() const { return IR::Header(m_Constants.size()); }
-
-            void writeHeader(std::ostream& output) const;
-            void writeInstructions(std::ostream& output);
+            void newFunctionUnsafe(std::string_view name);
+            void loadDefaultTypes();
     };
 }
