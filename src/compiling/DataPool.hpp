@@ -14,7 +14,6 @@
 #include <vector>
 #include <span>
 
-
 namespace Bardlang::Compiling {
     class DataPool {
         protected:
@@ -30,7 +29,7 @@ namespace Bardlang::Compiling {
             {
                 std::size_t index = m_DataPool.size();
 
-                const std::uint8_t* valueBytes = reinterpret_cast<const uint8_t*>(&valueBytes);
+                const std::uint8_t* valueBytes = reinterpret_cast<const uint8_t*>(&value);
                 for (std::size_t i = 0; i < sizeof(T); i++)
                     m_DataPool.push_back(valueBytes[i]);
 
