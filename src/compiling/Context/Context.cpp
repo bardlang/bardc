@@ -31,6 +31,30 @@ Bardlang::Compiling::Context::Context()
     newFunctionUnsafe("main");
 }
 
+/**
+ * Retrieves a reference to the variable
+ * of the given name.
+ *
+ * The variable is looked for in the current
+ * chunk, and if not present, it is looked up
+ * in the global scope.
+ *
+ * If no variable with the given name exists,
+ * an exception is thrown instead.
+ */
+auto Bardlang::Compiling::Context::getVariable(const std::string& name) const -> VariableRef
+{
+    auto variable = currentChunk().getVariable(name);
+    if (variable)
+        return *variable;
+
+    auto it = m_Functions.find(name);
+    if (it == m_Functions.end())
+        throw Exceptions::UndeclaredVariableException(name);
+
+    return VariableRef{ it->second, VariableRef::NO_ID };
+}
+
 void Bardlang::Compiling::Context::newFunction(std::string_view name)
 {
     if (name == "main") {
@@ -57,14 +81,12 @@ void Bardlang::Compiling::Context::write(std::ostream& output) const
 
 void Bardlang::Compiling::Context::newFunctionUnsafe(std::string_view name)
 {
-    auto [it, _] = m_Functions.emplace(std::string(name), IR::FunctionReference{
-        .arity = 0,
-        .chunk = m_Chunks.size(),
-        .name = { 0 },
-    });
+    IR::FunctionReference fnc = { .arity = 0, .chunk = m_Chunks.size(), .name = { 0 } };
+    auto end = name.copy(fnc.name, IR::FUNCTION_NAME_MAX_LENGTH - 1);
+    fnc.name[end] = '\0';
 
-    auto end = name.copy(it->second.name, IR::FUNCTION_NAME_MAX_LENGTH - 1);
-    it->second.name[end] = '\0';
+    auto [it, _] = m_Functions.emplace(std::string(name), Types::Function());
+    it->second.setCompileFunction(fnc);
 
     // Create a new chunk for the function
     auto& newChunk = m_Chunks.emplace_back();
