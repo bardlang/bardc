@@ -40,6 +40,31 @@ namespace Bardlang::Compiling {
             virtual bool isCompileConstant() const noexcept = 0;
 
             /**
+             * Determines whether the type is
+             * allowed to generate invoke operations
+             * to be emitted or not.
+             */
+            virtual bool isCallable() const noexcept = 0;
+
+            /**
+             * Returns a pointer to the
+             * compile-time data of the
+             * current value. If the current
+             * value isn't a compile-time
+             * constant, nullptr is returned
+             * instead.
+             *
+             * The size of the data matches
+             * the size returned by the
+             * .size() function.
+             *
+             * This function doesn't add any
+             * features to the language, but
+             * is useful for optimizations.
+             */
+            virtual const std::uint8_t* constantValue() const noexcept = 0;
+
+            /**
              * Type-specific instructions.
              *
              * The return value of a given function
@@ -77,24 +102,6 @@ namespace Bardlang::Compiling {
              * other, more /primitive/ methods).
              */
             virtual unsigned int promotionLevel() const noexcept = 0;
-
-            /**
-             * Returns a pointer to the
-             * compile-time data of the
-             * current value. If the current
-             * value isn't a compile-time
-             * constant, nullptr is returned
-             * instead.
-             *
-             * The size of the data matches
-             * the size returned by the
-             * .size() function.
-             *
-             * This function doesn't add any
-             * features to the language, but
-             * is useful for optimizations.
-             */
-            virtual const std::uint8_t* constantValue() const noexcept = 0;
 
             /**
              * Type clone function to allow
