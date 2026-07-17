@@ -120,9 +120,9 @@ void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::VariableAcces
              << "\n";
 }
 
-void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::VariableAssignmentNode& node)
+void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::VariableDeclarationNode& node)
 {
-    stream() << "Var Assign:\n";
+    stream() << "variable declaration:\n";
 
     m_Depth++;
     stream() << "type: " << std::quoted(node.getType().lexeme) << "\n";

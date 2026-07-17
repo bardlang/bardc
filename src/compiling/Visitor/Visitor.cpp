@@ -138,7 +138,7 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::VariableAcce
     return type->clone();
 }
 
-auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::VariableAssignmentNode& node) -> Ret
+auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::VariableDeclarationNode& node) -> Ret
 {
     auto blValue = m_Context.types.create(node.getType().lexeme);
     if (!blValue)

@@ -33,7 +33,7 @@ namespace Bardlang::Compiling {
             Ret operator()(const Parsing::Nodes::StringLiteralNode& node);
             Ret operator()(const Parsing::Nodes::UnaryOperationNode& node);
             Ret operator()(const Parsing::Nodes::VariableAccessNode& node);
-            Ret operator()(const Parsing::Nodes::VariableAssignmentNode& node);
+            Ret operator()(const Parsing::Nodes::VariableDeclarationNode& node);
 
         private:
             Ret visit(const Parsing::Nodes::NodePtr& node);

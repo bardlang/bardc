@@ -23,6 +23,7 @@ namespace Bardlang::Parsing::Nodes {
     class UnaryOperationNode;
     class VariableAccessNode;
     class VariableAssignmentNode;
+    class VariableDeclarationNode;
 
     using Node = std::variant<BinaryOperationNode,
                               ContainerNode,
@@ -33,7 +34,7 @@ namespace Bardlang::Parsing::Nodes {
                               StringLiteralNode,
                               UnaryOperationNode,
                               VariableAccessNode,
-                              VariableAssignmentNode>;
+                              VariableDeclarationNode>;
 
     using NodePtr = std::unique_ptr<Node>;
 

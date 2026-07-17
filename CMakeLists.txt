@@ -56,7 +56,8 @@ add_executable(bardlangc
    src/parsing/nodes/StringLiteralNode/StringLiteralNode.cpp
    src/parsing/nodes/UnaryOperationNode/UnaryOperationNode.cpp
    src/parsing/nodes/VariableAccessNode/VariableAccessNode.cpp
-   src/parsing/nodes/VariableAssignmentNode/VariableAssignmentNode.cpp
+   # src/parsing/nodes/VariableAssignmentNode/VariableAssignmentNode.cpp
+   src/parsing/nodes/VariableDeclarationNode/VariableDeclarationNode.cpp
    src/parsing/Parser/Parser.cpp
    src/utils/ASTPrinter/ASTPrinter.cpp
    src/utils/TmpFile/TmpFile.cpp

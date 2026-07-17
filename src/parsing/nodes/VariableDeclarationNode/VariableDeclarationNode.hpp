@@ -3,7 +3,7 @@
 ** Project - Bardlang
 ** File description:
 ** Header file for
-** VariableAssignmentNode
+** VariableDeclarationNode
 */
 
 #pragma once
@@ -13,13 +13,13 @@
 
 
 namespace Bardlang::Parsing::Nodes {
-    class VariableAssignmentNode {
+    class VariableDeclarationNode {
         Lexing::Token m_Type;
         Lexing::Token m_Identifier;
         NodePtr m_InitValue;
 
         public:
-            VariableAssignmentNode(const Lexing::Token& type, const Lexing::Token& identifier, NodePtr&& init = nullptr);
+            VariableDeclarationNode(const Lexing::Token& type, const Lexing::Token& identifier, NodePtr&& init = nullptr);
 
             inline const Lexing::Token& getType() const { return m_Type; }
             inline const Lexing::Token& getIdentifier() const { return m_Identifier; }

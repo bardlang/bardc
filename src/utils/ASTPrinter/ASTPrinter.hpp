@@ -30,7 +30,7 @@ namespace Bardlang::Utils {
             void operator()(const Bardlang::Parsing::Nodes::StringLiteralNode& node);
             void operator()(const Bardlang::Parsing::Nodes::UnaryOperationNode& node);
             void operator()(const Bardlang::Parsing::Nodes::VariableAccessNode& node);
-            void operator()(const Bardlang::Parsing::Nodes::VariableAssignmentNode& node);
+            void operator()(const Bardlang::Parsing::Nodes::VariableDeclarationNode& node);
 
         private:
             inline std::ostream& stream() { return m_Stream << std::string(m_Depth * 2, ' '); }
