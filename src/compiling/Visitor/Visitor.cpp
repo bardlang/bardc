@@ -177,7 +177,7 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::VariableDecl
 {
     auto blValue = m_Context.types.create(node.getType().lexeme);
     if (!blValue)
-        throw Exceptions::CompileError("unknown type name (line " + std::to_string(node.getType().line) + ":" + std::to_string(node.getType().col) + ")");
+        throw Exceptions::UnknownTypeException(node.getType());
 
     auto variable = m_Chunk.setVariable(node.getIdentifier().lexeme, std::move(blValue));
     if (!variable) {
