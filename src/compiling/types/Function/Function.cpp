@@ -10,12 +10,12 @@
 
 
 Bardlang::Compiling::Types::Function::Function() noexcept
-    : m_CompileChunkId(DYNAMIC_CHUNK_ID)
+    : m_CompileTimeFunction{ 0, DYNAMIC_CHUNK_ID, { 0 } }
 {
 
 }
 
 void Bardlang::Compiling::Types::Function::setCompileFunction(const IR::FunctionReference& fnc) noexcept
 {
-    m_CompileChunkId = fnc.chunk;
+    m_CompileTimeFunction = fnc;
 }
