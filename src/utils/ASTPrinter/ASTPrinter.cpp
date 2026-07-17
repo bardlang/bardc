@@ -120,6 +120,20 @@ void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::VariableAcces
              << "\n";
 }
 
+void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::VariableAssignmentNode& node)
+{
+    stream() << "variable assignment:\n";
+
+    m_Depth++;
+    stream() << "name: " << std::quoted(node.getIdentifier().lexeme) << "\n";
+    stream() << "value:\n";
+    m_Depth--;
+
+    m_Depth += 2;
+    std::visit(*this, *node.getValue());
+    m_Depth -= 2;
+}
+
 void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::VariableDeclarationNode& node)
 {
     stream() << "variable declaration:\n";
