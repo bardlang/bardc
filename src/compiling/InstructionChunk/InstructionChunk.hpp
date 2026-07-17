@@ -17,12 +17,14 @@
 
 namespace Bardlang::Compiling {
     struct InstructionChunk {
+        static constexpr std::size_t UNKNOWN_VARIABLE = UINT64_MAX;
+
         ConstantPool constants;
         DataPool instructions;
         std::map<std::string, std::unique_ptr<IBardlangType>> variables;
 
         IR::InstructionChunkHeader header() const noexcept;
-        std::size_t variableId(const std::string& name) const;
+        std::size_t variableId(const std::string& name) const noexcept;
 
         void write(std::ostream& output) const;
 

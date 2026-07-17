@@ -29,15 +29,15 @@ auto Bardlang::Compiling::InstructionChunk::header() const noexcept -> IR::Instr
  * variable by name.
  *
  * If the variable name hasn't
- * been declared, this results
- * in an UndeclaredVariableException.
+ * been declared, UNKNOWN_VARIABLE
+ * is returned instead.
  */
-std::size_t Bardlang::Compiling::InstructionChunk::variableId(const std::string& name) const
+std::size_t Bardlang::Compiling::InstructionChunk::variableId(const std::string& name) const noexcept
 {
     auto it = variables.find(name);
 
     if (it == variables.end())
-        throw Exceptions::UndeclaredVariableException(name);
+        return UNKNOWN_VARIABLE;
 
     return std::distance(variables.begin(), it);
 }
