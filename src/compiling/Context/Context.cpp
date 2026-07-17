@@ -42,6 +42,23 @@ Bardlang::Compiling::Context::Context()
  * If no variable with the given name exists,
  * an exception is thrown instead.
  */
+auto Bardlang::Compiling::Context::getVariable(const Lexing::Token& name) const -> VariableRef
+{
+    auto variable = currentChunk().getVariable(name.lexeme);
+    if (variable)
+        return *variable;
+
+    auto it = m_Functions.find(name.lexeme);
+    if (it == m_Functions.end())
+        throw Exceptions::UndeclaredVariableException(name);
+
+    return VariableRef{ it->second, VariableRef::NO_ID };
+}
+
+/**
+ * See documentation on `getVariable(const Lexing::Token&)`
+ * for more information.
+ */
 auto Bardlang::Compiling::Context::getVariable(const std::string& name) const -> VariableRef
 {
     auto variable = currentChunk().getVariable(name);
