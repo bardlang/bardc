@@ -19,5 +19,6 @@
 #include "../../src/parsing/nodes/StringLiteralNode/StringLiteralNode.hpp"
 #include "../../src/parsing/nodes/UnaryOperationNode/UnaryOperationNode.hpp"
 #include "../../src/parsing/nodes/VariableAccessNode/VariableAccessNode.hpp"
+#include "../../src/parsing/nodes/VariableAssignmentNode/VariableAssignmentNode.hpp"
 #include "../../src/parsing/nodes/VariableDeclarationNode/VariableDeclarationNode.hpp"
 #include "../../src/parsing/Parser/Parser.hpp"
