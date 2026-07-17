@@ -10,7 +10,7 @@
 #include <Bardlang/parsing.hpp>
 
 
-Bardlang::Parsing::Nodes::VariableAssignmentNode::VariableAssignmentNode(const Lexing::Token& type, const Lexing::Token& id, NodePtr&& value)
+Bardlang::Parsing::Nodes::VariableAssignmentNode::VariableAssignmentNode(const Lexing::Token& id, NodePtr&& value)
     : m_Identifier(id)
     , m_Value(std::move(value))
 {
