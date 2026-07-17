@@ -19,3 +19,11 @@ void Bardlang::Compiling::Types::Function::setCompileFunction(const IR::Function
 {
     m_CompileTimeFunction = fnc;
 }
+
+auto Bardlang::Compiling::Types::Function::clone() const -> std::unique_ptr<IBardlangType>
+{
+    auto clone = std::make_unique<Function>();
+    clone->m_CompileTimeFunction = m_CompileTimeFunction;
+
+    return clone;
+}

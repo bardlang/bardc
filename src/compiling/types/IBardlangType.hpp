@@ -106,13 +106,6 @@ namespace Bardlang::Compiling {
             /**
              * Type clone function to allow
              * for polymorphic type copying.
-             *
-             * Note:
-             * This function isn't meant to
-             * be used to copy values. It exists
-             * to allow for abstract factories to
-             * construct values of a type based
-             * on a "template" value.
              */
             virtual std::unique_ptr<IBardlangType> clone() const = 0;
     };

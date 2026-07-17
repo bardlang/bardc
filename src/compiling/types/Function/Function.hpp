@@ -39,6 +39,6 @@ namespace Bardlang::Compiling::Types {
 
             inline unsigned int promotionLevel() const noexcept override { return 4; }
 
-            inline std::unique_ptr<IBardlangType> clone() const override { return std::make_unique<Function>(); }
+            std::unique_ptr<IBardlangType> clone() const override;
     };
 }
