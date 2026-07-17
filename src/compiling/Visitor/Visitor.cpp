@@ -140,7 +140,23 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::VariableAcce
 
 auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::VariableAssignmentNode& node) -> Ret
 {
-    // TODO: implement
+    // auto variable = m_Context.getVariable(node.getIdentifier());
+    // if (!variable)
+    //     throw Exceptions::UndeclaredVariableException(node.getIdentifier());
+
+    // auto newValue = visit(node.getValue());
+    // // FIXME: ensure newValue matches type or do automatic type promotion
+
+    // if (variable->id <= UINT8_MAX) {
+    //     chunk.instructions.emit(IR::OpCode::STORVAR);
+    //     chunk.instructions.emit(static_cast<std::uint8_t>(variable->id));
+    //     chunk.instructions.emit(static_cast<std::uint16_t>(newValue->size()));
+    // } else {
+    //     chunk.instructions.emit(IR::OpCode::STORVAR_LONG);
+    //     chunk.instructions.emit(static_cast<std::uint32_t>(variable->id));
+    //     chunk.instructions.emit(static_cast<std::uint32_t>(newValue->size()));
+    // }
+
     return nullptr;
 }
 
