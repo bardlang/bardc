@@ -30,6 +30,7 @@ add_executable(bardlangc
    src/compiling/types/Char/Char.cpp
    src/compiling/types/Float32/Float32.cpp
    src/compiling/types/Float64/Float64.cpp
+   src/compiling/types/Function/Function.cpp
    src/compiling/types/Int32/Int32.cpp
    src/compiling/types/Int64/Int64.cpp
    src/compiling/types/Uint32/Uint32.cpp

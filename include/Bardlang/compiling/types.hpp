@@ -12,6 +12,7 @@
 #include "../../../src/compiling/types/Char/Char.hpp"
 #include "../../../src/compiling/types/Float32/Float32.hpp"
 #include "../../../src/compiling/types/Float64/Float64.hpp"
+#include "../../../src/compiling/types/Function/Function.hpp"
 #include "../../../src/compiling/types/Int32/Int32.hpp"
 #include "../../../src/compiling/types/Int64/Int64.hpp"
 #include "../../../src/compiling/types/Uint32/Uint32.hpp"
