@@ -60,6 +60,9 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseStatement()
         }
 
         case Lexing::TokenType::SYMBOL: {
+            if (matchNext(Lexing::TokenType::ASSIGN))
+                return parseVariableAssignment();
+
             if (!matchNext(Lexing::TokenType::SYMBOL))
                 return parseExpression();
 
@@ -215,13 +218,39 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseBinaryOperatio
 }
 
 /**
+ * Parses variable assignment.
+ *
+ * Grammar:
+ * <symbol> "=" <expr> ";"
+ *
+ * Example:
+ * text = "Hello, World!";
+ */
+Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseVariableAssignment()
+{
+    Lexing::Token identifier = m_Current;
+    advance();
+
+    matchErr(Lexing::TokenType::ASSIGN);
+    advance();
+
+    Nodes::NodePtr newValue = parseExpression();
+
+    matchErr(Lexing::TokenType::SEMICOLON);
+    advance();
+
+    return Nodes::makeNodePtr<Nodes::VariableAssignmentNode>(identifier, std::move(newValue));
+}
+
+/**
  * Parses a variable declaration.
  *
  * Grammar:
- * <symbol> <symbol> "=" <expr> ";"
+ * <symbol> <symbol> ["=" <expr>] ";"
  *
- * Example:
+ * Examples:
  * string text = "Hello, World!";
+ * string text2;
  */
 Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseVariableDeclaration()
 {

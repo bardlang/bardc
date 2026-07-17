@@ -34,6 +34,7 @@ namespace Bardlang::Parsing::Nodes {
                               StringLiteralNode,
                               UnaryOperationNode,
                               VariableAccessNode,
+                              VariableAssignmentNode,
                               VariableDeclarationNode>;
 
     using NodePtr = std::unique_ptr<Node>;

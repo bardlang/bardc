@@ -44,6 +44,7 @@ namespace Bardlang::Parsing {
             // Implementation:
             Nodes::NodePtr parseStatementGroup(Lexing::TokenType endCondition);
             Nodes::NodePtr parseBinaryOperation(std::function<Nodes::NodePtr()> parseOperand, const std::vector<Lexing::TokenType>& allowedOps);
+            Nodes::NodePtr parseVariableAssignment();
             Nodes::NodePtr parseVariableDeclaration();
             Nodes::NodePtr parseFunctionDefinition();
             Nodes::NodePtr parseFunctionCall(Nodes::NodePtr&& node);
