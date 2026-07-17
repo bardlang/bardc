@@ -9,8 +9,5 @@
 #pragma once
 
 #include "../../src/utils/ASTPrinter/ASTPrinter.hpp"
-#include "../../src/utils/TmpFile/TmpFile.hpp"
 #include "../../src/utils/CloneFactory.hpp"
 #include "../../src/utils/Concepts.hpp"
-#include "../../src/utils/IndexedSet.hpp"
-#include "../../src/utils/PtrLess.hpp"

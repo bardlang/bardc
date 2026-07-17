@@ -60,7 +60,6 @@ add_executable(bardlangc
    src/parsing/nodes/VariableAssignmentNode/VariableAssignmentNode.cpp
    src/parsing/Parser/Parser.cpp
    src/utils/ASTPrinter/ASTPrinter.cpp
-   src/utils/TmpFile/TmpFile.cpp
    src/main.cpp)
 
 target_include_directories(bardlangc PUBLIC "include")
