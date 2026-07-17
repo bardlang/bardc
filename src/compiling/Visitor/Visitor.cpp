@@ -12,7 +12,7 @@
 #include <IR/bytecode.hpp>
 
 
-#define chunk m_Context.currentChunk()
+#define m_Chunk m_Context.currentChunk()
 
 
 Bardlang::Compiling::Visitor::Visitor(Context& context)
@@ -33,11 +33,11 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::BinaryOperat
         : right->clone();
 
     switch (node.op().type) {
-        case Lexing::TokenType::OP_ADD: chunk.instructions.emit(resultType->addInstr()); return resultType;
-        case Lexing::TokenType::OP_SUB: chunk.instructions.emit(resultType->subInstr()); return resultType;
-        case Lexing::TokenType::OP_MUL: chunk.instructions.emit(resultType->mulInstr()); return resultType;
-        case Lexing::TokenType::OP_DIV: chunk.instructions.emit(resultType->divInstr()); return resultType;
-        case Lexing::TokenType::OP_MOD: chunk.instructions.emit(resultType->modInstr()); return resultType;
+        case Lexing::TokenType::OP_ADD: m_Chunk.instructions.emit(resultType->addInstr()); return resultType;
+        case Lexing::TokenType::OP_SUB: m_Chunk.instructions.emit(resultType->subInstr()); return resultType;
+        case Lexing::TokenType::OP_MUL: m_Chunk.instructions.emit(resultType->mulInstr()); return resultType;
+        case Lexing::TokenType::OP_DIV: m_Chunk.instructions.emit(resultType->divInstr()); return resultType;
+        case Lexing::TokenType::OP_MOD: m_Chunk.instructions.emit(resultType->modInstr()); return resultType;
 
         default: throw Exceptions::CompileError("wrong binary operation operator token");
     }
@@ -56,7 +56,7 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::FloatLiteral
 {
     auto blValue = std::make_unique<Types::Float32>();
     blValue->setConstantValue(node.value());
-    std::size_t addr = chunk.constants.emit<float>(node.value());
+    std::size_t addr = m_Chunk.constants.emit<float>(node.value());
 
     loadConstant(addr, *blValue);
 
@@ -65,7 +65,20 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::FloatLiteral
 
 auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::FunctionCallNode& node) -> Ret
 {
-    return nullptr;
+    auto value = visit(node.getFnc());
+
+    if (!value->isCallable())
+        throw Exceptions::CompileError("attempted to call a non-callable value");
+
+    if (!value->isCompileConstant())  // TODO: remove when implemented
+        throw Exceptions::CompileError("dynamic invocation is not supported yet");
+
+    const IR::FunctionReference* ref = reinterpret_cast<const IR::FunctionReference*>(value->constantValue());
+
+    m_Chunk.instructions.emit(IR::OpCode::INVOKESTATIC);
+    m_Chunk.instructions.emit<std::uint8_t>(ref->chunk);
+
+    return nullptr;  // TODO: replace with return type
 }
 
 auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::FunctionDefinitionNode& node) -> Ret
@@ -80,7 +93,7 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::IntegerLiter
 {
     auto blValue = std::make_unique<Types::Int32>();
     blValue->setConstantValue(node.value());
-    std::size_t addr = chunk.constants.emit<std::uint32_t>(node.value());
+    std::size_t addr = m_Chunk.constants.emit<std::uint32_t>(node.value());
 
     loadConstant(addr, *blValue);
 
@@ -91,17 +104,17 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::StringLitera
 {
     return nullptr;
     // std::uint64_t length = node.value().length();
-    // auto id = chunk.constants.emit(length);
+    // auto id = m_Chunk.constants.emit(length);
     // for (std::uint64_t i = 0; i < length; i++) {
-    //     chunk.constants.emit(node.value()[i]);
+    //     m_Chunk.constants.emit(node.value()[i]);
     // }
 
     // if (id <= UINT16_MAX) {
-    //     chunk.instructions.emit(IR::OpCode::LOADCONST_PTR);
-    //     chunk.instructions.emit(static_cast<std::uint16_t>(id));
+    //     m_Chunk.instructions.emit(IR::OpCode::LOADCONST_PTR);
+    //     m_Chunk.instructions.emit(static_cast<std::uint16_t>(id));
     // } else {
-    //     chunk.instructions.emit(IR::OpCode::LOADCONSTLONG_PTR);
-    //     chunk.instructions.emit(static_cast<std::uint64_t>(id));
+    //     m_Chunk.instructions.emit(IR::OpCode::LOADCONSTLONG_PTR);
+    //     m_Chunk.instructions.emit(static_cast<std::uint64_t>(id));
     // }
 
     // return BLString{};
@@ -114,8 +127,8 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::UnaryOperati
     // auto typeIndex = static_cast<BardlangTypeIndex>(type.index());
 
     // switch (node.op().type) {
-    //     case Lexing::TokenType::OP_ADD: chunk.instructions.emit(opCodeAdd(typeIndex)); return type;
-    //     case Lexing::TokenType::OP_SUB: chunk.instructions.emit(opCodeSub(typeIndex)); return type;
+    //     case Lexing::TokenType::OP_ADD: m_Chunk.instructions.emit(opCodeAdd(typeIndex)); return type;
+    //     case Lexing::TokenType::OP_SUB: m_Chunk.instructions.emit(opCodeSub(typeIndex)); return type;
     //     case Lexing::TokenType::OP_NOT: throw Exceptions::CompileError("not (!) operation not implemented yet");
 
     //     default: throw Exceptions::CompileError("wrong binary operation operator token");
@@ -124,18 +137,19 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::UnaryOperati
 
 auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::VariableAccessNode& node) -> Ret
 {
-    auto id = chunk.variableId(node.getIdentifier().lexeme);
-    auto& type = chunk.variables[node.getIdentifier().lexeme];
+    auto variable = m_Context.getVariable(node.getIdentifier().lexeme);
+    if (variable.id == variable.NO_ID)
+        return variable.value.clone();
 
-    if (id <= UINT8_MAX) {
-        chunk.instructions.emit(IR::OpCode::LOADVAR);
-        chunk.instructions.emit(static_cast<std::uint8_t>(id));
+    if (variable.id <= UINT8_MAX) {
+        m_Chunk.instructions.emit(IR::OpCode::LOADVAR);
+        m_Chunk.instructions.emit(static_cast<std::uint8_t>(variable.id));
     } else {
-        chunk.instructions.emit(IR::OpCode::LOADVAR_LONG);
-        chunk.instructions.emit(static_cast<std::uint16_t>(id));
+        m_Chunk.instructions.emit(IR::OpCode::LOADVAR_LONG);
+        m_Chunk.instructions.emit(static_cast<std::uint16_t>(variable.id));
     }
 
-    return type->clone();
+    return variable.value.clone();
 }
 
 auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::VariableAssignmentNode& node) -> Ret
@@ -144,9 +158,8 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::VariableAssi
     if (!blValue)
         throw Exceptions::CompileError("unknown type name (line " + std::to_string(node.getType().line) + ":" + std::to_string(node.getType().col) + ")");
 
-    // chunk.variables[node.getIdentifier().lexeme] = std::move(blValue);
-    auto [variable, success] = chunk.variables.emplace(node.getIdentifier().lexeme, std::move(blValue));
-    if (!success) {
+    auto variable = m_Chunk.setVariable(node.getIdentifier().lexeme, std::move(blValue));
+    if (!variable) {
         // Variable exists already
         // FIXME: add error handling
     }
@@ -154,19 +167,17 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::VariableAssi
     if (!node.getInitValue())
         return nullptr;
 
-    auto variableId = std::distance(variable, chunk.variables.end());
-
     auto blInitType = visit(node.getInitValue());
     // FIXME: ensure blInitType matches blValue or do automatic type promotion
 
-    if (variableId <= UINT8_MAX) {
-        chunk.instructions.emit(IR::OpCode::STORVAR);
-        chunk.instructions.emit(static_cast<std::uint8_t>(variableId));
-        chunk.instructions.emit(static_cast<std::uint16_t>(blInitType->size()));
+    if (variable->id <= UINT8_MAX) {
+        m_Chunk.instructions.emit(IR::OpCode::STORVAR);
+        m_Chunk.instructions.emit(static_cast<std::uint8_t>(variable->id));
+        m_Chunk.instructions.emit(static_cast<std::uint16_t>(blInitType->size()));
     } else {
-        chunk.instructions.emit(IR::OpCode::STORVAR_LONG);
-        chunk.instructions.emit(static_cast<std::uint32_t>(variableId));
-        chunk.instructions.emit(static_cast<std::uint32_t>(blInitType->size()));
+        m_Chunk.instructions.emit(IR::OpCode::STORVAR_LONG);
+        m_Chunk.instructions.emit(static_cast<std::uint32_t>(variable->id));
+        m_Chunk.instructions.emit(static_cast<std::uint32_t>(blInitType->size()));
     }
 
     return nullptr;
@@ -188,12 +199,12 @@ auto Bardlang::Compiling::Visitor::visit(const Parsing::Nodes::Node& node) -> Re
 void Bardlang::Compiling::Visitor::loadConstant(std::size_t address, const IBardlangType& value)
 {
     if (address <= UINT16_MAX) {
-        chunk.instructions.emit(IR::OpCode::LOADCONST);
-        chunk.instructions.emit<std::uint16_t>(value.size());
-        chunk.instructions.emit<std::uint16_t>(address);
+        m_Chunk.instructions.emit(IR::OpCode::LOADCONST);
+        m_Chunk.instructions.emit<std::uint16_t>(value.size());
+        m_Chunk.instructions.emit<std::uint16_t>(address);
     } else {
-        chunk.instructions.emit(IR::OpCode::LOADCONST_LONG);
-        chunk.instructions.emit<std::uint32_t>(value.size());
-        chunk.instructions.emit<std::uint32_t>(address);
+        m_Chunk.instructions.emit(IR::OpCode::LOADCONST_LONG);
+        m_Chunk.instructions.emit<std::uint32_t>(value.size());
+        m_Chunk.instructions.emit<std::uint32_t>(address);
     }
 }
