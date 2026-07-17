@@ -70,13 +70,14 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::FunctionCall
     if (!value->isCallable())
         throw Exceptions::CompileError("attempted to call a non-callable value");
 
-    if (!value->isCompileConstant())  // TODO: remove when implemented
-        throw Exceptions::CompileError("dynamic invocation is not supported yet");
+    if (value->isCompileConstant()) {
+        const IR::FunctionReference* ref = reinterpret_cast<const IR::FunctionReference*>(value->constantValue());
 
-    const IR::FunctionReference* ref = reinterpret_cast<const IR::FunctionReference*>(value->constantValue());
-
-    m_Chunk.instructions.emit(IR::OpCode::INVOKESTATIC);
-    m_Chunk.instructions.emit<std::uint8_t>(ref->chunk);
+        m_Chunk.instructions.emit(IR::OpCode::INVOKESTATIC);
+        m_Chunk.instructions.emit<std::uint8_t>(ref->chunk);
+    } else {
+        m_Chunk.instructions.emit(IR::OpCode::INVOKEDYNAMIC);
+    }
 
     return nullptr;  // TODO: replace with return type
 }
