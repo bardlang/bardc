@@ -1,5 +1,11 @@
-int main() {
+void test() {
+    float32 var = 3.2;
+}
+
+int32 main() {
     int32 a = 5;
     int32 b = 3;
     int32 c = a + b;
+
+    test();
 }
