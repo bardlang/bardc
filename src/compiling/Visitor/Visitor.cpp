@@ -156,6 +156,8 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::VariableAcce
 auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::VariableAssignmentNode& node) -> Ret
 {
     auto variable = m_Context.getVariable(node.getIdentifier());
+    if (variable.id == variable.NO_ID)
+        throw Exceptions::ConstVariableAssignmentError(node.getIdentifier());
 
     auto newValue = visit(node.getValue());
     // FIXME: ensure newValue matches type or do automatic type promotion

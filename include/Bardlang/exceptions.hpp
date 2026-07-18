@@ -12,6 +12,7 @@
 #include "../../src/exceptions/AmbiguousFloatingDotException/AmbiguousFloatingDotException.hpp"
 #include "../../src/exceptions/BaseException/BaseException.hpp"
 #include "../../src/exceptions/CompileError/CompileError.hpp"
+#include "../../src/exceptions/ConstVariableAssignmentError/ConstVariableAssignmentError.hpp"
 #include "../../src/exceptions/DoubleDeclaredVariableException/DoubleDeclaredVariableException.hpp"
 #include "../../src/exceptions/IllegalCharacterException/IllegalCharacterException.hpp"
 #include "../../src/exceptions/LexerException/LexerException.hpp"
