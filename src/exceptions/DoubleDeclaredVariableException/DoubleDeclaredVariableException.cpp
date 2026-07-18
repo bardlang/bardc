@@ -25,7 +25,7 @@ Bardlang::Exceptions::DoubleDeclaredVariableException::DoubleDeclaredVariableExc
 
 std::string Bardlang::Exceptions::DoubleDeclaredVariableException::generateMessage(const std::string& name)
 {
-    std::stringstream msg;
+    std::ostringstream msg;
 
     msg << "Declaration of already declared variable "
         << '"' << name << '"';
@@ -35,7 +35,7 @@ std::string Bardlang::Exceptions::DoubleDeclaredVariableException::generateMessa
 
 std::string Bardlang::Exceptions::DoubleDeclaredVariableException::generateMessage(const Lexing::Token& token)
 {
-    std::stringstream lineInfo;
+    std::ostringstream lineInfo;
 
     lineInfo << '('
              << "ln. " << token.line << ", "

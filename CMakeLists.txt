@@ -39,6 +39,7 @@ add_executable(bardlangc
    src/exceptions/AmbiguousFloatingDotException/AmbiguousFloatingDotException.cpp
    src/exceptions/BaseException/BaseException.cpp
    src/exceptions/CompileError/CompileError.cpp
+   src/exceptions/ConstVariableAssignmentError/ConstVariableAssignmentError.cpp
    src/exceptions/DoubleDeclaredVariableException/DoubleDeclaredVariableException.cpp
    src/exceptions/IllegalCharacterException/IllegalCharacterException.cpp
    src/exceptions/LexerException/LexerException.cpp
