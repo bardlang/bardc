@@ -1,5 +1,6 @@
 void test() {
     float32 var = 3.2;
+    var = var + 3.0;
 }
 
 int32 main() {

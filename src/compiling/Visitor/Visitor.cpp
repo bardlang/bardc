@@ -155,9 +155,29 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::VariableAcce
 
 auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::VariableAssignmentNode& node) -> Ret
 {
+    auto variable = m_Context.getVariable(node.getIdentifier());
+
+    auto newValue = visit(node.getValue());
+    // FIXME: ensure newValue matches type or do automatic type promotion
+
+    if (variable.id <= UINT8_MAX) {
+        m_Chunk.instructions.emit(IR::OpCode::STORVAR);
+        m_Chunk.instructions.emit(static_cast<std::uint8_t>(variable.id));
+        m_Chunk.instructions.emit(static_cast<std::uint16_t>(newValue->size()));
+    } else {
+        m_Chunk.instructions.emit(IR::OpCode::STORVAR_LONG);
+        m_Chunk.instructions.emit(static_cast<std::uint32_t>(variable.id));
+        m_Chunk.instructions.emit(static_cast<std::uint32_t>(newValue->size()));
+    }
+
+    return nullptr;
+}
+
+auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::VariableDeclarationNode& node) -> Ret
+{
     auto blValue = m_Context.types.create(node.getType().lexeme);
     if (!blValue)
-        throw Exceptions::CompileError("unknown type name (line " + std::to_string(node.getType().line) + ":" + std::to_string(node.getType().col) + ")");
+        throw Exceptions::UnknownTypeException(node.getType());
 
     auto variable = m_Chunk.setVariable(node.getIdentifier().lexeme, std::move(blValue));
     if (!variable) {
