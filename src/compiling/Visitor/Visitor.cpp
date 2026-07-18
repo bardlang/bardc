@@ -156,6 +156,8 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::VariableAcce
 auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::VariableAssignmentNode& node) -> Ret
 {
     auto variable = m_Context.getVariable(node.getIdentifier());
+    if (variable.id == variable.NO_ID)
+        throw Exceptions::CompileError("can't assign to unassignable identifier \"" + node.getIdentifier().lexeme + "\" (ln. " + std::to_string(node.getIdentifier().line) + ", col. " + std::to_string(node.getIdentifier().col) + ")");
 
     auto newValue = visit(node.getValue());
     // FIXME: ensure newValue matches type or do automatic type promotion
