@@ -10,6 +10,15 @@
 #include <Bardlang/exceptions.hpp>
 
 
+Bardlang::Compiling::InstructionChunk::InstructionChunk() noexcept
+    : m_Variables()
+    , m_NextId(1)
+    , constants()
+    , instructions()
+{
+
+}
+
 /**
  * Creates an instruction chunk
  * header based on the current
@@ -25,21 +34,39 @@ auto Bardlang::Compiling::InstructionChunk::header() const noexcept -> IR::Instr
 }
 
 /**
- * Retrieves the ID of the given
- * variable by name.
+ * Retrieves a variable reference.
  *
- * If the variable name hasn't
- * been declared, this results
- * in an UndeclaredVariableException.
+ * If there is no variable that
+ * corresponds to the given name,
+ * a nullopt is returned instead.
  */
-std::size_t Bardlang::Compiling::InstructionChunk::variableId(const std::string& name) const
+auto Bardlang::Compiling::InstructionChunk::getVariable(const std::string& name) const noexcept -> std::optional<VariableRef>
 {
-    auto it = variables.find(name);
+    auto it = m_Variables.find(name);
+    if (it == m_Variables.end())
+        return std::nullopt;
 
-    if (it == variables.end())
-        throw Exceptions::UndeclaredVariableException(name);
+    return VariableRef{ *it->second.value, it->second.id };
+}
 
-    return std::distance(variables.begin(), it);
+/**
+ * Sets the variable of the specified
+ * name to the given value.
+ *
+ * If successful, a VariableRef is returned.
+ * Otherwise, a nullopt is returned.
+ */
+auto Bardlang::Compiling::InstructionChunk::setVariable(const std::string& name, std::unique_ptr<IBardlangType>&& value) -> std::optional<VariableRef>
+{
+    auto [it, success] = m_Variables.emplace(name, LocalVariable{ 0 });
+    if (!success)
+        return std::nullopt;
+
+    auto& variable = it->second;
+    variable.id = m_NextId++;
+    variable.value = std::move(value);
+
+    return VariableRef{ *variable.value, variable.id };
 }
 
 /**
@@ -64,8 +91,8 @@ std::size_t Bardlang::Compiling::InstructionChunk::totalVariableSize() const noe
 {
     std::size_t size = 0;
 
-    for (auto& [_, value] : variables) {
-        size += value->size();
+    for (auto& [_, variable] : m_Variables) {
+        size += variable.value->size();
     }
 
     return size;

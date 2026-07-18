@@ -37,6 +37,7 @@ namespace Bardlang::Compiling::Types {
 
             inline bool isCompileConstant() const noexcept override { return m_ConstantValue.has_value(); }
             inline const std::uint8_t* constantValue() const noexcept override { return m_ConstantValue ? reinterpret_cast<const std::uint8_t*>(&*m_ConstantValue) : nullptr; }
+            inline bool isCallable() const noexcept override { return false; }
 
             inline void setConstantValue(NativeType value)
             {

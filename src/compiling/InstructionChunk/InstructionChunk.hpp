@@ -3,7 +3,7 @@
 ** Project - Bardlang
 ** File description:
 ** Header file for
-** InstructionChunk struct
+** InstructionChunk class
 */
 
 #pragma once
@@ -12,20 +12,43 @@
 #include "../types/IBardlangType.hpp"
 #include <Bardlang/utils.hpp>
 #include <IR/bytecode.hpp>
+#include <optional>
 #include <map>
 
 
 namespace Bardlang::Compiling {
-    struct InstructionChunk {
-        ConstantPool constants;
-        DataPool instructions;
-        std::map<std::string, std::unique_ptr<IBardlangType>> variables;
+    struct VariableRef {
+        static constexpr std::size_t NO_ID = UINT64_MAX;
 
-        IR::InstructionChunkHeader header() const noexcept;
-        std::size_t variableId(const std::string& name) const;
+        const IBardlangType& value;
+        std::size_t id;
+    };
 
-        void write(std::ostream& output) const;
+    class InstructionChunk {
+        struct LocalVariable {
+            std::unique_ptr<IBardlangType> value;
+            std::size_t id;
+        };
 
-        std::size_t totalVariableSize() const noexcept;
+        private:
+            std::map<std::string, LocalVariable> m_Variables;
+            std::size_t m_NextId;
+
+        public:
+            ConstantPool constants;
+            DataPool instructions;
+
+        public:
+            InstructionChunk() noexcept;
+
+            IR::InstructionChunkHeader header() const noexcept;
+
+            std::optional<VariableRef> getVariable(const std::string& name) const noexcept;
+            std::optional<VariableRef> setVariable(const std::string& name, std::unique_ptr<IBardlangType>&& value);
+
+            void write(std::ostream& output) const;
+
+        private:
+            std::size_t totalVariableSize() const noexcept;
     };
 }
