@@ -64,6 +64,7 @@ add_executable(bardlangc
    src/parsing/Parser/Parser.cpp
    src/utils/ASTPrinter/ASTPrinter.cpp
    src/utils/ErrorContainer/ErrorContainer.cpp
+   src/utils/SourceFile/SourceFile.cpp
    src/main.cpp)
 
 target_include_directories(bardlangc PUBLIC "include")

@@ -10,5 +10,6 @@
 
 #include "../../src/utils/ASTPrinter/ASTPrinter.hpp"
 #include "../../src/utils/ErrorContainer/ErrorContainer.hpp"
+#include "../../src/utils/SourceFile/SourceFile.hpp"
 #include "../../src/utils/CloneFactory.hpp"
 #include "../../src/utils/Concepts.hpp"
