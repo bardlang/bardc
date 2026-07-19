@@ -7,6 +7,7 @@
 */
 
 #include "Visitor.hpp"
+#include <Bardlang/exceptions.hpp>
 #include <Bardlang/compiling.hpp>
 #include <Bardlang/parsing.hpp>
 #include <IR/bytecode.hpp>
@@ -46,7 +47,11 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::BinaryOperat
 auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::ContainerNode& node) -> Ret
 {
     for (auto& subnode : node) {
-        visit(subnode);
+        try {
+            visit(subnode);
+        } catch (const Exceptions::RecoverableError& err) {
+            m_Context.errors.emitError(err);
+        }
     }
 
     return nullptr;
