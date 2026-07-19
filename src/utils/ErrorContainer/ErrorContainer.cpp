@@ -18,7 +18,7 @@ Bardlang::Utils::ErrorContainer::ErrorContainer() noexcept
 
 void Bardlang::Utils::ErrorContainer::emitError(const std::exception& err)
 {
-    m_Errors.push_back(err.what());
+    emitError(err.what());
 }
 
 void Bardlang::Utils::ErrorContainer::emitError(std::string_view msg)

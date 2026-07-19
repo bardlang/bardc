@@ -27,5 +27,7 @@ namespace Bardlang::Utils {
             void emitWarning(std::string_view msg);
 
             void print(std::ostream& output);
+
+            inline operator bool() const noexcept { return m_Errors.size() != 0; }
     };
 }
