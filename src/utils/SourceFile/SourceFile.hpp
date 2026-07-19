@@ -37,15 +37,17 @@ namespace Bardlang::Utils {
             SourceFile(std::istream& file);
 
             inline std::size_t lines() const noexcept { return m_LinePositions.size() - 1; }
+            inline std::size_t lineCountWidth() const noexcept { return m_LinesLength; }
+
             inline bool lineExists(std::size_t line) const noexcept { return line != 0 && line < m_LinePositions.size(); }
 
+            std::size_t lineStartPosition(std::size_t line) const;
+            std::size_t lineLength(std::size_t line) const;
+            std::size_t lineNumber(std::size_t index) const;
             bool lineContent(std::size_t line, std::string& output);
-            std::size_t lineNumber(std::size_t index);
-
             bool printLine(std::size_t line, std::ostream& output);
 
         private:
-            std::size_t lineLength(std::size_t line);
             void scanFile();
     };
 }

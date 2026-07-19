@@ -19,35 +19,34 @@ Bardlang::Utils::SourceFile::SourceFile(std::istream& file)
 }
 
 /**
- * Fills the given output string
- * with the contents of the specified
- * line (without the ending '\n').
+ * Returns the position of the
+ * first byte of the specified
+ * line, if it exists.
  *
- * Returns true on success, and false if
- * the file stream doesn't have the
- * specified line.
- *
- * Note:
- * Lines start at 1.
+ * If the given line doesn't exist,
+ * an out_of_range error is thrown.
  */
-bool Bardlang::Utils::SourceFile::lineContent(std::size_t line, std::string& output)
+std::size_t Bardlang::Utils::SourceFile::lineStartPosition(std::size_t line) const
 {
     if (!lineExists(line))
-        return false;
+        throw std::out_of_range("lineStartPosition: line out of range");
 
-    std::size_t length = lineLength(line);
-    std::size_t start = m_LinePositions[line - 1] + (line != 1);  // line 1 doesn't start with '\n', so don't skip 1 char
+    // line 1 doesn't start with '\n', so don't skip first char
+    return m_LinePositions[line - 1] + (line != 1);
+}
 
-    output.resize(length);
+/**
+ * Returns the length of the
+ * given line in bytes, without
+ * counting the ending newline.
+ */
+std::size_t Bardlang::Utils::SourceFile::lineLength(std::size_t line) const
+{
+    if (!lineExists(line))
+        return 0;
 
-    // valid empty lines exist
-    if (length != 0) {
-        m_File.clear();
-        m_File.seekg(start, std::ios::beg);
-        m_File.read(output.data(), length);
-    }
-
-    return true;
+    // -1 to skip the ending '\n'
+    return m_LinePositions[line] - m_LinePositions[line - 1] - 1;
 }
 
 /**
@@ -67,7 +66,7 @@ bool Bardlang::Utils::SourceFile::lineContent(std::size_t line, std::string& out
  * Uses binary search to find the
  * appropriate line.
  */
-std::size_t Bardlang::Utils::SourceFile::lineNumber(std::size_t index)
+std::size_t Bardlang::Utils::SourceFile::lineNumber(std::size_t index) const
 {
     if (index == 0)
         return 1;
@@ -95,6 +94,38 @@ std::size_t Bardlang::Utils::SourceFile::lineNumber(std::size_t index)
 }
 
 /**
+ * Fills the given output string
+ * with the contents of the specified
+ * line (without the ending '\n').
+ *
+ * Returns true on success, and false if
+ * the file stream doesn't have the
+ * specified line.
+ *
+ * Note:
+ * Lines start at 1.
+ */
+bool Bardlang::Utils::SourceFile::lineContent(std::size_t line, std::string& output)
+{
+    if (!lineExists(line))
+        return false;
+
+    std::size_t length = lineLength(line);
+    std::size_t start = lineStartPosition(line);
+
+    output.resize(length);
+
+    // valid empty lines exist
+    if (length != 0) {
+        m_File.clear();
+        m_File.seekg(start, std::ios::beg);
+        m_File.read(output.data(), length);
+    }
+
+    return true;
+}
+
+/**
  * Attempts to print the given
  * line onto the output stream.
  */
@@ -109,21 +140,8 @@ bool Bardlang::Utils::SourceFile::printLine(std::size_t line, std::ostream& outp
            << std::setw(m_LinesLength) << std::setfill('0') << line
            << " | " << content
            << std::endl;
+
     return true;
-}
-
-/**
- * Returns the length of the
- * given line in bytes, without
- * counting the ending newline.
- */
-std::size_t Bardlang::Utils::SourceFile::lineLength(std::size_t line)
-{
-    if (!lineExists(line))
-        return 0;
-
-    // -1 to skip the ending '\n'
-    return m_LinePositions[line] - m_LinePositions[line - 1] - 1;
 }
 
 /**
