@@ -28,6 +28,8 @@ namespace Bardlang::Compiling {
 
             void compile(std::string_view input);
             void compile(std::istream& input);
-            void compile(std::istream& input, std::ostream& output);
+
+        private:
+            void printErrors();
     };
 }

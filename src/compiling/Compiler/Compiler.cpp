@@ -31,16 +31,6 @@ void Bardlang::Compiling::Compiler::compile(std::string_view input)
 
 void Bardlang::Compiling::Compiler::compile(std::istream& input)
 {
-    std::ofstream output(m_OutputPath);
-    if (!output) {
-        throw std::runtime_error("failed to open file");  // TODO: update error type + msg
-    }
-
-    compile(input, output);
-}
-
-void Bardlang::Compiling::Compiler::compile(std::istream& input, std::ostream& output)
-{
     Parsing::Parser parser(input);
     auto ast = parser.parse();
 
@@ -48,8 +38,24 @@ void Bardlang::Compiling::Compiler::compile(std::istream& input, std::ostream& o
 
     std::visit(Visitor(context), *ast);
 
-    if (!m_Errors)
-        context.write(output);
+    if (m_Errors) {
+        printErrors();
+        return;
+    }
+
+    std::ofstream output(m_OutputPath);
+    if (!output)
+        throw std::runtime_error("failed to open file");  // TODO: update error type + msg
+
+    context.write(output);
+
+    printErrors();  // display warnings if there are any
+}
+
+void Bardlang::Compiling::Compiler::printErrors()
+{
+    if (!m_EnableErrors)
+        return;
 
     m_Errors.print(std::cerr);
 }
