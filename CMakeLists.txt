@@ -43,6 +43,7 @@ add_executable(bardlangc
    src/exceptions/DoubleDeclaredVariableException/DoubleDeclaredVariableException.cpp
    src/exceptions/IllegalCharacterException/IllegalCharacterException.cpp
    src/exceptions/LexerException/LexerException.cpp
+   src/exceptions/RecoverableError/RecoverableError.cpp
    src/exceptions/SyntaxError/SyntaxError.cpp
    src/exceptions/UndeclaredVariableException/UndeclaredVariableException.cpp
    src/exceptions/UnknownTypeException/UnknownTypeException.cpp
@@ -62,6 +63,7 @@ add_executable(bardlangc
    src/parsing/nodes/VariableDeclarationNode/VariableDeclarationNode.cpp
    src/parsing/Parser/Parser.cpp
    src/utils/ASTPrinter/ASTPrinter.cpp
+   src/utils/ErrorContainer/ErrorContainer.cpp
    src/main.cpp)
 
 target_include_directories(bardlangc PUBLIC "include")
