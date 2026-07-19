@@ -12,7 +12,7 @@
 #include <IR/bytecode.hpp>
 
 
-Bardlang::Compiling::Context::Context()
+Bardlang::Compiling::Context::Context(Utils::ErrorContainer& container)
     : m_Header{
         .magic = IR::MAGIC_NUMBER,
         .version = IR::LANGUAGE_VERSION,
@@ -22,6 +22,7 @@ Bardlang::Compiling::Context::Context()
     , m_Functions()
     , m_Chunks()
     , m_CurrentChunk(nullptr)
+    , errors(container)
     , types()
 {
     loadDefaultTypes();
