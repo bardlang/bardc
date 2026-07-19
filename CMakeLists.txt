@@ -49,6 +49,7 @@ add_executable(bardlangc
    src/exceptions/UnknownTypeException/UnknownTypeException.cpp
    src/exceptions/UnmatchedQuotesException/UnmatchedQuotesException.cpp
    src/lexing/Lexer/Lexer.cpp
+   src/lexing/SourceInfo/SourceInfo.cpp
    src/lexing/Token/Token.cpp
    src/parsing/nodes/BinaryOperationNode/BinaryOperationNode.cpp
    src/parsing/nodes/ContainerNode/ContainerNode.cpp
