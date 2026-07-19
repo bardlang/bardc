@@ -9,7 +9,7 @@
 #include <fstream>
 
 
-void run(int argc, char *argv[])
+static void run(int argc, char *argv[])
 {
     if (argc != 2) {
         throw std::runtime_error("invalid argument count");
@@ -21,7 +21,7 @@ void run(int argc, char *argv[])
     compiler.compile(input);
 }
 
-std::string_view basename(std::string_view path)
+static std::string_view basename(std::string_view path)
 {
     std::size_t pos = path.rfind('/');
 
@@ -42,6 +42,6 @@ int main(int argc, char *argv[])
                   << err.what()
                   << std::endl;
 
-        return 84;
+        return 1;
     }
 }
