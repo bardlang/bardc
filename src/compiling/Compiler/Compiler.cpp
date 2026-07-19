@@ -16,6 +16,8 @@
 
 Bardlang::Compiling::Compiler::Compiler()
     : m_OutputPath("out.bl.ir")
+    , m_Errors()
+    , m_EnableErrors(true)
 {
 
 }
@@ -37,15 +39,17 @@ void Bardlang::Compiling::Compiler::compile(std::istream& input)
     compile(input, output);
 }
 
-#include <Bardlang/utils.hpp>
 void Bardlang::Compiling::Compiler::compile(std::istream& input, std::ostream& output)
 {
     Parsing::Parser parser(input);
     auto ast = parser.parse();
 
-    Context context;
+    Context context(m_Errors);
 
-    std::visit(Utils::ASTPrinter(std::cout), *ast);
     std::visit(Visitor(context), *ast);
-    context.write(output);
+
+    if (!m_Errors)
+        context.write(output);
+
+    m_Errors.print(std::cerr);
 }
