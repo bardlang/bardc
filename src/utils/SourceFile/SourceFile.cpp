@@ -11,7 +11,7 @@
 #include <cmath>
 
 
-Bardlang::Utils::SourceFile::SourceFile(std::ifstream& file)
+Bardlang::Utils::SourceFile::SourceFile(std::istream& file)
     : m_File(file)
     , m_LinePositions()
 {
@@ -148,7 +148,7 @@ void Bardlang::Utils::SourceFile::scanFile()
     // Note: we have to manually keep track
     // of the position instead of relying on
     // m_File.tellg(), since there are no
-    // guarantees with ifstream on whether
+    // guarantees with istream on whether
     // m_File.seekg(0) is the same as
     // m_File.seekg(0, std::ios::beg).
     //
