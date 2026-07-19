@@ -9,7 +9,7 @@
 #include "CompileError.hpp"
 
 Bardlang::Exceptions::CompileError::CompileError(std::string_view msg)
-    : BaseException(msg)
+    : RecoverableError(msg)
 {
 
 }

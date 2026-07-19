@@ -8,11 +8,11 @@
 
 #pragma once
 
-#include "../BaseException/BaseException.hpp"
+#include "../RecoverableError/RecoverableError.hpp"
 
 
 namespace Bardlang::Exceptions {
-    class CompileError : public BaseException {
+    class CompileError : public RecoverableError {
         public:
             CompileError(std::string_view msg);
     };
