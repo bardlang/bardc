@@ -62,7 +62,7 @@ void Bardlang::Lexing::SourceInfo::prettyPrint(Utils::SourceFile& source, std::o
 
     output << "File " << source.path() << ':' << firstLine << ':' << startColumn << ':' << '\n';
 
-    printLine(output, colorSequence, line, firstLine, startColumn, 0, source);
+    printLine(output, colorSequence, line, firstLine, startColumn, firstLine == lastLine ? endColumn : 0, source);
     for (std::size_t lineNb = firstLine + 1; lineNb < lastLine; lineNb++)
         printLine(output, colorSequence, line, lineNb, 0, 0, source);
     if (lastLine != firstLine)
