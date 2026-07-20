@@ -28,6 +28,6 @@ namespace Bardlang::Utils {
 
             void print(std::ostream& output);
 
-            inline operator bool() const noexcept { return m_Errors.size() != 0; }
+            inline operator bool() const noexcept { return !m_Errors.empty(); }
     };
 }

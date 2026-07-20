@@ -33,6 +33,14 @@ void Bardlang::Utils::ErrorContainer::emitWarning(std::string_view msg)
 
 void Bardlang::Utils::ErrorContainer::print(std::ostream& output)
 {
+    // Errors will usually create
+    // cascading warnings that don't
+    // help the user. To fix this,
+    // we hide all warnings if there
+    // are any errors.
+    if (!m_Errors.empty())
+        m_Warnings.clear();
+
     for (const auto& error : m_Errors)
         output << error << '\n';
     for (const auto& warning : m_Warnings)
