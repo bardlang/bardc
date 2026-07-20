@@ -13,6 +13,7 @@
 Bardlang::Lexing::Lexer::Lexer(std::istream& input)
     : m_Input(input)
     , m_CharBuf()
+    , m_Index(0)
     , m_Line(1)
     , m_Col(0)
     , m_Next('\0')
@@ -81,8 +82,12 @@ Bardlang::Lexing::Token Bardlang::Lexing::Lexer::getToken()
 Bardlang::Lexing::Token Bardlang::Lexing::Lexer::createToken(TokenType type)
 {
     Token token = {
-        type, m_CharBuf,
-        m_Line, m_Col,
+        .type = type,
+        .lexeme = m_CharBuf,
+        .source = {
+            .index = m_Index,
+            .length = m_CharBuf.length(),
+        }
     };
 
     m_CharBuf.clear();
@@ -191,6 +196,7 @@ char Bardlang::Lexing::Lexer::skip()
         ? (char)next
         : '\0';
 
+    m_Index++;
     if (c == '\n') {
         m_Line++;
         m_Col = 0;
