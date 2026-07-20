@@ -11,8 +11,9 @@
 #include <cmath>
 
 
-Bardlang::Utils::SourceFile::SourceFile(std::istream& file)
-    : m_File(file)
+Bardlang::Utils::SourceFile::SourceFile(std::istream& file, std::string_view path)
+    : m_FilePath(path)
+    , m_File(file)
     , m_LinePositions()
 {
     scanFile();

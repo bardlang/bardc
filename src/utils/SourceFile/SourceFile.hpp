@@ -21,6 +21,13 @@ namespace Bardlang::Utils {
      * by keeping track of where
      * each line in a text file is.
      *
+     * The file path parameter is used
+     * to provide a location for the
+     * source code, meaning it doesn't
+     * /need/ to be a real, valid file
+     * path, as long as the user understands
+     * where the source comes from.
+     *
      * Important note:
      * The given istream *must* support
      * seeking. As such, the given stream
@@ -28,13 +35,16 @@ namespace Bardlang::Utils {
      * a filestream to ensure portability.
      */
     class SourceFile {
+        std::string m_FilePath;
         std::istream& m_File;
         std::vector<std::size_t> m_LinePositions;
 
         mutable std::size_t m_LinesLength;
 
         public:
-            SourceFile(std::istream& file);
+            SourceFile(std::istream& file, std::string_view path = "<unknown>");
+
+            inline std::string_view path() const noexcept { return m_FilePath; }
 
             inline std::size_t lines() const noexcept { return m_LinePositions.size() - 1; }
             inline std::size_t lineCountWidth() const noexcept { return m_LinesLength; }
