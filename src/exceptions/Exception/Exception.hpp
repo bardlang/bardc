@@ -28,6 +28,6 @@ namespace Bardlang::Exceptions {
             Exception() noexcept;
             Exception(std::string_view msg);
 
-            inline const char* what() const noexcept { return m_Message.c_str(); }
+            inline const char* what() const noexcept override { return m_Message.c_str(); }
     };
 }
