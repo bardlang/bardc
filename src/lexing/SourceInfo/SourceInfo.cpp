@@ -57,17 +57,16 @@ void Bardlang::Lexing::SourceInfo::prettyPrint(Utils::SourceFile& source, std::o
     std::string line;
 
     std::string lpadding = std::string(1 + source.lineCountWidth() + 1, ' ');
+    std::size_t startColumn = index - source.lineStartPosition(firstLine);
+    std::size_t endColumn = source.lineStartPosition(lastLine) + source.lineLength(lastLine) - (index + length);
 
-    std::size_t highlightStart = index - source.lineStartPosition(firstLine);
-    printLine(output, colorSequence, line, firstLine, highlightStart, 0, source);
+    output << "File " << source.path() << ':' << firstLine << ':' << startColumn << ':' << '\n';
 
+    printLine(output, colorSequence, line, firstLine, startColumn, 0, source);
     for (std::size_t lineNb = firstLine + 1; lineNb < lastLine; lineNb++)
         printLine(output, colorSequence, line, lineNb, 0, 0, source);
-
-    if (lastLine != firstLine) {
-        std::size_t highlightEnd = source.lineStartPosition(lastLine) + source.lineLength(lastLine) - (index + length);
-        printLine(output, colorSequence, line, lastLine, 0, highlightEnd, source);
-    }
+    if (lastLine != firstLine)
+        printLine(output, colorSequence, line, lastLine, 0, endColumn, source);
 
     output << std::flush;
 }
