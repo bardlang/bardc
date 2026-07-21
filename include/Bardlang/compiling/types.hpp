@@ -17,5 +17,5 @@
 #include "../../../src/compiling/types/Int64/Int64.hpp"
 #include "../../../src/compiling/types/Uint32/Uint32.hpp"
 #include "../../../src/compiling/types/Uint64/Uint64.hpp"
-#include "../../../src/compiling/types/BaseType.hpp"
+#include "../../../src/compiling/types/BaseNativeType.hpp"
 #include "../../../src/compiling/types/IType.hpp"
