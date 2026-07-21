@@ -22,6 +22,7 @@ namespace Bardlang::Compiling::Types {
             BaseType() = default;
 
             inline std::unique_ptr<IType> emitInvoke(DataPool& instructions) noexcept override { return nullptr; }
+            inline std::unique_ptr<IType> emitCast(const IType& toType, DataPool& instructions) noexcept override { return nullptr; }
 
             inline std::unique_ptr<IType> emitAdd(const IType& other, DataPool& instructions) noexcept override { return nullptr; }
             inline std::unique_ptr<IType> emitSub(const IType& other, DataPool& instructions) noexcept override { return nullptr; }
