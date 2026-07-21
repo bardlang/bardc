@@ -8,7 +8,7 @@
 
 #pragma once
 
-#include "IType.hpp"
+#include "BaseType.hpp"
 #include "../DataPool.hpp"
 #include <Bardlang/exceptions.hpp>
 #include <optional>
@@ -18,7 +18,7 @@
 
 namespace Bardlang::Compiling::Types {
     template <typename T, const char* N>
-    class BaseNativeType : public IType {
+    class BaseNativeType : public BaseType {
         using NativeType = T;
 
         std::optional<NativeType> m_ConstantValue;
