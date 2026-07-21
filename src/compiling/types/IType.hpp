@@ -3,7 +3,7 @@
 ** Project - Bardlang
 ** File description:
 ** Header file for
-** IBardlangType interface
+** IType interface
 */
 
 #pragma once
@@ -14,9 +14,11 @@
 
 
 namespace Bardlang::Compiling {
-    class IBardlangType {
+    class DataPool;
+
+    class IType {
         public:
-            virtual ~IBardlangType() = default;
+            virtual ~IType() = default;
 
             /**
              * Display name for the type, which
@@ -32,19 +34,19 @@ namespace Bardlang::Compiling {
             virtual std::size_t size() const noexcept = 0;
 
             /**
+             * Determines whether the type is
+             * allowed to generate invoke operations
+             * to be emitted or not.
+             */
+            virtual bool isCallable() const noexcept = 0;
+
+            /**
              * Determines if the value is a compile-
              * time constant or not. This is used
              * to enable constant folding and other
              * optimizations.
              */
             virtual bool isCompileConstant() const noexcept = 0;
-
-            /**
-             * Determines whether the type is
-             * allowed to generate invoke operations
-             * to be emitted or not.
-             */
-            virtual bool isCallable() const noexcept = 0;
 
             /**
              * Returns a pointer to the
@@ -65,23 +67,24 @@ namespace Bardlang::Compiling {
             virtual const std::uint8_t* constantValue() const noexcept = 0;
 
             /**
-             * Type-specific instructions.
+             * Type-specific operations
              *
-             * The return value of a given function
-             * xxxInstr() must be OpCode::XXX_<type>,
-             * meaning an unsigned integer type would
-             * return OpCode::ADD_UINT in its addInstr()
-             * function.
+             * The following functions are used
+             * to emit the necessary instructions
+             * to produce a given operation.
              *
-             * If the given type doesn't allow for a
-             * given operation, OpCode::NO_OP should
-             * be returned instead.
+             * The type resulting from the operation
+             * is then returned as a value.
+             *
+             * If the type doesn't support the given
+             * operation, a nullptr is returned instead.
              */
-            virtual IR::OpCode addInstr() const noexcept = 0;
-            virtual IR::OpCode subInstr() const noexcept = 0;
-            virtual IR::OpCode mulInstr() const noexcept = 0;
-            virtual IR::OpCode divInstr() const noexcept = 0;
-            virtual IR::OpCode modInstr() const noexcept = 0;
+            virtual std::unique_ptr<IType> emitAdd(IType& other, DataPool& instructions) noexcept = 0;
+            virtual std::unique_ptr<IType> emitSub(IType& other, DataPool& instructions) noexcept = 0;
+            virtual std::unique_ptr<IType> emitMul(IType& other, DataPool& instructions) noexcept = 0;
+            virtual std::unique_ptr<IType> emitDiv(IType& other, DataPool& instructions) noexcept = 0;
+            virtual std::unique_ptr<IType> emitMod(IType& other, DataPool& instructions) noexcept = 0;
+
             virtual IR::OpCode cmpInstr() const noexcept = 0;
 
             /**
@@ -100,6 +103,8 @@ namespace Bardlang::Compiling {
              * deterministically (either the type of the left value,
              * the type expected of the resulting expression, or
              * other, more /primitive/ methods).
+             *
+             * FIXME: rework
              */
             virtual unsigned int promotionLevel() const noexcept = 0;
 
@@ -107,6 +112,6 @@ namespace Bardlang::Compiling {
              * Type clone function to allow
              * for polymorphic type copying.
              */
-            virtual std::unique_ptr<IBardlangType> clone() const = 0;
+            virtual std::unique_ptr<IType> clone() const = 0;
     };
 };
