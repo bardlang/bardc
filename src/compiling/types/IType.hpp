@@ -16,6 +16,10 @@
 namespace Bardlang::Compiling {
     class DataPool;
 
+    /**
+     * Interface for all types
+     * available in Bardlang.
+     */
     class IType {
         public:
             virtual ~IType() = default;
@@ -32,13 +36,6 @@ namespace Bardlang::Compiling {
              * The size, in bytes, of the type.
              */
             virtual std::size_t size() const noexcept = 0;
-
-            /**
-             * Determines whether the type is
-             * allowed to generate invoke operations
-             * to be emitted or not.
-             */
-            virtual bool isCallable() const noexcept = 0;
 
             /**
              * Determines if the value is a compile-
@@ -79,34 +76,14 @@ namespace Bardlang::Compiling {
              * If the type doesn't support the given
              * operation, a nullptr is returned instead.
              */
-            virtual std::unique_ptr<IType> emitAdd(IType& other, DataPool& instructions) noexcept = 0;
-            virtual std::unique_ptr<IType> emitSub(IType& other, DataPool& instructions) noexcept = 0;
-            virtual std::unique_ptr<IType> emitMul(IType& other, DataPool& instructions) noexcept = 0;
-            virtual std::unique_ptr<IType> emitDiv(IType& other, DataPool& instructions) noexcept = 0;
-            virtual std::unique_ptr<IType> emitMod(IType& other, DataPool& instructions) noexcept = 0;
+            virtual std::unique_ptr<IType> emitInvoke(DataPool& instructions) noexcept = 0;
+            virtual std::unique_ptr<IType> emitCast(const IType& toType, DataPool& instructions) noexcept = 0;
 
-            virtual IR::OpCode cmpInstr() const noexcept = 0;
-
-            /**
-             * Returns the "promotion level" of the type,
-             * which is a numerical value used to determine
-             * how type promotion should take place in the
-             * event of an operation between two differing
-             * types.
-             *
-             * For instance, in "3 + 2.3", if the first type
-             * is 'int' with a promotion level of 2, and the
-             * second type is 'float' with a promotion level
-             * of 3, the resulting type will be 'float', since
-             * 3 > 2. In the event that two different types have
-             * the same priority, the resulting type is chosen
-             * deterministically (either the type of the left value,
-             * the type expected of the resulting expression, or
-             * other, more /primitive/ methods).
-             *
-             * FIXME: rework
-             */
-            virtual unsigned int promotionLevel() const noexcept = 0;
+            virtual std::unique_ptr<IType> emitAdd(const IType& other, DataPool& instructions) noexcept = 0;
+            virtual std::unique_ptr<IType> emitSub(const IType& other, DataPool& instructions) noexcept = 0;
+            virtual std::unique_ptr<IType> emitMul(const IType& other, DataPool& instructions) noexcept = 0;
+            virtual std::unique_ptr<IType> emitDiv(const IType& other, DataPool& instructions) noexcept = 0;
+            virtual std::unique_ptr<IType> emitMod(const IType& other, DataPool& instructions) noexcept = 0;
 
             /**
              * Type clone function to allow
