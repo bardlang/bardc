@@ -8,19 +8,26 @@
 
 #pragma once
 
+#include <Bardlang/parsing.hpp>
 #include <IR/bytecode.hpp>
 #include <string_view>
+#include <functional>
 #include <memory>
+#include <span>
 
 
 namespace Bardlang::Compiling {
     class DataPool;
+    class Visitor;
 
     /**
      * Interface for all types
      * available in Bardlang.
      */
     class IType {
+        public:
+            using NodePushFnc = std::function<std::unique_ptr<IType>(const Parsing::Nodes::NodePtr&)>;
+
         public:
             virtual ~IType() = default;
 
@@ -76,7 +83,7 @@ namespace Bardlang::Compiling {
              * If the type doesn't support the given
              * operation, a nullptr is returned instead.
              */
-            virtual std::unique_ptr<IType> emitInvoke(DataPool& instructions) noexcept = 0;
+            virtual std::unique_ptr<IType> emitInvoke(std::span<const Parsing::Nodes::NodePtr> args, NodePushFnc pushArg, DataPool& instructions) noexcept = 0;
             virtual std::unique_ptr<IType> emitCast(const IType& toType, DataPool& instructions) noexcept = 0;
 
             virtual std::unique_ptr<IType> emitAdd(const IType& other, DataPool& instructions) noexcept = 0;
