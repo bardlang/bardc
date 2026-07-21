@@ -9,7 +9,7 @@
 #pragma once
 
 #include "../../parsing/nodes/Node.hpp"
-#include "../types/IBardlangType.hpp"
+#include "../types/IType.hpp"
 #include <IR/bytecode.hpp>
 
 
@@ -17,7 +17,7 @@ namespace Bardlang::Compiling {
     class Context;
 
     class Visitor {
-        using Ret = std::unique_ptr<IBardlangType>;
+        using Ret = std::unique_ptr<IType>;
 
         Context& m_Context;
 
@@ -40,6 +40,6 @@ namespace Bardlang::Compiling {
             Ret visit(const Parsing::Nodes::NodePtr& node);
             Ret visit(const Parsing::Nodes::Node& node);
 
-            void loadConstant(std::size_t address, const IBardlangType& value);
+            void loadConstant(std::size_t address, const IType& value);
     };
 }

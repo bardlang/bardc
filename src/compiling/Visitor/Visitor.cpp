@@ -219,7 +219,7 @@ auto Bardlang::Compiling::Visitor::visit(const Parsing::Nodes::Node& node) -> Re
     return std::visit(*this, node);
 }
 
-void Bardlang::Compiling::Visitor::loadConstant(std::size_t address, const IBardlangType& value)
+void Bardlang::Compiling::Visitor::loadConstant(std::size_t address, const IType& value)
 {
     if (address <= UINT16_MAX && value.size() <= UINT16_MAX) {
         m_Chunk.instructions.emit(IR::OpCode::LOADCONST);

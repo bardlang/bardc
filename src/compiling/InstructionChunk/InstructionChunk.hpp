@@ -9,7 +9,7 @@
 #pragma once
 
 #include "../ConstantPool.hpp"
-#include "../types/IBardlangType.hpp"
+#include "../types/IType.hpp"
 #include <Bardlang/utils.hpp>
 #include <IR/bytecode.hpp>
 #include <optional>
@@ -20,13 +20,13 @@ namespace Bardlang::Compiling {
     struct VariableRef {
         static constexpr std::size_t NO_ID = UINT64_MAX;
 
-        const IBardlangType& value;
+        const IType& value;
         std::size_t id;
     };
 
     class InstructionChunk {
         struct LocalVariable {
-            std::unique_ptr<IBardlangType> value;
+            std::unique_ptr<IType> value;
             std::size_t id;
         };
 
@@ -44,7 +44,7 @@ namespace Bardlang::Compiling {
             IR::InstructionChunkHeader header() const noexcept;
 
             std::optional<VariableRef> getVariable(const std::string& name) const noexcept;
-            std::optional<VariableRef> setVariable(const std::string& name, std::unique_ptr<IBardlangType>&& value);
+            std::optional<VariableRef> setVariable(const std::string& name, std::unique_ptr<IType>&& value);
 
             void write(std::ostream& output) const;
 

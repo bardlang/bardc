@@ -56,7 +56,7 @@ auto Bardlang::Compiling::InstructionChunk::getVariable(const std::string& name)
  * If successful, a VariableRef is returned.
  * Otherwise, a nullopt is returned.
  */
-auto Bardlang::Compiling::InstructionChunk::setVariable(const std::string& name, std::unique_ptr<IBardlangType>&& value) -> std::optional<VariableRef>
+auto Bardlang::Compiling::InstructionChunk::setVariable(const std::string& name, std::unique_ptr<IType>&& value) -> std::optional<VariableRef>
 {
     auto [it, success] = m_Variables.emplace(name, LocalVariable{ 0 });
     if (!success)

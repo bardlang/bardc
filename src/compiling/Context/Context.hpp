@@ -19,7 +19,7 @@
 
 namespace Bardlang::Compiling {
     class Context {
-        using TypeContainer = Utils::CloneFactory<IBardlangType>;
+        using TypeContainer = Utils::CloneFactory<IType>;
 
         // Use Linux' default 8192 KiB stack size as default
         static constexpr std::size_t DEFAULT_STACK_SIZE = 8'388'608;
