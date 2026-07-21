@@ -26,21 +26,22 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::BinaryOperat
     auto left  = visit(node.left());
     auto right = visit(node.right());
 
-    // Promote result type to "highest"
-    // type of both operands
-    auto resultType = left->promotionLevel() >= right->promotionLevel()
-        ? left->clone()
-        : right->clone();
+    std::unique_ptr<IType> resultType;
 
     switch (node.op().type) {
-        case Lexing::TokenType::OP_ADD: m_Chunk.instructions.emit(resultType->addInstr()); return resultType;
-        case Lexing::TokenType::OP_SUB: m_Chunk.instructions.emit(resultType->subInstr()); return resultType;
-        case Lexing::TokenType::OP_MUL: m_Chunk.instructions.emit(resultType->mulInstr()); return resultType;
-        case Lexing::TokenType::OP_DIV: m_Chunk.instructions.emit(resultType->divInstr()); return resultType;
-        case Lexing::TokenType::OP_MOD: m_Chunk.instructions.emit(resultType->modInstr()); return resultType;
+        case Lexing::TokenType::OP_ADD: resultType = left->emitAdd(*right, m_Chunk.instructions); break;
+        case Lexing::TokenType::OP_SUB: resultType = left->emitSub(*right, m_Chunk.instructions); break;
+        case Lexing::TokenType::OP_MUL: resultType = left->emitMul(*right, m_Chunk.instructions); break;
+        case Lexing::TokenType::OP_DIV: resultType = left->emitDiv(*right, m_Chunk.instructions); break;
+        case Lexing::TokenType::OP_MOD: resultType = left->emitMod(*right, m_Chunk.instructions); break;
 
         default: throw Exceptions::CompileError("wrong binary operation operator token");
     }
+
+    if (!resultType)
+        throw Exceptions::CompileError("unsupported operation between " + std::string(left->name()) + " and " + std::string(right->name()));
+
+    return resultType;
 }
 
 auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::ContainerNode& node) -> Ret
@@ -67,19 +68,16 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::FunctionCall
 {
     auto value = visit(node.getFnc());
 
-    if (!value->isCallable())
-        throw Exceptions::CompileError("attempted to call a non-callable value");
+    auto returnType = value->emitInvoke(
+        node.getArgs(),
+        [&](const Parsing::Nodes::NodePtr& node){ return visit(node); },
+        m_Chunk.instructions
+    );
 
-    if (value->isCompileConstant()) {
-        const IR::FunctionReference* ref = reinterpret_cast<const IR::FunctionReference*>(value->constantValue());
+    if (!returnType)
+        throw Exceptions::CompileError("attempted to call non-callable value");
 
-        m_Chunk.instructions.emit(IR::OpCode::INVOKESTATIC);
-        m_Chunk.instructions.emit<std::uint8_t>(ref->chunk);
-    } else {
-        m_Chunk.instructions.emit(IR::OpCode::INVOKEDYNAMIC);
-    }
-
-    return nullptr;  // TODO: replace with return type
+    return returnType;
 }
 
 auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::FunctionDefinitionNode& node) -> Ret
