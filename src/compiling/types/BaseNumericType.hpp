@@ -74,17 +74,17 @@ namespace Bardlang::Compiling::Types {
                 m_ConstantValue = value;
             }
 
-            inline std::unique_ptr<IType> emitAdd(const IType& other, DataPool& instructions) const noexcept override { return emitOperation(IR::OpCode::ADD_INT, other, instructions); }
-            inline std::unique_ptr<IType> emitSub(const IType& other, DataPool& instructions) const noexcept override { return emitOperation(IR::OpCode::SUB_INT, other, instructions); }
-            inline std::unique_ptr<IType> emitMul(const IType& other, DataPool& instructions) const noexcept override { return emitOperation(IR::OpCode::MUL_INT, other, instructions); }
-            inline std::unique_ptr<IType> emitDiv(const IType& other, DataPool& instructions) const noexcept override { return emitOperation(IR::OpCode::DIV_INT, other, instructions); }
-            inline std::unique_ptr<IType> emitMod(const IType& other, DataPool& instructions) const noexcept override { return emitOperation(IR::OpCode::MOD_INT, other, instructions); }
+            inline std::unique_ptr<IType> emitAdd(const IType& other, DataPool& instructions) const override { return emitOperation(IR::OpCode::ADD_INT, other, instructions); }
+            inline std::unique_ptr<IType> emitSub(const IType& other, DataPool& instructions) const override { return emitOperation(IR::OpCode::SUB_INT, other, instructions); }
+            inline std::unique_ptr<IType> emitMul(const IType& other, DataPool& instructions) const override { return emitOperation(IR::OpCode::MUL_INT, other, instructions); }
+            inline std::unique_ptr<IType> emitDiv(const IType& other, DataPool& instructions) const override { return emitOperation(IR::OpCode::DIV_INT, other, instructions); }
+            inline std::unique_ptr<IType> emitMod(const IType& other, DataPool& instructions) const override { return emitOperation(IR::OpCode::MOD_INT, other, instructions); }
 
             /**
              * Casts the current value to the
              * specified type (if possible).
              */
-            bool emitCast(const IType& toType, DataPool& instructions) const noexcept override
+            bool emitCast(const IType& toType, DataPool& instructions) const override
             {
                 const INumericType* toNumeric = dynamic_cast<const INumericType*>(&toType);
                 if (!toNumeric)
@@ -103,7 +103,7 @@ namespace Bardlang::Compiling::Types {
             }
 
         private:
-            void emitIntCast(const INumericType& toType, DataPool& instructions) const noexcept
+            void emitIntCast(const INumericType& toType, DataPool& instructions) const
             {
                 switch (toType.typeClass()) {
                     case InstructionType::INT: instructions.emit(IR::OpCode::CAST_INT_INT); return;
@@ -112,7 +112,7 @@ namespace Bardlang::Compiling::Types {
                 }
             }
 
-            void emitUintCast(const INumericType& toType, DataPool& instructions) const noexcept
+            void emitUintCast(const INumericType& toType, DataPool& instructions) const
             {
                 switch (toType.typeClass()) {
                     case InstructionType::INT: instructions.emit(IR::OpCode::CAST_UINT_INT); return;
@@ -121,7 +121,7 @@ namespace Bardlang::Compiling::Types {
                 }
             }
 
-            void emitFloatCast(const INumericType& toType, DataPool& instructions) const noexcept
+            void emitFloatCast(const INumericType& toType, DataPool& instructions) const
             {
                 switch (toType.typeClass()) {
                     case InstructionType::INT: instructions.emit(IR::OpCode::CAST_FLOAT_INT); return;

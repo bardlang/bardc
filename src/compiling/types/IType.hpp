@@ -83,14 +83,14 @@ namespace Bardlang::Compiling {
              * If the type doesn't support the given
              * operation, a nullptr is returned instead.
              */
-            virtual std::unique_ptr<IType> emitInvoke(std::span<const Parsing::Nodes::NodePtr> args, NodePushFnc pushArg, DataPool& instructions) const noexcept = 0;
-            virtual bool emitCast(const IType& toType, DataPool& instructions) const noexcept = 0;
+            virtual std::unique_ptr<IType> emitInvoke(std::span<const Parsing::Nodes::NodePtr> args, NodePushFnc pushArg, DataPool& instructions) const = 0;
+            virtual bool emitCast(const IType& toType, DataPool& instructions) const = 0;
 
-            virtual std::unique_ptr<IType> emitAdd(const IType& other, DataPool& instructions) const noexcept = 0;
-            virtual std::unique_ptr<IType> emitSub(const IType& other, DataPool& instructions) const noexcept = 0;
-            virtual std::unique_ptr<IType> emitMul(const IType& other, DataPool& instructions) const noexcept = 0;
-            virtual std::unique_ptr<IType> emitDiv(const IType& other, DataPool& instructions) const noexcept = 0;
-            virtual std::unique_ptr<IType> emitMod(const IType& other, DataPool& instructions) const noexcept = 0;
+            virtual std::unique_ptr<IType> emitAdd(const IType& other, DataPool& instructions) const = 0;
+            virtual std::unique_ptr<IType> emitSub(const IType& other, DataPool& instructions) const = 0;
+            virtual std::unique_ptr<IType> emitMul(const IType& other, DataPool& instructions) const = 0;
+            virtual std::unique_ptr<IType> emitDiv(const IType& other, DataPool& instructions) const = 0;
+            virtual std::unique_ptr<IType> emitMod(const IType& other, DataPool& instructions) const = 0;
 
             /**
              * Type clone function to allow
