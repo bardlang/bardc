@@ -36,10 +36,10 @@ namespace Bardlang::Compiling::Types {
             inline std::string_view name() const noexcept override { return "function"; }
             inline std::size_t size() const noexcept override { return sizeof(IR::FunctionReference); }
 
-            std::unique_ptr<IType> emitInvoke(std::span<const Parsing::Nodes::NodePtr> args, NodePushFnc pushArg, DataPool& instructions) noexcept override;
-
             inline bool isCompileConstant() const noexcept override { return m_CompileTimeFunction.chunk != DYNAMIC_CHUNK_ID; }
             const std::uint8_t* constantValue() const noexcept override { return isCompileConstant() ? reinterpret_cast<const uint8_t*>(&m_CompileTimeFunction) : nullptr; }
+
+            std::unique_ptr<IType> emitInvoke(std::span<const Parsing::Nodes::NodePtr> args, NodePushFnc pushArg, DataPool& instructions) const noexcept override;
 
             std::unique_ptr<IType> clone() const override;
     };

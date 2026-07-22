@@ -74,11 +74,11 @@ namespace Bardlang::Compiling::Types {
                 m_ConstantValue = value;
             }
 
-            inline std::unique_ptr<IType> emitAdd(const IType& other, DataPool& instructions) const noexcept override { emitOperation(IR::OpCode::ADD_INT, other, instructions); }
-            inline std::unique_ptr<IType> emitSub(const IType& other, DataPool& instructions) const noexcept override { emitOperation(IR::OpCode::SUB_INT, other, instructions); }
-            inline std::unique_ptr<IType> emitMul(const IType& other, DataPool& instructions) const noexcept override { emitOperation(IR::OpCode::MUL_INT, other, instructions); }
-            inline std::unique_ptr<IType> emitDiv(const IType& other, DataPool& instructions) const noexcept override { emitOperation(IR::OpCode::DIV_INT, other, instructions); }
-            inline std::unique_ptr<IType> emitMod(const IType& other, DataPool& instructions) const noexcept override { emitOperation(IR::OpCode::MOD_INT, other, instructions); }
+            inline std::unique_ptr<IType> emitAdd(const IType& other, DataPool& instructions) const noexcept override { return emitOperation(IR::OpCode::ADD_INT, other, instructions); }
+            inline std::unique_ptr<IType> emitSub(const IType& other, DataPool& instructions) const noexcept override { return emitOperation(IR::OpCode::SUB_INT, other, instructions); }
+            inline std::unique_ptr<IType> emitMul(const IType& other, DataPool& instructions) const noexcept override { return emitOperation(IR::OpCode::MUL_INT, other, instructions); }
+            inline std::unique_ptr<IType> emitDiv(const IType& other, DataPool& instructions) const noexcept override { return emitOperation(IR::OpCode::DIV_INT, other, instructions); }
+            inline std::unique_ptr<IType> emitMod(const IType& other, DataPool& instructions) const noexcept override { return emitOperation(IR::OpCode::MOD_INT, other, instructions); }
 
             /**
              * Casts the current value to the
@@ -134,7 +134,7 @@ namespace Bardlang::Compiling::Types {
              * Normalizes the type of `this` and `other`,
              * emitting upcasts if needed.
              */
-            std::unique_ptr<IType> normalizeTypes(const IType& other, DataPool& instructions)
+            std::unique_ptr<IType> normalizeTypes(const IType& other, DataPool& instructions) const
             {
                 auto otherNumeric = dynamic_cast<const INumericType*>(&other);
                 if (!otherNumeric)
@@ -162,7 +162,7 @@ namespace Bardlang::Compiling::Types {
                 return resultType;
             }
 
-            std::unique_ptr<IType> emitOperation(IR::OpCode baseInstruction, const IType& other, DataPool& instructions) const noexcept
+            std::unique_ptr<IType> emitOperation(IR::OpCode baseInstruction, const IType& other, DataPool& instructions) const
             {
                 std::unique_ptr<IType> resultType = normalizeTypes(other, instructions);
                 if (!resultType)

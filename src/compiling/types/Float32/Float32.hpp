@@ -22,6 +22,6 @@ namespace Bardlang::Compiling::Types {
             inline std::unique_ptr<IType> clone() const override { return std::make_unique<Float32>(); }
 
         private:
-            inline InstructionType typeClass() const noexcept override { return FLOAT; }
+            inline InstructionType typeClass() const noexcept override { return InstructionType::FLOAT; }
     };
 }
