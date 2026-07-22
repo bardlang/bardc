@@ -19,10 +19,32 @@
 namespace Bardlang::Compiling::Types {
     class INumericType : public BaseType {
         public:
-            enum InstructionType {
+            enum class InstructionType {
                 INT = 0,
                 UINT,
                 FLOAT,
+            };
+
+            /**
+             * Bardlang promotion levels.
+             *
+             * Note:
+             * Order matters!
+             * Values with lower promotion
+             * level get automatically cast
+             * into values of higher promotion
+             * level when present in a binary
+             * operation.
+             */
+            enum PromotionLevel {
+                BOOL = 0,
+                CHAR,
+                UINT32,
+                INT32,
+                FLOAT32,
+                UINT64,
+                INT64,
+                FLOAT64,
             };
 
         public:
@@ -149,7 +171,7 @@ namespace Bardlang::Compiling::Types {
                 INumericType* resultNb = dynamic_cast<INumericType*>(resultType.get());
                 assert(resultNb != nullptr);  // should be impossible
 
-                IR::OpCode instruction = static_cast<IR::OpCode>(static_cast<int>(baseInstruction) + resultNb->typeClass());
+                IR::OpCode instruction = static_cast<IR::OpCode>(static_cast<int>(baseInstruction) + static_cast<int>(resultNb->typeClass()));
                 instructions.emit(instruction);
                 return resultType;
             }
