@@ -84,7 +84,7 @@ namespace Bardlang::Compiling {
              * operation, a nullptr is returned instead.
              */
             virtual std::unique_ptr<IType> emitInvoke(std::span<const Parsing::Nodes::NodePtr> args, NodePushFnc pushArg, DataPool& instructions) const noexcept = 0;
-            virtual std::unique_ptr<IType> emitCast(const IType& toType, DataPool& instructions) const noexcept = 0;
+            virtual bool emitCast(const IType& toType, DataPool& instructions) const noexcept = 0;
 
             virtual std::unique_ptr<IType> emitAdd(const IType& other, DataPool& instructions) const noexcept = 0;
             virtual std::unique_ptr<IType> emitSub(const IType& other, DataPool& instructions) const noexcept = 0;
