@@ -3,7 +3,7 @@
 ** Project - Bardlang
 ** File description:
 ** Header file for
-** BaseNativeType class
+** BaseNumericType class
 */
 
 #pragma once
@@ -31,25 +31,19 @@ namespace Bardlang::Compiling::Types {
     };
 
     template <typename T, const char* N>
-    class BaseNativeType : public INumericType {
+    class BaseNumericType : public INumericType {
         using NativeType = T;
 
         std::optional<NativeType> m_ConstantValue;
 
         public:
-            BaseNativeType() noexcept : m_ConstantValue() {}
+            BaseNumericType() noexcept : m_ConstantValue() {}
 
             inline std::string_view name() const noexcept override { return N; }
             inline std::size_t size() const noexcept override { return sizeof(NativeType); }
 
             inline bool isCompileConstant() const noexcept override { return m_ConstantValue.has_value(); }
             inline const std::uint8_t* constantValue() const noexcept override { return m_ConstantValue ? reinterpret_cast<const std::uint8_t*>(&*m_ConstantValue) : nullptr; }
-
-            inline std::unique_ptr<IType> emitAdd(const IType& other, DataPool& instructions) const noexcept override { emitOperation(IR::OpCode::ADD_INT, other, instructions); }
-            inline std::unique_ptr<IType> emitSub(const IType& other, DataPool& instructions) const noexcept override { emitOperation(IR::OpCode::SUB_INT, other, instructions); }
-            inline std::unique_ptr<IType> emitMul(const IType& other, DataPool& instructions) const noexcept override { emitOperation(IR::OpCode::MUL_INT, other, instructions); }
-            inline std::unique_ptr<IType> emitDiv(const IType& other, DataPool& instructions) const noexcept override { emitOperation(IR::OpCode::DIV_INT, other, instructions); }
-            inline std::unique_ptr<IType> emitMod(const IType& other, DataPool& instructions) const noexcept override { emitOperation(IR::OpCode::MOD_INT, other, instructions); }
 
             inline void setConstantValue(NativeType value)
             {
@@ -58,7 +52,62 @@ namespace Bardlang::Compiling::Types {
                 m_ConstantValue = value;
             }
 
+            inline std::unique_ptr<IType> emitAdd(const IType& other, DataPool& instructions) const noexcept override { emitOperation(IR::OpCode::ADD_INT, other, instructions); }
+            inline std::unique_ptr<IType> emitSub(const IType& other, DataPool& instructions) const noexcept override { emitOperation(IR::OpCode::SUB_INT, other, instructions); }
+            inline std::unique_ptr<IType> emitMul(const IType& other, DataPool& instructions) const noexcept override { emitOperation(IR::OpCode::MUL_INT, other, instructions); }
+            inline std::unique_ptr<IType> emitDiv(const IType& other, DataPool& instructions) const noexcept override { emitOperation(IR::OpCode::DIV_INT, other, instructions); }
+            inline std::unique_ptr<IType> emitMod(const IType& other, DataPool& instructions) const noexcept override { emitOperation(IR::OpCode::MOD_INT, other, instructions); }
+
+            /**
+             * Casts the current value to the
+             * specified type (if possible).
+             */
+            bool emitCast(const IType& toType, DataPool& instructions) const noexcept override
+            {
+                const INumericType* toNumeric = dynamic_cast<const INumericType*>(&toType);
+                if (!toNumeric)
+                    return false;  // conversion not possible
+
+                switch (typeClass()) {
+                    case InstructionType::INT: emitIntCast(*toNumeric, instructions); break;
+                    case InstructionType::UINT: emitUintCast(*toNumeric, instructions); break;
+                    case InstructionType::FLOAT: emitFloatCast(*toNumeric, instructions); break;
+                    default: return false;
+                }
+
+                instructions.emit<std::uint16_t>(size());
+                instructions.emit<std::uint16_t>(toType.size());
+                return true;
+            }
+
         private:
+            void emitIntCast(const INumericType& toType, DataPool& instructions) const noexcept
+            {
+                switch (toType.typeClass()) {
+                    case InstructionType::INT: instructions.emit(IR::OpCode::CAST_INT_INT); return;
+                    case InstructionType::UINT: instructions.emit(IR::OpCode::CAST_INT_UINT); return;
+                    case InstructionType::FLOAT: instructions.emit(IR::OpCode::CAST_INT_FLOAT); return;
+                }
+            }
+
+            void emitUintCast(const INumericType& toType, DataPool& instructions) const noexcept
+            {
+                switch (toType.typeClass()) {
+                    case InstructionType::INT: instructions.emit(IR::OpCode::CAST_UINT_INT); return;
+                    case InstructionType::UINT: instructions.emit(IR::OpCode::CAST_UINT_UINT); return;
+                    case InstructionType::FLOAT: instructions.emit(IR::OpCode::CAST_UINT_FLOAT); return;
+                }
+            }
+
+            void emitFloatCast(const INumericType& toType, DataPool& instructions) const noexcept
+            {
+                switch (toType.typeClass()) {
+                    case InstructionType::INT: instructions.emit(IR::OpCode::CAST_FLOAT_INT); return;
+                    case InstructionType::UINT: instructions.emit(IR::OpCode::CAST_FLOAT_UINT); return;
+                    case InstructionType::FLOAT: instructions.emit(IR::OpCode::CAST_FLOAT_FLOAT); return;
+                }
+            }
+
             /**
              * Normalizes the type of `this` and `other`,
              * emitting upcasts if needed.
@@ -74,11 +123,17 @@ namespace Bardlang::Compiling::Types {
                     : other.clone();
 
                 if (otherNumeric->promotionLevel() < promotionLevel()) {
-                    // upcast other
+                    // our type is ranked higher, so the other type needs
+                    // to be promoted to our type using a cast
                     other.emitCast(*resultType, instructions);
                 } else if (otherNumeric->promotionLevel() > promotionLevel()) {
-                    // upcast this
-                    // FIXME: emit swap between this and other
+                    // our type is ranked lower, so our type needs
+                    // to be promoted to the other type, but since our
+                    // value isn't on the top of the stack, we need to
+                    // swap first
+                    instructions.emit(IR::OpCode::SWAP);
+                    instructions.emit<std::uint16_t>(other.size());
+                    instructions.emit<std::uint16_t>(size());
                     emitCast(*resultType, instructions);
                 }
 
