@@ -59,7 +59,7 @@ string meow = "x ± 1.5";  // valid bardlang
 *** Compiler
 **** Unknown Symbol (~BLEX31101~)
 **** Redeclaration of Symbol (~BLEX31102~)
-**** Attempt to Modify Const Variable (~BLEX31103~)
+**** Write to Read-Only Memory (~BLEX31103~)
 
 **** Unknown Type (~BLEX31201~)
 **** Unsupported Operation (~BLEX31202~)
