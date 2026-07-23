@@ -20,6 +20,7 @@ namespace Bardlang::Exceptions {
         static constexpr std::string_view ERROR_CODE = "BLEX21101";
 
         public:
+            SyntaxError(const Lexing::Token& unexpected);
             SyntaxError(const Lexing::Token& encountered, const Lexing::Token& expected);
     };
 }

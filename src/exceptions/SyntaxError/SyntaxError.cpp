@@ -10,6 +10,17 @@
 #include <Bardlang/lexing.hpp>
 
 
+Bardlang::Exceptions::SyntaxError::SyntaxError(const Lexing::Token& unexpected)
+    : RecoverableException(unexpected.source, "parser")
+{
+    m_Message
+        .append("unexpected token '")
+        .append(unexpected.lexeme)
+        .append("' (")
+        .append(ERROR_CODE)
+        .append(")");
+}
+
 Bardlang::Exceptions::SyntaxError::SyntaxError(const Lexing::Token& encountered, const Lexing::Token& expected)
     : RecoverableException(encountered.source, "parser")
 {
