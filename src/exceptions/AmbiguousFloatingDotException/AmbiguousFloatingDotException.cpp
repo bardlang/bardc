@@ -10,8 +10,8 @@
 #include <Bardlang/lexing.hpp>
 
 
-Bardlang::Exceptions::AmbiguousFloatingDotException::AmbiguousFloatingDotException(const Lexing::Token& token)
-    : LexerException(token.source)
+Bardlang::Exceptions::AmbiguousFloatingDotException::AmbiguousFloatingDotException(Utils::SourceInfo source)
+    : LexerException(source)
 {
     m_Message
         .append("ambiguous floating-point '.' (")

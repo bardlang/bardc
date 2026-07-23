@@ -11,15 +11,11 @@
 #include "../LexerException/LexerException.hpp"
 
 
-namespace Bardlang::Lexing {
-    struct Token;
-}
-
 namespace Bardlang::Exceptions {
     class AmbiguousFloatingDotException : public LexerException {
         static constexpr std::string_view ERROR_CODE = "BLEX110103";
 
         public:
-            AmbiguousFloatingDotException(const Lexing::Token& offender);
+            AmbiguousFloatingDotException(Utils::SourceInfo source);
     };
 }

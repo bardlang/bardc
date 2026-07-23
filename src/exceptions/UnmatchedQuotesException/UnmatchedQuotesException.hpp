@@ -20,6 +20,6 @@ namespace Bardlang::Exceptions {
         static constexpr std::string_view ERROR_CODE = "BLEX110102";
 
         public:
-            UnmatchedQuotesException(const Lexing::Token& offender);
+            UnmatchedQuotesException(Utils::SourceInfo source);
     };
 }

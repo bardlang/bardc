@@ -10,8 +10,8 @@
 #include <Bardlang/lexing.hpp>
 
 
-Bardlang::Exceptions::UnmatchedQuotesException::UnmatchedQuotesException(const Lexing::Token& token)
-    : LexerException(token.source)
+Bardlang::Exceptions::UnmatchedQuotesException::UnmatchedQuotesException(Utils::SourceInfo source)
+    : LexerException(source)
 {
     m_Message
         .append("unmatched quotes '\"' (")
