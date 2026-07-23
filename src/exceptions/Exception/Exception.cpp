@@ -11,12 +11,14 @@
 
 Bardlang::Exceptions::Exception::Exception() noexcept
     : m_Message()
+    , m_SourceInfo()
 {
 
 }
 
 Bardlang::Exceptions::Exception::Exception(std::string_view msg)
     : m_Message(msg)
+    , m_SourceInfo()
 {
 
 }
