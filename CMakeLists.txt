@@ -47,7 +47,10 @@ add_executable(bardlangc
    src/exceptions/RedeclaredSymbolException/RedeclaredSymbolException.cpp
    src/exceptions/SyntaxError/SyntaxError.cpp
    src/exceptions/UnknownSymbolException/UnknownSymbolException.cpp
+   src/exceptions/UnknownTypeException/UnknownTypeException.cpp
    src/exceptions/UnmatchedQuotesException/UnmatchedQuotesException.cpp
+   src/exceptions/UnsupportedConversionException/UnsupportedConversionException.cpp
+   src/exceptions/UnsupportedOperationException/UnsupportedOperationException.cpp
    src/lexing/Lexer/Lexer.cpp
    src/lexing/Token/Token.cpp
    src/parsing/nodes/BinaryOperationNode/BinaryOperationNode.cpp
