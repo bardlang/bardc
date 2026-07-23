@@ -14,8 +14,6 @@ Bardlang::Lexing::Lexer::Lexer(std::istream& input)
     : m_Input(input)
     , m_CharBuf()
     , m_Index(0)
-    , m_Line(1)
-    , m_Col(0)
     , m_Next('\0')
 {
     int next = m_Input.get();
@@ -200,12 +198,6 @@ char Bardlang::Lexing::Lexer::skip()
         : '\0';
 
     m_Index++;
-    if (c == '\n') {
-        m_Line++;
-        m_Col = 0;
-    } else {
-        m_Col++;
-    }
 
     return c;
 }

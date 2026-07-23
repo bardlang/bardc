@@ -17,8 +17,6 @@ namespace Bardlang::Lexing {
         std::istream& m_Input;
         std::string m_CharBuf;
         std::size_t m_Index;
-        std::size_t m_Line;
-        std::size_t m_Col;
         char m_Next;
 
         public:
