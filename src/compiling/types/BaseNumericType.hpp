@@ -173,6 +173,7 @@ namespace Bardlang::Compiling::Types {
 
                 IR::OpCode instruction = static_cast<IR::OpCode>(static_cast<int>(baseInstruction) + static_cast<int>(resultNb->typeClass()));
                 instructions.emit(instruction);
+                instructions.emit<std::uint16_t>(resultType->size());
                 return resultType;
             }
     };
