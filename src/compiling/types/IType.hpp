@@ -45,6 +45,13 @@ namespace Bardlang::Compiling {
             virtual std::size_t size() const noexcept = 0;
 
             /**
+             * Determines if the current type
+             * matches (i.e. is the same as) the
+             * other type.
+             */
+            virtual bool matches(const IType& other) const noexcept = 0;
+
+            /**
              * Determines if the value is a compile-
              * time constant or not. This is used
              * to enable constant folding and other

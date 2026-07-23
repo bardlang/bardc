@@ -21,6 +21,8 @@ namespace Bardlang::Compiling::Types {
         public:
             BaseType() = default;
 
+            inline bool matches(const IType& other) const noexcept override { return name() == other.name(); }
+
             inline std::unique_ptr<IType> emitInvoke(std::span<const Parsing::Nodes::NodePtr> args, NodePushFnc pushArg, DataPool& instructions) const override { return nullptr; }
             inline bool emitCast(const IType& toType, DataPool& instructions) const override { return false; }
 
