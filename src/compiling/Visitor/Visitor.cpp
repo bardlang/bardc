@@ -165,7 +165,7 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::VariableAssi
     if (!variable.value.matches(*newValue)) {
         bool success = newValue->emitCast(variable.value, m_Chunk.instructions);
         if (!success)
-            throw Exceptions::CompileError("value of type " + std::string(newValue->name()) + " cannot be assigned to variable of type " + std::string(variable.value.name()) + "(ln. " + std::to_string(node.getIdentifier().line) + ", col. " + std::to_string(node.getIdentifier().col) +  ")");
+            throw Exceptions::IncompatibleTypesException(variable.value, *newValue);
     }
 
     if (variable.id <= UINT8_MAX) {
@@ -198,11 +198,10 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::VariableDecl
         return nullptr;
 
     auto initType = visit(node.getInitValue());
-
     if (!variable->value.matches(*initType)) {
         bool success = initType->emitCast(variable->value, m_Chunk.instructions);
         if (!success)
-            throw Exceptions::CompileError("value of type " + std::string(initType->name()) + " cannot be assigned to variable of type " + std::string(declType->name()) + "(ln. " + std::to_string(node.getType().line) + ", col. " + std::to_string(node.getType().col) +  ")");
+            throw Exceptions::IncompatibleTypesException(variable->value, *initType);
     }
 
     if (variable->id <= UINT8_MAX) {

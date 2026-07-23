@@ -43,6 +43,7 @@ add_executable(bardlangc
    src/exceptions/ConstVariableAssignmentError/ConstVariableAssignmentError.cpp
    src/exceptions/DoubleDeclaredVariableException/DoubleDeclaredVariableException.cpp
    src/exceptions/IllegalCharacterException/IllegalCharacterException.cpp
+   src/exceptions/IncompatibleTypesException/IncompatibleTypesException.cpp
    src/exceptions/LexerException/LexerException.cpp
    src/exceptions/SyntaxError/SyntaxError.cpp
    src/exceptions/UndeclaredVariableException/UndeclaredVariableException.cpp
