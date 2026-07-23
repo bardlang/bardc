@@ -50,6 +50,9 @@ strings.
 string meow = "x ± 1.5";  // valid bardlang
 #+end_src
 
+**** Unmatched Quotes (~BLEX110102~)
+**** Ambiguous Floating-Point Dot (~BLEX110103~)
+
 *** Parser
 
 *** Compiler
