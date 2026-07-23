@@ -10,22 +10,33 @@
 
 #include "../Node.hpp"
 #include <Bardlang/lexing.hpp>
+#include <vector>
+#include <span>
 
 
 namespace Bardlang::Parsing::Nodes {
     class FunctionDefinitionNode {
-        Lexing::Token m_Type;
-        Lexing::Token m_Name;
-        // TODO: add params
-        Nodes::NodePtr m_Definition;
+        public:
+            struct FunctionParameter {
+                Lexing::Token type;
+                Lexing::Token name;
+            };
+
+        private:
+            Lexing::Token m_Type;
+            Lexing::Token m_Name;
+            std::vector<FunctionParameter> m_Params;
+            Nodes::NodePtr m_Definition;
 
         public:
             FunctionDefinitionNode(const Lexing::Token& type,
                                    const Lexing::Token& name,
+                                   std::vector<FunctionParameter>&& params,
                                    Nodes::NodePtr&& definition);
 
             inline const Lexing::Token& getType() const { return m_Type; }
             inline const Lexing::Token& getName() const { return m_Name; }
+            inline std::span<const FunctionParameter> getParams() const { return m_Params; }
 
             const Nodes::Node& getDefinition() const;
     };

@@ -14,6 +14,7 @@
 #include <vector>
 #include <span>
 
+
 namespace Bardlang::Compiling {
     class DataPool {
         protected:

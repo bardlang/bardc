@@ -6,7 +6,7 @@ void test() {
 int32 main() {
     int32 a = 5;
     int32 b = 3;
-    int32 c = a + b;
+    float32 c = a + b;
 
     test();
 }

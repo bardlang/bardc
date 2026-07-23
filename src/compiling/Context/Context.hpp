@@ -19,7 +19,7 @@
 
 namespace Bardlang::Compiling {
     class Context {
-        using TypeContainer = Utils::CloneFactory<IBardlangType>;
+        using TypeContainer = Utils::CloneFactory<IType>;
 
         // Use Linux' default 8192 KiB stack size as default
         static constexpr std::size_t DEFAULT_STACK_SIZE = 8'388'608;
@@ -42,12 +42,12 @@ namespace Bardlang::Compiling {
             VariableRef getVariable(const std::string& name) const;
 
             bool isFunctionDefined(const std::string& name) const { return m_Functions.contains(name); }
-            void newFunction(std::string_view name);
+            void newFunction(std::string_view name, std::unique_ptr<IType>&& returnType);
 
             void write(std::ostream& output) const;
 
         private:
-            void newFunctionUnsafe(std::string_view name);
+            void newFunctionUnsafe(std::string_view name, std::unique_ptr<IType>&& returnType);
             void loadDefaultTypes();
     };
 }

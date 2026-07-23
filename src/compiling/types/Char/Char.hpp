@@ -8,20 +8,20 @@
 
 #pragma once
 
-#include "../BaseType.hpp"
+#include "../BaseNumericType.hpp"
 
 
 namespace Bardlang::Compiling::Types {
     inline constexpr char _CHAR_TYPE_NAME[] = "char";
 
-    class Char : public BaseType<std::uint8_t, _CHAR_TYPE_NAME> {
+    class Char : public BaseNumericType<std::uint8_t, _CHAR_TYPE_NAME> {
         public:
             Char();
 
-            inline unsigned int promotionLevel() const noexcept override { return 1; }
-            inline std::unique_ptr<IBardlangType> clone() const override { return std::make_unique<Char>(); }
+            inline unsigned int promotionLevel() const noexcept override { return CHAR; }
+            inline std::unique_ptr<IType> clone() const override { return std::make_unique<Char>(); }
 
         private:
-            inline InstructionType typeClass() const noexcept override { return UINT; }
+            inline InstructionType typeClass() const noexcept override { return InstructionType::UINT; }
     };
 }
