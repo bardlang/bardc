@@ -15,6 +15,12 @@ Bardlang::Exceptions::CompilerException::CompilerException() noexcept
 
 }
 
+Bardlang::Exceptions::CompilerException::CompilerException(std::string_view message)
+    : RecoverableException()
+{
+    m_Message.append(message);
+}
+
 Bardlang::Exceptions::CompilerException::CompilerException(Utils::SourceInfo source)
     : RecoverableException(source)
 {
