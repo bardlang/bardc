@@ -17,6 +17,8 @@ namespace Bardlang::Lexing {
 
 namespace Bardlang::Exceptions {
     class IllegalCharacterException : public LexerException {
+        static constexpr std::string_view ERROR_CODE = "BLEX110101";
+
         public:
             IllegalCharacterException(const Lexing::Token& offender);
     };

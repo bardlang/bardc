@@ -16,9 +16,9 @@ Bardlang::Exceptions::RecoverableException::RecoverableException() noexcept
 
 }
 
-Bardlang::Exceptions::RecoverableException::RecoverableException(std::string_view msg, std::string_view emitter)
-    : Exception(msg)
+Bardlang::Exceptions::RecoverableException::RecoverableException(Utils::SourceInfo source, std::string_view emitter)
+    : Exception()
     , m_Emitter(emitter)
 {
-
+    m_SourceInfo = source;
 }

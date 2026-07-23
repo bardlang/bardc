@@ -38,7 +38,7 @@ namespace Bardlang::Exceptions {
 
         public:
             RecoverableException() noexcept;
-            RecoverableException(std::string_view msg, std::string_view emitter = DEFAULT_EMITTER);
+            RecoverableException(Utils::SourceInfo source, std::string_view emitter = DEFAULT_EMITTER);
 
             inline std::string_view emitter() const noexcept { return m_Emitter; }
     };

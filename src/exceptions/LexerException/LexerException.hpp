@@ -17,6 +17,6 @@ namespace Bardlang::Exceptions {
 
         public:
             LexerException() noexcept;
-            LexerException(std::string_view msg);
+            LexerException(Utils::SourceInfo source);
     };
 }
