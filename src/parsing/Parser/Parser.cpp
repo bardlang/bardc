@@ -164,7 +164,7 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseSubAtom()
             return expr;
         }
 
-        default: throw Exceptions::SyntaxError::fromToken(m_Current);
+        default: throw Exceptions::SyntaxError(m_Current);
     }
 }
 
@@ -185,7 +185,7 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseStatementGroup
             break;
 
         if (eof())
-            throw Exceptions::SyntaxError::fromToken(m_Current, endCondition);
+            throw Exceptions::SyntaxError(m_Current, endCondition);
 
         programNodes.pushNode(parseStatement());
     }
@@ -405,7 +405,7 @@ void Bardlang::Parsing::Parser::matchErr(Lexing::TokenType expected)
     if (match(expected))
         return;
 
-    throw Exceptions::SyntaxError::fromToken(m_Current, expected);
+    throw Exceptions::SyntaxError(m_Current, expected);
 }
 
 /**
