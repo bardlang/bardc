@@ -38,6 +38,7 @@ add_executable(bardlangc
    src/compiling/types/Void/Void.cpp
    src/compiling/Visitor/Visitor.cpp
    src/exceptions/AmbiguousFloatingDotException/AmbiguousFloatingDotException.cpp
+   src/exceptions/CompilerException/CompilerException.cpp
    src/exceptions/Exception/Exception.cpp
    src/exceptions/IllegalCharacterException/IllegalCharacterException.cpp
    src/exceptions/LexerException/LexerException.cpp

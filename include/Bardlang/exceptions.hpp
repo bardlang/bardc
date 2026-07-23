@@ -10,6 +10,7 @@
 #pragma once
 
 #include "../../src/exceptions/AmbiguousFloatingDotException/AmbiguousFloatingDotException.hpp"
+#include "../../src/exceptions/CompilerException/CompilerException.hpp"
 #include "../../src/exceptions/Exception/Exception.hpp"
 #include "../../src/exceptions/IllegalCharacterException/IllegalCharacterException.hpp"
 #include "../../src/exceptions/RecoverableException/RecoverableException.hpp"
