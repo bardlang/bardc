@@ -9,11 +9,8 @@
 #pragma once
 
 #include "../RecoverableException/RecoverableException.hpp"
+#include "../../lexing/Token/Token.hpp"
 
-
-namespace Bardlang::Lexing {
-    struct Token;
-}
 
 namespace Bardlang::Exceptions {
     class SyntaxError : public RecoverableException {
@@ -21,6 +18,6 @@ namespace Bardlang::Exceptions {
 
         public:
             SyntaxError(const Lexing::Token& unexpected);
-            SyntaxError(const Lexing::Token& encountered, const Lexing::Token& expected);
+            SyntaxError(const Lexing::Token& encountered, Lexing::TokenType expected);
     };
 }

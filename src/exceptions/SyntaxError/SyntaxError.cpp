@@ -7,7 +7,6 @@
 */
 
 #include "SyntaxError.hpp"
-#include <Bardlang/lexing.hpp>
 
 
 Bardlang::Exceptions::SyntaxError::SyntaxError(const Lexing::Token& unexpected)
@@ -21,13 +20,13 @@ Bardlang::Exceptions::SyntaxError::SyntaxError(const Lexing::Token& unexpected)
         .append(")");
 }
 
-Bardlang::Exceptions::SyntaxError::SyntaxError(const Lexing::Token& encountered, const Lexing::Token& expected)
+Bardlang::Exceptions::SyntaxError::SyntaxError(const Lexing::Token& encountered, Lexing::TokenType expected)
     : RecoverableException(encountered.source, "parser")
 {
     m_Message
-        .append("expected '")
-        .append(expected.lexeme)
-        .append("', got '")
+        .append("expected ")
+        .append(std::to_string(expected))
+        .append(", got '")
         .append(encountered.lexeme)
         .append("' instead (")
         .append(ERROR_CODE)
