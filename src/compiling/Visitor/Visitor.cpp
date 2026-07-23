@@ -162,7 +162,11 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::VariableAssi
         throw Exceptions::ConstVariableAssignmentError(node.getIdentifier());
 
     auto newValue = visit(node.getValue());
-    // FIXME: ensure newValue matches type or do automatic type promotion
+    if (!variable.value.matches(*newValue)) {
+        bool success = newValue->emitCast(variable.value, m_Chunk.instructions);
+        if (!success)
+            throw Exceptions::CompileError("value of type " + std::string(newValue->name()) + " cannot be assigned to variable of type " + std::string(variable.value.name()) + "(ln. " + std::to_string(node.getIdentifier().line) + ", col. " + std::to_string(node.getIdentifier().col) +  ")");
+    }
 
     if (variable.id <= UINT8_MAX) {
         m_Chunk.instructions.emit(IR::OpCode::STORVAR);
@@ -180,31 +184,35 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::VariableAssi
 auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::VariableDeclarationNode& node) -> Ret
 {
     auto declType = m_Context.types.create(node.getType().lexeme);
+
     if (!declType)
         throw Exceptions::UnknownTypeException(node.getType());
     if(declType->size() == 0)
         throw Exceptions::CompileError("attempted to declare a variable with incomplete type " + std::string(declType->name()) + " (ln. " + std::to_string(node.getType().line) + ", col. " + std::to_string(node.getType().col) + ")");
 
     auto variable = m_Chunk.setVariable(node.getIdentifier().lexeme, std::move(declType));
-    if (!variable) {
-        // Variable exists already
-        // FIXME: add error handling
-    }
+    if (!variable)
+        throw Exceptions::DoubleDeclaredVariableException(node.getIdentifier());
 
     if (!node.getInitValue())
         return nullptr;
 
-    auto blInitType = visit(node.getInitValue());
-    // FIXME: ensure blInitType matches blValue or do automatic type promotion
+    auto initType = visit(node.getInitValue());
+
+    if (!variable->value.matches(*initType)) {
+        bool success = initType->emitCast(variable->value, m_Chunk.instructions);
+        if (!success)
+            throw Exceptions::CompileError("value of type " + std::string(initType->name()) + " cannot be assigned to variable of type " + std::string(declType->name()) + "(ln. " + std::to_string(node.getType().line) + ", col. " + std::to_string(node.getType().col) +  ")");
+    }
 
     if (variable->id <= UINT8_MAX) {
         m_Chunk.instructions.emit(IR::OpCode::STORVAR);
         m_Chunk.instructions.emit(static_cast<std::uint8_t>(variable->id));
-        m_Chunk.instructions.emit(static_cast<std::uint16_t>(blInitType->size()));
+        m_Chunk.instructions.emit(static_cast<std::uint16_t>(initType->size()));
     } else {
         m_Chunk.instructions.emit(IR::OpCode::STORVAR_LONG);
         m_Chunk.instructions.emit(static_cast<std::uint32_t>(variable->id));
-        m_Chunk.instructions.emit(static_cast<std::uint32_t>(blInitType->size()));
+        m_Chunk.instructions.emit(static_cast<std::uint32_t>(initType->size()));
     }
 
     return nullptr;
