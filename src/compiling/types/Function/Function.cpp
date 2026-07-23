@@ -53,7 +53,11 @@ auto Bardlang::Compiling::Types::Function::emitInvoke(std::span<const Parsing::N
 auto Bardlang::Compiling::Types::Function::clone() const -> std::unique_ptr<IType>
 {
     auto clone = std::make_unique<Function>();
+
     clone->m_CompileTimeFunction = m_CompileTimeFunction;
+    for (const auto& param : m_Parameters)
+        clone->m_Parameters.emplace_back(param.first->clone(), param.second);
+    clone->m_ReturnType = m_ReturnType ? m_ReturnType->clone() : nullptr;
 
     return clone;
 }
