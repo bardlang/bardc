@@ -126,5 +126,6 @@ void Bardlang::Compiling::Context::loadDefaultTypes()
     types.registerType<Types::Int64>();
     types.registerType<Types::Uint32>();
     types.registerType<Types::Uint64>();
+    types.registerType<Types::Void>();
     // types["string"]  = BLString{};
 }
