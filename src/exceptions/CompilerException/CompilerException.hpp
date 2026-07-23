@@ -17,7 +17,7 @@ namespace Bardlang::Exceptions {
 
         public:
             CompilerException() noexcept;
-            CompilerException(std::string_view message);
+            CompilerException(std::string_view message, std::optional<Utils::SourceInfo> source = std::nullopt);
             CompilerException(Utils::SourceInfo source);
     };
 }

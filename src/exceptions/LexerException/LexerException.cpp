@@ -16,7 +16,7 @@ Bardlang::Exceptions::LexerException::LexerException() noexcept
 }
 
 Bardlang::Exceptions::LexerException::LexerException(Utils::SourceInfo source)
-    : RecoverableException("", source, EMITTER)
+    : RecoverableException(source, EMITTER)
 {
 
 }

@@ -12,17 +12,19 @@
 Bardlang::Exceptions::CompilerException::CompilerException() noexcept
     : RecoverableException()
 {
-
+    m_Emitter = "compiler";
 }
 
-Bardlang::Exceptions::CompilerException::CompilerException(std::string_view message)
+Bardlang::Exceptions::CompilerException::CompilerException(std::string_view message, std::optional<Utils::SourceInfo> source)
     : RecoverableException()
 {
+    m_Emitter = "compiler";
+    m_SourceInfo = source;
     m_Message.append(message);
 }
 
 Bardlang::Exceptions::CompilerException::CompilerException(Utils::SourceInfo source)
-    : RecoverableException(source)
+    : RecoverableException(source, "compiler")
 {
 
 }
