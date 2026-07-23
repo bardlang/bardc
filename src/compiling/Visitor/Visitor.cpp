@@ -27,21 +27,22 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::BinaryOperat
     auto left  = visit(node.left());
     auto right = visit(node.right());
 
-    // Promote result type to "highest"
-    // type of both operands
-    auto resultType = left->promotionLevel() >= right->promotionLevel()
-        ? left->clone()
-        : right->clone();
+    std::unique_ptr<IType> resultType;
 
     switch (node.op().type) {
-        case Lexing::TokenType::OP_ADD: m_Chunk.instructions.emit(resultType->addInstr()); return resultType;
-        case Lexing::TokenType::OP_SUB: m_Chunk.instructions.emit(resultType->subInstr()); return resultType;
-        case Lexing::TokenType::OP_MUL: m_Chunk.instructions.emit(resultType->mulInstr()); return resultType;
-        case Lexing::TokenType::OP_DIV: m_Chunk.instructions.emit(resultType->divInstr()); return resultType;
-        case Lexing::TokenType::OP_MOD: m_Chunk.instructions.emit(resultType->modInstr()); return resultType;
+        case Lexing::TokenType::OP_ADD: resultType = left->emitAdd(*right, m_Chunk.instructions); break;
+        case Lexing::TokenType::OP_SUB: resultType = left->emitSub(*right, m_Chunk.instructions); break;
+        case Lexing::TokenType::OP_MUL: resultType = left->emitMul(*right, m_Chunk.instructions); break;
+        case Lexing::TokenType::OP_DIV: resultType = left->emitDiv(*right, m_Chunk.instructions); break;
+        case Lexing::TokenType::OP_MOD: resultType = left->emitMod(*right, m_Chunk.instructions); break;
 
         default: throw Exceptions::CompileError("wrong binary operation operator token");
     }
+
+    if (!resultType)
+        throw Exceptions::CompileError("unsupported operation between " + std::string(left->name()) + " and " + std::string(right->name()));
+
+    return resultType;
 }
 
 auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::ContainerNode& node) -> Ret
@@ -72,24 +73,25 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::FunctionCall
 {
     auto value = visit(node.getFnc());
 
-    if (!value->isCallable())
-        throw Exceptions::CompileError("attempted to call a non-callable value");
+    auto returnType = value->emitInvoke(
+        node.getArgs(),
+        [&](const Parsing::Nodes::NodePtr& node){ return visit(node); },
+        m_Chunk.instructions
+    );
 
-    if (value->isCompileConstant()) {
-        const IR::FunctionReference* ref = reinterpret_cast<const IR::FunctionReference*>(value->constantValue());
+    if (!returnType)
+        throw Exceptions::CompileError("attempted to call non-callable value");
 
-        m_Chunk.instructions.emit(IR::OpCode::INVOKESTATIC);
-        m_Chunk.instructions.emit<std::uint8_t>(ref->chunk);
-    } else {
-        m_Chunk.instructions.emit(IR::OpCode::INVOKEDYNAMIC);
-    }
-
-    return nullptr;  // TODO: replace with return type
+    return returnType;
 }
 
 auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::FunctionDefinitionNode& node) -> Ret
 {
-    m_Context.newFunction(node.getName().lexeme);
+    auto returnType = m_Context.types.create(node.getType().lexeme);
+    if (!returnType)
+        throw Exceptions::UnknownTypeException(node.getType());
+
+    m_Context.newFunction(node.getName().lexeme, std::move(returnType));
     visit(node.getDefinition());
 
     return nullptr;
@@ -165,7 +167,11 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::VariableAssi
         throw Exceptions::ConstVariableAssignmentError(node.getIdentifier());
 
     auto newValue = visit(node.getValue());
-    // FIXME: ensure newValue matches type or do automatic type promotion
+    if (!variable.value.matches(*newValue)) {
+        bool success = newValue->emitCast(variable.value, m_Chunk.instructions);
+        if (!success)
+            throw Exceptions::IncompatibleTypesException(variable.value, *newValue);
+    }
 
     if (variable.id <= UINT8_MAX) {
         m_Chunk.instructions.emit(IR::OpCode::STORVAR);
@@ -182,30 +188,35 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::VariableAssi
 
 auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::VariableDeclarationNode& node) -> Ret
 {
-    auto blValue = m_Context.types.create(node.getType().lexeme);
-    if (!blValue)
-        throw Exceptions::UnknownTypeException(node.getType());
+    auto declType = m_Context.types.create(node.getType().lexeme);
 
-    auto variable = m_Chunk.setVariable(node.getIdentifier().lexeme, std::move(blValue));
-    if (!variable) {
-        // Variable exists already
-        // FIXME: add error handling
-    }
+    if (!declType)
+        throw Exceptions::UnknownTypeException(node.getType());
+    if(declType->size() == 0)
+        throw Exceptions::CompileError("attempted to declare a variable with incomplete type " + std::string(declType->name()) + " (ln. " + std::to_string(node.getType().line) + ", col. " + std::to_string(node.getType().col) + ")");
+
+    auto variable = m_Chunk.setVariable(node.getIdentifier().lexeme, std::move(declType));
+    if (!variable)
+        throw Exceptions::DoubleDeclaredVariableException(node.getIdentifier());
 
     if (!node.getInitValue())
         return nullptr;
 
-    auto blInitType = visit(node.getInitValue());
-    // FIXME: ensure blInitType matches blValue or do automatic type promotion
+    auto initType = visit(node.getInitValue());
+    if (!variable->value.matches(*initType)) {
+        bool success = initType->emitCast(variable->value, m_Chunk.instructions);
+        if (!success)
+            throw Exceptions::IncompatibleTypesException(variable->value, *initType);
+    }
 
     if (variable->id <= UINT8_MAX) {
         m_Chunk.instructions.emit(IR::OpCode::STORVAR);
         m_Chunk.instructions.emit(static_cast<std::uint8_t>(variable->id));
-        m_Chunk.instructions.emit(static_cast<std::uint16_t>(blInitType->size()));
+        m_Chunk.instructions.emit(static_cast<std::uint16_t>(initType->size()));
     } else {
         m_Chunk.instructions.emit(IR::OpCode::STORVAR_LONG);
         m_Chunk.instructions.emit(static_cast<std::uint32_t>(variable->id));
-        m_Chunk.instructions.emit(static_cast<std::uint32_t>(blInitType->size()));
+        m_Chunk.instructions.emit(static_cast<std::uint32_t>(initType->size()));
     }
 
     return nullptr;
@@ -224,7 +235,7 @@ auto Bardlang::Compiling::Visitor::visit(const Parsing::Nodes::Node& node) -> Re
     return std::visit(*this, node);
 }
 
-void Bardlang::Compiling::Visitor::loadConstant(std::size_t address, const IBardlangType& value)
+void Bardlang::Compiling::Visitor::loadConstant(std::size_t address, const IType& value)
 {
     if (address <= UINT16_MAX && value.size() <= UINT16_MAX) {
         m_Chunk.instructions.emit(IR::OpCode::LOADCONST);

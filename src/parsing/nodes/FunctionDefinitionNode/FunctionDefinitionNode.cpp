@@ -12,9 +12,11 @@
 
 Bardlang::Parsing::Nodes::FunctionDefinitionNode::FunctionDefinitionNode(const Lexing::Token& type,
                                                                          const Lexing::Token& name,
+                                                                         std::vector<FunctionParameter>&& params,
                                                                          Nodes::NodePtr&& definition)
     : m_Type(type)
     , m_Name(name)
+    , m_Params(std::move(params))
     , m_Definition(std::move(definition))
 {
 

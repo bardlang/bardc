@@ -306,7 +306,7 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseFunctionDefini
     advance();  // skip '}'
 
     return Nodes::makeNodePtr<Nodes::FunctionDefinitionNode>(
-        type, name, std::move(body)
+        type, name, std::vector<Nodes::FunctionDefinitionNode::FunctionParameter>(), std::move(body)
     );
 }
 

@@ -29,7 +29,7 @@ Bardlang::Compiling::Context::Context(Utils::ErrorContainer& container)
 
     // Ensure there is always at least
     // one chunk / function (main)
-    newFunctionUnsafe("main");
+    newFunctionUnsafe("main", std::make_unique<Types::Int32>());
 }
 
 /**
@@ -73,14 +73,17 @@ auto Bardlang::Compiling::Context::getVariable(const std::string& name) const ->
     return VariableRef{ it->second, VariableRef::NO_ID };
 }
 
-void Bardlang::Compiling::Context::newFunction(std::string_view name)
+void Bardlang::Compiling::Context::newFunction(std::string_view name, std::unique_ptr<IType>&& returnType)
 {
     if (name == "main") {
+        if (!dynamic_cast<Types::Int32*>(returnType.get()))
+            throw Exceptions::CompileError("main function must return int32");
+
         m_CurrentChunk = &m_Chunks[0];
         return;
     }
 
-    return newFunctionUnsafe(name);
+    return newFunctionUnsafe(name, std::move(returnType));
 }
 
 /**
@@ -97,7 +100,7 @@ void Bardlang::Compiling::Context::write(std::ostream& output) const
     }
 }
 
-void Bardlang::Compiling::Context::newFunctionUnsafe(std::string_view name)
+void Bardlang::Compiling::Context::newFunctionUnsafe(std::string_view name, std::unique_ptr<IType>&& returnType)
 {
     IR::FunctionReference fnc = { .arity = 0, .chunk = m_Chunks.size(), .name = { 0 } };
     auto end = name.copy(fnc.name, IR::FUNCTION_NAME_MAX_LENGTH - 1);
@@ -105,6 +108,7 @@ void Bardlang::Compiling::Context::newFunctionUnsafe(std::string_view name)
 
     auto [it, _] = m_Functions.emplace(std::string(name), Types::Function());
     it->second.setCompileFunction(fnc);
+    it->second.setReturnType(std::move(returnType));
 
     // Create a new chunk for the function
     auto& newChunk = m_Chunks.emplace_back();
@@ -123,5 +127,6 @@ void Bardlang::Compiling::Context::loadDefaultTypes()
     types.registerType<Types::Int64>();
     types.registerType<Types::Uint32>();
     types.registerType<Types::Uint64>();
+    types.registerType<Types::Void>();
     // types["string"]  = BLString{};
 }
