@@ -10,5 +10,4 @@
 #pragma once
 
 #include "../../src/lexing/Lexer/Lexer.hpp"
-#include "../../src/lexing/SourceInfo/SourceInfo.hpp"
 #include "../../src/lexing/Token/Token.hpp"

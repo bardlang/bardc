@@ -40,7 +40,6 @@ add_executable(bardlangc
    src/exceptions/Exception/Exception.cpp
    src/exceptions/RecoverableException/RecoverableException.cpp
    src/lexing/Lexer/Lexer.cpp
-   src/lexing/SourceInfo/SourceInfo.cpp
    src/lexing/Token/Token.cpp
    src/parsing/nodes/BinaryOperationNode/BinaryOperationNode.cpp
    src/parsing/nodes/ContainerNode/ContainerNode.cpp
@@ -57,6 +56,7 @@ add_executable(bardlangc
    src/utils/ASTPrinter/ASTPrinter.cpp
    src/utils/ErrorContainer/ErrorContainer.cpp
    src/utils/SourceFile/SourceFile.cpp
+   src/utils/SourceInfo/SourceInfo.cpp
    src/main.cpp)
 
 target_include_directories(bardlangc PUBLIC "include")

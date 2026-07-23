@@ -8,7 +8,7 @@
 
 #pragma once
 
-#include "../SourceInfo/SourceInfo.hpp"
+#include "../../utils/SourceInfo/SourceInfo.hpp"
 #include <iostream>
 #include <string>
 
@@ -61,7 +61,7 @@ namespace Bardlang::Lexing {
     struct Token {
         TokenType type;
         std::string lexeme;
-        SourceInfo source;
+        Utils::SourceInfo source;
     };
 }
 

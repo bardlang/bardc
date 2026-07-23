@@ -48,7 +48,7 @@ static void printLine(std::ostream& output,
 /**
  * TODO: Rework this; it's quite a mess.
  */
-void Bardlang::Lexing::SourceInfo::prettyPrint(Utils::SourceFile& source, std::ostream& output, std::string_view colorSequence) const
+void Bardlang::Utils::SourceInfo::prettyPrint(Utils::SourceFile& source, std::ostream& output, std::string_view colorSequence) const
 {
     static constexpr std::string_view resetSequence = "\033[0m";
 
