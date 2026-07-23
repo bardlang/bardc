@@ -41,9 +41,12 @@ add_executable(bardlangc
    src/exceptions/CompilerException/CompilerException.cpp
    src/exceptions/Exception/Exception.cpp
    src/exceptions/IllegalCharacterException/IllegalCharacterException.cpp
+   src/exceptions/IllegalWriteException/IllegalWriteException.cpp
    src/exceptions/LexerException/LexerException.cpp
    src/exceptions/RecoverableException/RecoverableException.cpp
+   src/exceptions/RedeclaredSymbolException/RedeclaredSymbolException.cpp
    src/exceptions/SyntaxError/SyntaxError.cpp
+   src/exceptions/UnknownSymbolException/UnknownSymbolException.cpp
    src/exceptions/UnmatchedQuotesException/UnmatchedQuotesException.cpp
    src/lexing/Lexer/Lexer.cpp
    src/lexing/Token/Token.cpp
