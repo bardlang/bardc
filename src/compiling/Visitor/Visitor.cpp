@@ -179,11 +179,13 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::VariableAssi
 
 auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::VariableDeclarationNode& node) -> Ret
 {
-    auto blValue = m_Context.types.create(node.getType().lexeme);
-    if (!blValue)
+    auto declType = m_Context.types.create(node.getType().lexeme);
+    if (!declType)
         throw Exceptions::UnknownTypeException(node.getType());
+    if(declType->size() == 0)
+        throw Exceptions::CompileError("attempted to declare a variable with incomplete type " + std::string(declType->name()) + " (ln. " + std::to_string(node.getType().line) + ", col. " + std::to_string(node.getType().col) + ")");
 
-    auto variable = m_Chunk.setVariable(node.getIdentifier().lexeme, std::move(blValue));
+    auto variable = m_Chunk.setVariable(node.getIdentifier().lexeme, std::move(declType));
     if (!variable) {
         // Variable exists already
         // FIXME: add error handling
