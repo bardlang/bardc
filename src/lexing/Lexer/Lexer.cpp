@@ -126,8 +126,10 @@ Bardlang::Lexing::Token Bardlang::Lexing::Lexer::createString()
         current = consume();
     }
 
-    if (current != '"')
-        throw Exceptions::UnmatchedQuotesException('"', m_Line, m_Col);
+    if (current != '"') {
+        m_CharBuf.clear();
+        throw Exceptions::UnmatchedQuotesException({ m_Index, 1 });
+    }
 
     m_CharBuf.pop_back();
 
@@ -148,7 +150,8 @@ Bardlang::Lexing::Token Bardlang::Lexing::Lexer::createNumber()
 
     while (isDigit(next) || next == '.') {
         if (next == '.' && hasDot) {
-            throw Exceptions::AmbiguousFloatingDotException(m_Line, m_Col);
+            m_CharBuf.clear();
+            throw Exceptions::AmbiguousFloatingDotException({ m_Index, 1 });
         }
 
         if (next == '.')
