@@ -14,4 +14,5 @@
 #include "../../src/exceptions/IllegalCharacterException/IllegalCharacterException.hpp"
 #include "../../src/exceptions/RecoverableException/RecoverableException.hpp"
 #include "../../src/exceptions/LexerException/LexerException.hpp"
+#include "../../src/exceptions/SyntaxError/SyntaxError.hpp"
 #include "../../src/exceptions/UnmatchedQuotesException/UnmatchedQuotesException.hpp"
