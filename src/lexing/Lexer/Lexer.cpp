@@ -66,7 +66,7 @@ Bardlang::Lexing::Token Bardlang::Lexing::Lexer::getToken()
     if (isDigit(current))
         return createNumber();
 
-    throw Exceptions::IllegalCharacterException(current, m_Line, m_Col);
+    throw Exceptions::IllegalCharacterException(createToken(TokenType::END));
 }
 
 /**
