@@ -51,7 +51,7 @@ auto Bardlang::Compiling::Context::getVariable(const Lexing::Token& name) const 
 
     auto it = m_Functions.find(name.lexeme);
     if (it == m_Functions.end())
-        throw Exceptions::UndeclaredVariableException(name);
+        throw Exceptions::UnknownSymbolException(name);
 
     return VariableRef{ it->second, VariableRef::NO_ID };
 }
@@ -68,7 +68,7 @@ auto Bardlang::Compiling::Context::getVariable(const std::string& name) const ->
 
     auto it = m_Functions.find(name);
     if (it == m_Functions.end())
-        throw Exceptions::UndeclaredVariableException(name);
+        throw Exceptions::CompilerException(name);
 
     return VariableRef{ it->second, VariableRef::NO_ID };
 }
@@ -77,7 +77,7 @@ void Bardlang::Compiling::Context::newFunction(std::string_view name, std::uniqu
 {
     if (name == "main") {
         if (!dynamic_cast<Types::Int32*>(returnType.get()))
-            throw Exceptions::CompileError("main function must return int32");
+            throw Exceptions::CompilerException("main function must return int32");
 
         m_CurrentChunk = &m_Chunks[0];
         return;
