@@ -82,7 +82,11 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::FunctionCall
 
 auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::FunctionDefinitionNode& node) -> Ret
 {
-    m_Context.newFunction(node.getName().lexeme);
+    auto returnType = m_Context.types.create(node.getType().lexeme);
+    if (!returnType)
+        throw Exceptions::UnknownTypeException(node.getType());
+
+    m_Context.newFunction(node.getName().lexeme, std::move(returnType));
     visit(node.getDefinition());
 
     return nullptr;
