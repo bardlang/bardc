@@ -36,7 +36,7 @@ void Bardlang::Utils::ErrorContainer::printException(std::ostream& output, std::
     try {
         std::rethrow_exception(err);
     } catch (const Exceptions::Exception& err) {
-        output << (isWarning ? "warning: " : "error: ") << err.what() << '\n';
+        output << (isWarning ? "warning: " : "\033[1;31merror: ") << err.what() << "\033[0m" << '\n';
 
         const auto& source = err.source();
         if (!source || !m_Source)
