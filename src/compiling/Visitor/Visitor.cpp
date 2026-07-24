@@ -40,7 +40,7 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::BinaryOperat
     }
 
     if (!resultType)
-        throw Exceptions::UnsupportedOperationException(node.op().source, node.op().lexeme);
+        throw Exceptions::UnsupportedOperationException(node.op().source, node.op().lexeme, left->name(), right->name());
 
     return resultType;
 }
@@ -80,7 +80,7 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::FunctionCall
     );
 
     if (!returnType)
-        throw Exceptions::UnsupportedOperationException({ 0, 1 }, "invoke");  // FIXME: SourceInfo
+        throw Exceptions::UnsupportedOperationException({ 0, 1 }, "invoke", value->name());  // FIXME: SourceInfo
 
     return returnType;
 }

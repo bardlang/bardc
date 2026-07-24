@@ -17,5 +17,7 @@ namespace Bardlang::Exceptions {
 
         public:
             UnsupportedOperationException(Utils::SourceInfo source, std::string_view operation);
+            UnsupportedOperationException(Utils::SourceInfo source, std::string_view operation, std::string_view type);
+            UnsupportedOperationException(Utils::SourceInfo source, std::string_view operation, std::string_view typeA, std::string_view typeB);
     };
 }
