@@ -51,7 +51,7 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::ContainerNod
         try {
             visit(subnode);
         } catch (const Exceptions::RecoverableException& err) {
-            m_Context.errors.emitError(err);
+            m_Context.errors.emitError();
         }
     }
 

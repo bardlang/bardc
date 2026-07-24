@@ -11,7 +11,6 @@
 #include <Bardlang/parsing.hpp>
 #include <fstream>
 #include <ios>
-#include <sstream>
 
 
 Bardlang::Compiling::Compiler::Compiler()
@@ -22,16 +21,25 @@ Bardlang::Compiling::Compiler::Compiler()
 
 }
 
-void Bardlang::Compiling::Compiler::compile(std::string_view input)
+void Bardlang::Compiling::Compiler::compile(const std::filesystem::path& path)
 {
-    std::istringstream inputStream(input.data());
+    std::ifstream fileStream(path);
+    Utils::SourceFile file(fileStream, path.c_str());
 
-    return compile(inputStream);
+    return compile(file);
 }
 
-void Bardlang::Compiling::Compiler::compile(std::istream& input)
+void Bardlang::Compiling::Compiler::compile(std::istream& stream, std::string_view path)
 {
-    Parsing::Parser parser(input);
+    Utils::SourceFile file(stream, path);
+    return compile(file);
+}
+
+void Bardlang::Compiling::Compiler::compile(Utils::SourceFile& input)
+{
+    m_Errors.setSource(input);
+
+    Parsing::Parser parser(input.handle());
     auto ast = parser.parse();
 
     Context context(m_Errors);
@@ -45,7 +53,7 @@ void Bardlang::Compiling::Compiler::compile(std::istream& input)
 
     std::ofstream output(m_OutputPath);
     if (!output)
-        throw std::runtime_error("failed to open file");  // TODO: update error type + msg
+        throw std::runtime_error("failed to open file " + m_OutputPath.string());
 
     context.write(output);
 
