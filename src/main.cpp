@@ -6,7 +6,6 @@
 */
 
 #include <Bardlang.hpp>
-#include <fstream>
 
 
 static void run(int argc, char *argv[])
@@ -15,10 +14,10 @@ static void run(int argc, char *argv[])
         throw std::runtime_error("invalid argument count");
     }
 
+    std::string_view path = argv[1];
     Bardlang::Compiling::Compiler compiler;
 
-    std::ifstream input(argv[1]);
-    compiler.compile(input);
+    compiler.compile(path);
 }
 
 static std::string_view basename(std::string_view path)
