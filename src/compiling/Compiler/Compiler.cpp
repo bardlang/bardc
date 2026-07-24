@@ -39,11 +39,10 @@ void Bardlang::Compiling::Compiler::compile(Utils::SourceFile& input)
 {
     m_Errors.setSource(input);
 
-    Parsing::Parser parser(input.handle());
+    Parsing::Parser parser(input.handle(), m_Errors);
     auto ast = parser.parse();
 
     Context context(m_Errors);
-
     std::visit(Visitor(context), *ast);
 
     if (m_Errors) {
