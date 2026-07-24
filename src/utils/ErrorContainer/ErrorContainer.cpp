@@ -7,6 +7,8 @@
 */
 
 #include "ErrorContainer.hpp"
+#include <Bardlang/exceptions.hpp>
+#include <exception>
 
 
 Bardlang::Utils::ErrorContainer::ErrorContainer() noexcept
@@ -16,38 +18,41 @@ Bardlang::Utils::ErrorContainer::ErrorContainer() noexcept
 
 }
 
-void Bardlang::Utils::ErrorContainer::emitError(const std::exception& err)
-{
-    emitError(err.what());
-}
-
-void Bardlang::Utils::ErrorContainer::emitError(std::string_view msg)
-{
-    m_Errors.emplace_back(msg);
-}
-
-void Bardlang::Utils::ErrorContainer::emitWarning(std::string_view msg)
-{
-   m_Warnings.emplace_back(msg);
-}
-
 void Bardlang::Utils::ErrorContainer::print(std::ostream& output)
 {
-    // Errors will usually create
-    // cascading warnings that don't
-    // help the user. To fix this,
-    // we hide all warnings if there
-    // are any errors.
-    if (!m_Errors.empty())
-        m_Warnings.clear();
-
-    for (const auto& error : m_Errors)
-        output << error << '\n';
-    for (const auto& warning : m_Warnings)
-        output << warning << '\n';
+    for (auto& warning : m_Warnings)
+        printException(output, std::move(warning));
+    for (auto& error : m_Errors)
+        printException(output, std::move(error));
 
     m_Errors.clear();
     m_Warnings.clear();
 
     output << std::flush;
+}
+
+void Bardlang::Utils::ErrorContainer::printException(std::ostream& output, std::exception_ptr&& err, bool isWarning)
+{
+    try {
+        std::rethrow_exception(err);
+    } catch (const Exceptions::Exception& err) {
+        output << (isWarning ? "warning: " : "error: ") << err.what() << '\n';
+
+        const auto& source = err.source();
+        if (!source || !m_Source)
+            return;
+
+        if (isWarning)
+            err.source()->printWarning(*m_Source, output);
+        else
+            err.source()->printError(*m_Source, output);
+
+    } catch (const std::exception& err) {
+        output << err.what() << '\n';
+    }
+}
+
+void Bardlang::Utils::ErrorContainer::saveException(std::vector<std::exception_ptr>& container)
+{
+    container.emplace_back(std::current_exception());
 }
