@@ -45,6 +45,7 @@ namespace Bardlang::Utils {
             SourceFile(std::istream& file, std::string_view path = "<unknown>");
 
             inline std::string_view path() const noexcept { return m_FilePath; }
+            inline std::istream& handle() noexcept { return m_File; }
 
             inline std::size_t lines() const noexcept { return m_LinePositions.size() - 1; }
             inline std::size_t lineCountWidth() const noexcept { return m_LinesLength; }

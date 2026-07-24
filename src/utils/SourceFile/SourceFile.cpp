@@ -185,8 +185,10 @@ void Bardlang::Utils::SourceFile::scanFile()
         position++;
     }
 
-    m_File.clear();
     m_LinePositions.push_back(position);
-
     m_LinesLength = std::ceil(std::log10(lines()));
+
+    m_File.clear();
+    m_File.seekg(0, std::ios::beg);
+    m_File.clear();
 }
