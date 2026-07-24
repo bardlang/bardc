@@ -83,7 +83,7 @@ Bardlang::Lexing::Token Bardlang::Lexing::Lexer::createToken(TokenType type)
         .type = type,
         .lexeme = m_CharBuf,
         .source = {
-            .index = m_Index,
+            .index = m_Index - m_CharBuf.length(),
             .length = m_CharBuf.length(),
         }
     };
