@@ -14,14 +14,21 @@
 #include <istream>
 
 
+namespace Bardlang::Utils {
+    class ErrorContainer;
+}
+
 namespace Bardlang::Parsing {
     class Parser {
+        static constexpr std::size_t LOOKAHEAD = 2;
+
         Lexing::Lexer m_Lexer;
         Lexing::Token m_Current;
-        std::array<Lexing::Token, 2> m_Lookahead;  // note: lookahead must be >0
+        std::array<Lexing::Token, LOOKAHEAD> m_Lookahead;  // note: lookahead must be >0
+        Utils::ErrorContainer& m_Errors;
 
         public:
-            Parser(std::istream& input);
+            Parser(std::istream& input, Utils::ErrorContainer& errors);
 
             Nodes::NodePtr parse();
 
@@ -51,6 +58,10 @@ namespace Bardlang::Parsing {
 
             // Parser state manip:
             void advance();
+            void advanceUnsafe();
+
+            void skipToNextStatement();
+            void skipLookaheadToNextStatement();
 
             bool match(std::size_t lookahead, Lexing::TokenType expected) const;
             inline bool match(Lexing::TokenType expected) const { return match(0, expected); }
