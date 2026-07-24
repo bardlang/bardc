@@ -48,9 +48,12 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseProgram()
  * Parses a statement.
  *
  * Grammar:
- * stmt := <var assign>
- *      |  "{" [ ";"* <stmt> ]* "}"
- *      |  <expr>
+ * stmt :=
+ *      | <function def>
+ *      | <var decl>
+ *      | <var assign>
+ *      | "{" [ ";"* <stmt> ]* "}"
+ *      | <expr> ";"
  */
 Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseStatement()
 {
@@ -75,7 +78,12 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseStatement()
                 : parseVariableDeclaration();
         }
 
-        default: return parseExpression();
+        default: {
+            auto expression = parseExpression();
+            matchErr(Lexing::TokenType::SEMICOLON);
+            advance();
+            return expression;
+        }
     }
 }
 
