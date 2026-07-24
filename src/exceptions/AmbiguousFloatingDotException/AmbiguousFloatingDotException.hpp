@@ -13,7 +13,9 @@
 
 namespace Bardlang::Exceptions {
     class AmbiguousFloatingDotException : public LexerException {
+        static constexpr std::string_view ERROR_CODE = "BLEX110103";
+
         public:
-            AmbiguousFloatingDotException(std::size_t line, std::size_t col);
+            AmbiguousFloatingDotException(Utils::SourceInfo source);
     };
 }

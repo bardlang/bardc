@@ -16,8 +16,7 @@ namespace Bardlang::Lexing {
     class Lexer {
         std::istream& m_Input;
         std::string m_CharBuf;
-        std::size_t m_Line;
-        std::size_t m_Col;
+        std::size_t m_Index;
         char m_Next;
 
         public:

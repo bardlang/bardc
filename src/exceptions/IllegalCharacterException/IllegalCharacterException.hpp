@@ -8,13 +8,18 @@
 
 #pragma once
 
-
 #include "../LexerException/LexerException.hpp"
 
 
+namespace Bardlang::Lexing {
+    struct Token;
+}
+
 namespace Bardlang::Exceptions {
     class IllegalCharacterException : public LexerException {
+        static constexpr std::string_view ERROR_CODE = "BLEX110101";
+
         public:
-            IllegalCharacterException(char offendingChar, std::size_t line, std::size_t col);
+            IllegalCharacterException(const Lexing::Token& offender);
     };
 }

@@ -3,24 +3,23 @@
 ** Project - Bardlang
 ** File description:
 ** Header file for
-** UnknownTypeException
+** UnknownTypeException class
 */
 
 #pragma once
 
-#include "../BaseException/BaseException.hpp"
+#include "../CompilerException/CompilerException.hpp"
 
 
 namespace Bardlang::Lexing {
-    class Token;
+    struct Token;
 }
 
 namespace Bardlang::Exceptions {
-    class UnknownTypeException : public BaseException {
-        public:
-            UnknownTypeException(const Lexing::Token& type);
+    class UnknownTypeException : public CompilerException {
+        static constexpr std::string_view ERROR_CODE = "BLEX31201";
 
-        private:
-            static std::string generateMessage(const Lexing::Token& type);
+        public:
+            UnknownTypeException(const Lexing::Token& symbol);
     };
 }

@@ -6,22 +6,21 @@
 */
 
 #include <Bardlang.hpp>
-#include <fstream>
 
 
-void run(int argc, char *argv[])
+static void run(int argc, char *argv[])
 {
     if (argc != 2) {
         throw std::runtime_error("invalid argument count");
     }
 
+    std::string_view path = argv[1];
     Bardlang::Compiling::Compiler compiler;
 
-    std::ifstream input(argv[1]);
-    compiler.compile(input);
+    compiler.compile(path);
 }
 
-std::string_view basename(std::string_view path)
+static std::string_view basename(std::string_view path)
 {
     std::size_t pos = path.rfind('/');
 
@@ -42,6 +41,6 @@ int main(int argc, char *argv[])
                   << err.what()
                   << std::endl;
 
-        return 84;
+        return 1;
     }
 }

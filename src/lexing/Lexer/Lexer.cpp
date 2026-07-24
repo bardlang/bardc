@@ -13,8 +13,7 @@
 Bardlang::Lexing::Lexer::Lexer(std::istream& input)
     : m_Input(input)
     , m_CharBuf()
-    , m_Line(1)
-    , m_Col(0)
+    , m_Index(0)
     , m_Next('\0')
 {
     int next = m_Input.get();
@@ -65,7 +64,7 @@ Bardlang::Lexing::Token Bardlang::Lexing::Lexer::getToken()
     if (isDigit(current))
         return createNumber();
 
-    throw Exceptions::IllegalCharacterException(current, m_Line, m_Col);
+    throw Exceptions::IllegalCharacterException(createToken(TokenType::END));
 }
 
 /**
@@ -81,8 +80,12 @@ Bardlang::Lexing::Token Bardlang::Lexing::Lexer::getToken()
 Bardlang::Lexing::Token Bardlang::Lexing::Lexer::createToken(TokenType type)
 {
     Token token = {
-        type, m_CharBuf,
-        m_Line, m_Col,
+        .type = type,
+        .lexeme = m_CharBuf,
+        .source = {
+            .index = m_Index - m_CharBuf.length(),
+            .length = m_CharBuf.length(),
+        }
     };
 
     m_CharBuf.clear();
@@ -121,8 +124,10 @@ Bardlang::Lexing::Token Bardlang::Lexing::Lexer::createString()
         current = consume();
     }
 
-    if (current != '"')
-        throw Exceptions::UnmatchedQuotesException('"', m_Line, m_Col);
+    if (current != '"') {
+        m_CharBuf.clear();
+        throw Exceptions::UnmatchedQuotesException({ m_Index, 1 });
+    }
 
     m_CharBuf.pop_back();
 
@@ -143,7 +148,8 @@ Bardlang::Lexing::Token Bardlang::Lexing::Lexer::createNumber()
 
     while (isDigit(next) || next == '.') {
         if (next == '.' && hasDot) {
-            throw Exceptions::AmbiguousFloatingDotException(m_Line, m_Col);
+            m_CharBuf.clear();
+            throw Exceptions::AmbiguousFloatingDotException({ m_Index, 1 });
         }
 
         if (next == '.')
@@ -191,12 +197,7 @@ char Bardlang::Lexing::Lexer::skip()
         ? (char)next
         : '\0';
 
-    if (c == '\n') {
-        m_Line++;
-        m_Col = 0;
-    } else {
-        m_Col++;
-    }
+    m_Index++;
 
     return c;
 }

@@ -3,17 +3,20 @@
 ** Project - Bardlang
 ** File description:
 ** Header file for
-** LexerException
+** LexerException class
 */
 
 #pragma once
 
-#include "../BaseException/BaseException.hpp"
+#include "../RecoverableException/RecoverableException.hpp"
 
 
 namespace Bardlang::Exceptions {
-    class LexerException : public BaseException {
+    class LexerException : public RecoverableException {
+        static constexpr std::string_view EMITTER = "lexer";
+
         public:
-            LexerException(std::string_view msg);
+            LexerException() noexcept;
+            LexerException(Utils::SourceInfo source);
     };
 }

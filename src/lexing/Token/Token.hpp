@@ -8,6 +8,7 @@
 
 #pragma once
 
+#include "../../utils/SourceInfo/SourceInfo.hpp"
 #include <iostream>
 #include <string>
 
@@ -60,8 +61,7 @@ namespace Bardlang::Lexing {
     struct Token {
         TokenType type;
         std::string lexeme;
-        std::size_t line;
-        std::size_t col;
+        Utils::SourceInfo source;
     };
 }
 

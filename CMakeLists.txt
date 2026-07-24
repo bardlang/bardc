@@ -38,17 +38,19 @@ add_executable(bardlangc
    src/compiling/types/Void/Void.cpp
    src/compiling/Visitor/Visitor.cpp
    src/exceptions/AmbiguousFloatingDotException/AmbiguousFloatingDotException.cpp
-   src/exceptions/BaseException/BaseException.cpp
-   src/exceptions/CompileError/CompileError.cpp
-   src/exceptions/ConstVariableAssignmentError/ConstVariableAssignmentError.cpp
-   src/exceptions/DoubleDeclaredVariableException/DoubleDeclaredVariableException.cpp
+   src/exceptions/CompilerException/CompilerException.cpp
+   src/exceptions/Exception/Exception.cpp
    src/exceptions/IllegalCharacterException/IllegalCharacterException.cpp
-   src/exceptions/IncompatibleTypesException/IncompatibleTypesException.cpp
+   src/exceptions/IllegalWriteException/IllegalWriteException.cpp
    src/exceptions/LexerException/LexerException.cpp
+   src/exceptions/RecoverableException/RecoverableException.cpp
+   src/exceptions/RedeclaredSymbolException/RedeclaredSymbolException.cpp
    src/exceptions/SyntaxError/SyntaxError.cpp
-   src/exceptions/UndeclaredVariableException/UndeclaredVariableException.cpp
+   src/exceptions/UnknownSymbolException/UnknownSymbolException.cpp
    src/exceptions/UnknownTypeException/UnknownTypeException.cpp
    src/exceptions/UnmatchedQuotesException/UnmatchedQuotesException.cpp
+   src/exceptions/UnsupportedConversionException/UnsupportedConversionException.cpp
+   src/exceptions/UnsupportedOperationException/UnsupportedOperationException.cpp
    src/lexing/Lexer/Lexer.cpp
    src/lexing/Token/Token.cpp
    src/parsing/nodes/BinaryOperationNode/BinaryOperationNode.cpp
@@ -64,6 +66,9 @@ add_executable(bardlangc
    src/parsing/nodes/VariableDeclarationNode/VariableDeclarationNode.cpp
    src/parsing/Parser/Parser.cpp
    src/utils/ASTPrinter/ASTPrinter.cpp
+   src/utils/ErrorContainer/ErrorContainer.cpp
+   src/utils/SourceFile/SourceFile.cpp
+   src/utils/SourceInfo/SourceInfo.cpp
    src/main.cpp)
 
 target_include_directories(bardlangc PUBLIC "include")

@@ -7,6 +7,7 @@
 */
 
 #include "Visitor.hpp"
+#include <Bardlang/exceptions.hpp>
 #include <Bardlang/compiling.hpp>
 #include <Bardlang/parsing.hpp>
 #include <IR/bytecode.hpp>
@@ -35,11 +36,11 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::BinaryOperat
         case Lexing::TokenType::OP_DIV: resultType = left->emitDiv(*right, m_Chunk.instructions); break;
         case Lexing::TokenType::OP_MOD: resultType = left->emitMod(*right, m_Chunk.instructions); break;
 
-        default: throw Exceptions::CompileError("wrong binary operation operator token");
+        default: throw Exceptions::CompilerException("unknown binary operator token");
     }
 
     if (!resultType)
-        throw Exceptions::CompileError("unsupported operation between " + std::string(left->name()) + " and " + std::string(right->name()));
+        throw Exceptions::UnsupportedOperationException(node.op().source, node.op().lexeme);
 
     return resultType;
 }
@@ -47,7 +48,11 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::BinaryOperat
 auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::ContainerNode& node) -> Ret
 {
     for (auto& subnode : node) {
-        visit(subnode);
+        try {
+            visit(subnode);
+        } catch (const Exceptions::RecoverableException& err) {
+            m_Context.errors.emitError();
+        }
     }
 
     return nullptr;
@@ -75,7 +80,7 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::FunctionCall
     );
 
     if (!returnType)
-        throw Exceptions::CompileError("attempted to call non-callable value");
+        throw Exceptions::UnsupportedOperationException({ 0, 1 }, "invoke");  // FIXME: SourceInfo
 
     return returnType;
 }
@@ -140,7 +145,7 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::UnaryOperati
 
 auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::VariableAccessNode& node) -> Ret
 {
-    auto variable = m_Context.getVariable(node.getIdentifier().lexeme);
+    auto variable = m_Context.getVariable(node.getIdentifier());
     if (variable.id == variable.NO_ID)
         return variable.value.clone();
 
@@ -159,13 +164,13 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::VariableAssi
 {
     auto variable = m_Context.getVariable(node.getIdentifier());
     if (variable.id == variable.NO_ID)
-        throw Exceptions::ConstVariableAssignmentError(node.getIdentifier());
+        throw Exceptions::IllegalWriteException(node.getIdentifier().source);
 
     auto newValue = visit(node.getValue());
     if (!variable.value.matches(*newValue)) {
         bool success = newValue->emitCast(variable.value, m_Chunk.instructions);
         if (!success)
-            throw Exceptions::IncompatibleTypesException(variable.value, *newValue);
+            throw Exceptions::UnsupportedConversionException(node.getIdentifier().source, variable.value.name(), newValue->name());
     }
 
     if (variable.id <= UINT8_MAX) {
@@ -187,12 +192,14 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::VariableDecl
 
     if (!declType)
         throw Exceptions::UnknownTypeException(node.getType());
-    if(declType->size() == 0)
-        throw Exceptions::CompileError("attempted to declare a variable with incomplete type " + std::string(declType->name()) + " (ln. " + std::to_string(node.getType().line) + ", col. " + std::to_string(node.getType().col) + ")");
+    if(declType->size() == 0) {
+        Exceptions::CompilerException exception("attempted to declare a variable with incomplete type " + std::string(declType->name()), node.getType().source);
+        throw exception;
+    }
 
     auto variable = m_Chunk.setVariable(node.getIdentifier().lexeme, std::move(declType));
     if (!variable)
-        throw Exceptions::DoubleDeclaredVariableException(node.getIdentifier());
+        throw Exceptions::RedeclaredSymbolException(node.getIdentifier());
 
     if (!node.getInitValue())
         return nullptr;
@@ -201,7 +208,7 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::VariableDecl
     if (!variable->value.matches(*initType)) {
         bool success = initType->emitCast(variable->value, m_Chunk.instructions);
         if (!success)
-            throw Exceptions::IncompatibleTypesException(variable->value, *initType);
+            throw Exceptions::UnsupportedConversionException(node.getIdentifier().source, variable->value.name(), initType->name());
     }
 
     if (variable->id <= UINT8_MAX) {

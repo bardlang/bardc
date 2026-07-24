@@ -3,27 +3,21 @@
 ** Project - Bardlang
 ** File description:
 ** Header file for
-** SyntaxError
+** SyntaxError class
 */
 
 #pragma once
 
+#include "../RecoverableException/RecoverableException.hpp"
+#include "../../lexing/Token/Token.hpp"
 
-#include "../BaseException/BaseException.hpp"
-
-
-namespace Bardlang::Lexing {
-    struct Token;
-    enum class TokenType;
-}
 
 namespace Bardlang::Exceptions {
+    class SyntaxError : public RecoverableException {
+        static constexpr std::string_view ERROR_CODE = "BLEX21101";
 
-    class SyntaxError : public BaseException {
         public:
-            SyntaxError(std::string_view msg);
-
-            static SyntaxError fromToken(const Lexing::Token& token);
-            static SyntaxError fromToken(const Lexing::Token& token, Lexing::TokenType expected);
+            SyntaxError(const Lexing::Token& unexpected);
+            SyntaxError(const Lexing::Token& encountered, Lexing::TokenType expected);
     };
 }

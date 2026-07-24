@@ -30,10 +30,11 @@ namespace Bardlang::Compiling {
         InstructionChunk* m_CurrentChunk;
 
         public:
+            Utils::ErrorContainer& errors;
             TypeContainer types;
 
         public:
-            Context();
+            Context(Utils::ErrorContainer& container);
 
             inline InstructionChunk& currentChunk() noexcept { return *m_CurrentChunk; }
             inline const InstructionChunk& currentChunk() const noexcept { return *m_CurrentChunk; }

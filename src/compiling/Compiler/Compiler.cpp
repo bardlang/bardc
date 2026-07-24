@@ -11,41 +11,58 @@
 #include <Bardlang/parsing.hpp>
 #include <fstream>
 #include <ios>
-#include <sstream>
 
 
 Bardlang::Compiling::Compiler::Compiler()
     : m_OutputPath("out.bl.ir")
+    , m_Errors()
+    , m_EnableErrors(true)
 {
 
 }
 
-void Bardlang::Compiling::Compiler::compile(std::string_view input)
+void Bardlang::Compiling::Compiler::compile(const std::filesystem::path& path)
 {
-    std::istringstream inputStream(input.data());
+    std::ifstream fileStream(path);
+    Utils::SourceFile file(fileStream, path.c_str());
 
-    return compile(inputStream);
+    return compile(file);
 }
 
-void Bardlang::Compiling::Compiler::compile(std::istream& input)
+void Bardlang::Compiling::Compiler::compile(std::istream& stream, std::string_view path)
 {
-    std::ofstream output(m_OutputPath);
-    if (!output) {
-        throw std::runtime_error("failed to open file");  // TODO: update error type + msg
-    }
-
-    compile(input, output);
+    Utils::SourceFile file(stream, path);
+    return compile(file);
 }
 
-#include <Bardlang/utils.hpp>
-void Bardlang::Compiling::Compiler::compile(std::istream& input, std::ostream& output)
+void Bardlang::Compiling::Compiler::compile(Utils::SourceFile& input)
 {
-    Parsing::Parser parser(input);
+    m_Errors.setSource(input);
+
+    Parsing::Parser parser(input.handle(), m_Errors);
     auto ast = parser.parse();
 
-    Context context;
-
-    std::visit(Utils::ASTPrinter(std::cout), *ast);
+    Context context(m_Errors);
     std::visit(Visitor(context), *ast);
+
+    if (m_Errors) {
+        printErrors();
+        return;
+    }
+
+    std::ofstream output(m_OutputPath);
+    if (!output)
+        throw std::runtime_error("failed to open file " + m_OutputPath.string());
+
     context.write(output);
+
+    printErrors();  // display warnings if there are any
+}
+
+void Bardlang::Compiling::Compiler::printErrors()
+{
+    if (!m_EnableErrors)
+        return;
+
+    m_Errors.print(std::cerr);
 }

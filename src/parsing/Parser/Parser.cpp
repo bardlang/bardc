@@ -7,13 +7,17 @@
 */
 
 #include "Parser.hpp"
-#include <Bardlang/parsing.hpp>
 #include <Bardlang/exceptions.hpp>
+#include <Bardlang/parsing.hpp>
+#include <Bardlang/utils.hpp>
 #include <algorithm>
 
 
-Bardlang::Parsing::Parser::Parser(std::istream& input)
+Bardlang::Parsing::Parser::Parser(std::istream& input, Utils::ErrorContainer& errors)
     : m_Lexer(input)
+    , m_Current()
+    , m_Lookahead()
+    , m_Errors(errors)
 {
     m_Current = m_Lexer.getToken();
 
@@ -164,7 +168,7 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseSubAtom()
             return expr;
         }
 
-        default: throw Exceptions::SyntaxError::fromToken(m_Current);
+        default: throw Exceptions::SyntaxError(m_Current);
     }
 }
 
@@ -185,9 +189,14 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseStatementGroup
             break;
 
         if (eof())
-            throw Exceptions::SyntaxError::fromToken(m_Current, endCondition);
+            throw Exceptions::SyntaxError(m_Current, endCondition);
 
-        programNodes.pushNode(parseStatement());
+        try {
+            programNodes.pushNode(parseStatement());
+        } catch (const Exceptions::RecoverableException& err) {
+            m_Errors.emitError();
+            skipToNextStatement();
+        }
     }
 
     return node;
@@ -260,8 +269,11 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseVariableDeclar
     Lexing::Token identifier = m_Current;
     advance();
 
-    if (!match(Lexing::TokenType::ASSIGN))
+    if (!match(Lexing::TokenType::ASSIGN)) {
+        matchErr(Lexing::TokenType::SEMICOLON);
+        advance();
         return Nodes::makeNodePtr<Nodes::VariableDeclarationNode>(type, identifier);
+    }
     advance();
 
     Nodes::NodePtr initValue = parseExpression();
@@ -345,10 +357,29 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseFunctionCall(N
 /* ----------------------------- Parser Utils ----------------------------- */
 
 /**
- * Advances the parser to the next
- * token.
+ * Advances the parser to the
+ * next token, automatically
+ * deleting upcoming statements
+ * that contain faulty tokens.
  */
 void Bardlang::Parsing::Parser::advance()
+{
+    try {
+        advanceUnsafe();
+    } catch (const Exceptions::RecoverableException& err) {
+        m_Errors.emitError();
+        skipLookaheadToNextStatement();
+    }
+}
+
+/**
+ * Advances the parser to the next
+ * token, without dealing with lexer
+ * exceptions.
+ * Only call this function if you know
+ * what you're doing.
+ */
+void Bardlang::Parsing::Parser::advanceUnsafe()
 {
     m_Current = m_Lookahead[0];
 
@@ -358,6 +389,73 @@ void Bardlang::Parsing::Parser::advance()
 
     m_Lookahead.back() = m_Lexer.getToken();
 }
+
+/**
+ * Skips the current token to the next ';' or EOF token.
+ * This function is intended to be used
+ * when the parser throws a recoverable exception,
+ * in which case it should be assumed the current
+ * statement is garbage and will emit more errors
+ * (that may not be relevant).
+ */
+void Bardlang::Parsing::Parser::skipToNextStatement()
+{
+    while (m_Current.type != Lexing::TokenType::SEMICOLON && m_Current.type != Lexing::TokenType::END) {
+        try {
+            advanceUnsafe();
+        } catch (const Exceptions::RecoverableException& err) {}
+    }
+}
+
+/**
+ * Skips to the next ';' or EOF token.
+ * This function is intended to be used
+ * when the lexer throws a recoverable exception,
+ * in which case it should be assumed the current
+ * statement is garbage and will emit more errors
+ * (that may not be relevant).
+ */
+void Bardlang::Parsing::Parser::skipLookaheadToNextStatement()
+{
+    // This function is called when the token at
+    // m_Lookahead.back() is erroneous. We wish
+    // to completely remove the statement in which
+    // the erroneous token appears in.
+    std::array<Lexing::Token, LOOKAHEAD + 1> currentState;
+    currentState[0] = m_Current;
+    std::copy(m_Lookahead.begin(), m_Lookahead.end(), currentState.data() + 1);
+
+    ssize_t statementStart = LOOKAHEAD - 1;
+    while (statementStart >= 0 && currentState[statementStart].type != Lexing::TokenType::SEMICOLON)
+        statementStart--;
+
+    // everything from m_Current to m_Lookahead.back()
+    // is part of erroneous statement, so replace everything
+    if (statementStart < 0)
+        return skipToNextStatement();
+
+    // All tokens from m_Current to
+    // m_Lookahead[statementStart - 1]
+    // are good, so replace everything
+    // from m_Lookahead[statementStart]
+    // to m_Lookahead.back()
+    Lexing::Token* newStmt = &m_Lookahead[statementStart];
+
+    while (newStmt->type != Lexing::TokenType::SEMICOLON && newStmt->type != Lexing::TokenType::END) {
+        // Don't emit error to avoid 50
+        // cascading errors from 1 mistake
+        try {
+            advanceUnsafe();
+        } catch (const Exceptions::RecoverableException& err) {}
+    }
+
+    // Restore the good tokens so they
+    // aren't lost
+    m_Current = currentState[0];
+    if (statementStart != 0)
+        std::copy(currentState.data() + 1, currentState.data() + statementStart, m_Lookahead.begin());
+}
+
 
 /**
  * Determines if the token at the specified
@@ -405,7 +503,7 @@ void Bardlang::Parsing::Parser::matchErr(Lexing::TokenType expected)
     if (match(expected))
         return;
 
-    throw Exceptions::SyntaxError::fromToken(m_Current, expected);
+    throw Exceptions::SyntaxError(m_Current, expected);
 }
 
 /**

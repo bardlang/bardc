@@ -3,22 +3,18 @@
 ** Project - Bardlang
 ** File description:
 ** Implementation for
-** UnmatchedQuotesException class
+** UnmatchedQuotesException
 */
 
 #include "UnmatchedQuotesException.hpp"
+#include <Bardlang/lexing.hpp>
 
 
-static std::string generateMessage(char c, std::size_t line, std::size_t col)
+Bardlang::Exceptions::UnmatchedQuotesException::UnmatchedQuotesException(Utils::SourceInfo source)
+    : LexerException(source)
 {
-    std::string msg = "unmatched quote `";
-    msg.append(std::string(1, c) + "` (ln. " + std::to_string(line) + ", col. " + std::to_string(col) + ")");
-
-    return msg;
-}
-
-Bardlang::Exceptions::UnmatchedQuotesException::UnmatchedQuotesException(char expected, std::size_t line, std::size_t col)
-    : LexerException(generateMessage(expected, line, col))
-{
-
+    m_Message
+        .append("unmatched quotes '\"' (")
+        .append(ERROR_CODE)
+        .append(")");
 }

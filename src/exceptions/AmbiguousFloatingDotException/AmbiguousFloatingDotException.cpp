@@ -3,23 +3,18 @@
 ** Project - Bardlang
 ** File description:
 ** Implementation for
-** AmbiguousFloatingDotException class
+** AmbiguousFloatingDotException
 */
 
 #include "AmbiguousFloatingDotException.hpp"
+#include <Bardlang/lexing.hpp>
 
 
-static std::string generateMessage(std::size_t line, std::size_t col)
+Bardlang::Exceptions::AmbiguousFloatingDotException::AmbiguousFloatingDotException(Utils::SourceInfo source)
+    : LexerException(source)
 {
-    std::string msg = "ambiguous dot for floating-point literal ";
-    msg.append("(ln. " + std::to_string(line) + ", col. " + std::to_string(col) + ")");
-
-    return msg;
-}
-
-
-Bardlang::Exceptions::AmbiguousFloatingDotException::AmbiguousFloatingDotException(std::size_t line, std::size_t col)
-    : LexerException(generateMessage(line, col))
-{
-
+    m_Message
+        .append("ambiguous floating-point '.' (")
+        .append(ERROR_CODE)
+        .append(")");
 }

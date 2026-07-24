@@ -7,25 +7,16 @@
 */
 
 #include "IllegalCharacterException.hpp"
-#include <sstream>
+#include <Bardlang/lexing.hpp>
 
 
-static std::string generateMessage(char c, std::size_t line, std::size_t col)
+Bardlang::Exceptions::IllegalCharacterException::IllegalCharacterException(const Lexing::Token& token)
+    : LexerException(token.source)
 {
-    std::stringstream msg;
-
-    msg << "illegal character "
-        << "'" << c << "' "
-        << "("
-        << "ln. " << line << ", "
-        << "col. " << col
-        << ")";
-
-    return msg.str();
-}
-
-Bardlang::Exceptions::IllegalCharacterException::IllegalCharacterException(char offendingChar, std::size_t line, std::size_t col)
-    : LexerException(generateMessage(offendingChar, line, col))
-{
-
+    m_Message
+        .append("illegal character '")
+        .append(token.lexeme)
+        .append("' (")
+        .append(ERROR_CODE)
+        .append(")");
 }

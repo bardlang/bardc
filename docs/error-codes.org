@@ -1,0 +1,66 @@
+#+title: Bardlang Error Codes
+#+author: Bard-Gaming
+#+date: Mon Jul 20 16:57:01 2026
+
+This section of the documentation covers
+the format and meaning of the error codes
+used to report errors in Bardlang.
+
+** Format
+Bardlang's error codes are fixed-size strings used to
+uniquely identify errors, in order to aid developers
+in debugging erroneous code.
+
+These error codes break down as follows (using
+~BLEX100105~)
+
+| Example Value | Length | Description                               |
+|---------------+--------+-------------------------------------------|
+|          BLEX |      4 | Bardlang exception code prefix (constant) |
+|             1 |      1 | Error Emitter (e.g. lexer, parser)        |
+|             1 |      1 | Error Source (e.g. user, compiler)        |
+|            01 |      2 | Error Category (dependent)                |
+|            05 |      2 | Specific Error (dependent)                |
+
+** Used Error Codes
+This section lists all error codes currently
+in use by the compiler, as well as their meanings.
+
+*** Lexer
+The lexer's emitter code is ~1~, meaning errors emitted by
+the lexer all start with ~BLEX1~.
+
+**** Use of Illegal Character (~BLEX110101~)
+Bardlang only supports a subset of ASCII characters
+in source code (outside of character strings).
+If source code contains characters outside of the
+set of accepted characters, ~BLEX110101~ is emitted
+by the lexer.
+
+The following example emits an illegal character
+error due to the use of the ~±~ character, which
+isn't part of the language.
+#+begin_src cpp
+int32 meow = ±3;  // error: use of illegal character
+#+end_src
+
+However, utf-8 characters may be used in character
+strings.
+#+begin_src cpp
+string meow = "x ± 1.5";  // valid bardlang
+#+end_src
+
+**** Unmatched Quotes (~BLEX110102~)
+**** Ambiguous Floating-Point Dot (~BLEX110103~)
+
+*** Parser
+**** Syntax Error (~BLEX21101~)
+
+*** Compiler
+**** Unknown Symbol (~BLEX31101~)
+**** Redeclaration of Symbol (~BLEX31102~)
+**** Write to Read-Only Memory (~BLEX31103~)
+
+**** Unknown Type (~BLEX31201~)
+**** Unsupported Operation (~BLEX31202~)
+**** Conversion Impossible (~BLEX31203~)

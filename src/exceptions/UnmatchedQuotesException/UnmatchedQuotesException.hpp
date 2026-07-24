@@ -11,9 +11,15 @@
 #include "../LexerException/LexerException.hpp"
 
 
+namespace Bardlang::Lexing {
+    struct Token;
+}
+
 namespace Bardlang::Exceptions {
     class UnmatchedQuotesException : public LexerException {
+        static constexpr std::string_view ERROR_CODE = "BLEX110102";
+
         public:
-            UnmatchedQuotesException(char expected, std::size_t line, std::size_t col);
+            UnmatchedQuotesException(Utils::SourceInfo source);
     };
 }
