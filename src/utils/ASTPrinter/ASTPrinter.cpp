@@ -17,6 +17,13 @@ Bardlang::Utils::ASTPrinter::ASTPrinter(std::ostream& stream)
 
 }
 
+void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::AmbiguousDeclarationNode& node)
+{
+    // We don't have info on types anyways,
+    // so just print it as a declaration always.
+    operator()(node.resolveAsDeclaration());
+}
+
 void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::BinaryOperationNode& node)
 {
     stream() << "Binary Operation: " << node.op().lexeme << "\n";
