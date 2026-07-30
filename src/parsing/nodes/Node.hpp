@@ -19,7 +19,9 @@ namespace Bardlang::Parsing::Nodes {
     class FunctionCallNode;
     class FunctionDefinitionNode;
     class IntegerLiteralNode;
+    class PointerTypeNode;
     class StringLiteralNode;
+    class TypeNode;
     class UnaryOperationNode;
     class VariableAccessNode;
     class VariableAssignmentNode;
@@ -31,7 +33,9 @@ namespace Bardlang::Parsing::Nodes {
                               FunctionCallNode,
                               FunctionDefinitionNode,
                               IntegerLiteralNode,
+                              PointerTypeNode,
                               StringLiteralNode,
+                              TypeNode,
                               UnaryOperationNode,
                               VariableAccessNode,
                               VariableAssignmentNode,
