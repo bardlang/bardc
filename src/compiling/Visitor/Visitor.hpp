@@ -24,13 +24,16 @@ namespace Bardlang::Compiling {
         public:
             Visitor(Context& context);
 
+            Ret operator()(const Parsing::Nodes::AmbiguousDeclarationNode& node);
             Ret operator()(const Parsing::Nodes::BinaryOperationNode& node);
             Ret operator()(const Parsing::Nodes::ContainerNode& node);
             Ret operator()(const Parsing::Nodes::FloatLiteralNode& node);
             Ret operator()(const Parsing::Nodes::FunctionCallNode& node);
             Ret operator()(const Parsing::Nodes::FunctionDefinitionNode& node);
             Ret operator()(const Parsing::Nodes::IntegerLiteralNode& node);
+            Ret operator()(const Parsing::Nodes::PointerTypeNode& node);
             Ret operator()(const Parsing::Nodes::StringLiteralNode& node);
+            Ret operator()(const Parsing::Nodes::TypeNode& node);
             Ret operator()(const Parsing::Nodes::UnaryOperationNode& node);
             Ret operator()(const Parsing::Nodes::VariableAccessNode& node);
             Ret operator()(const Parsing::Nodes::VariableAssignmentNode& node);

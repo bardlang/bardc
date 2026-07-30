@@ -8,5 +8,10 @@ int32 main() {
     int32 b = 3;
     float32 c = a + b;
 
+    a * b + 1;     // ambiguous form `a * b [<op or fnc>]`
+    a * b();       // ambiguous form `a * b [<op or fnc>]`
+    int32* i = 3;  // ambiguous form `a * b =`
+    a * b;         // ambiguous form `a * b;`
+
     test();
 }
