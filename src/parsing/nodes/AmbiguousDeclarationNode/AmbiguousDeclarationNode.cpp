@@ -20,7 +20,10 @@ Bardlang::Parsing::Nodes::AmbiguousDeclarationNode::AmbiguousDeclarationNode(con
 
 auto Bardlang::Parsing::Nodes::AmbiguousDeclarationNode::resolveAsDeclaration() const -> VariableDeclarationNode
 {
-    return VariableDeclarationNode(m_Type, m_Operator);
+    return VariableDeclarationNode(
+        makeNodePtr<PointerTypeNode>(makeNodePtr<TypeNode>(m_Type), m_Operator),
+        m_Identifier
+    );
 }
 
 auto Bardlang::Parsing::Nodes::AmbiguousDeclarationNode::resolveAsOperation() const -> BinaryOperationNode

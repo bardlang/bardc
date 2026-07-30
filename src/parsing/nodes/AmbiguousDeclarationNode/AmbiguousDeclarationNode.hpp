@@ -24,7 +24,7 @@ namespace Bardlang::Parsing::Nodes {
 
             inline const Lexing::Token& typeIdentifier() const noexcept { return m_Type; }
 
-            VariableDeclarationNode resolveAsDeclaration() const ;
-            BinaryOperationNode resolveAsOperation() const ;
+            VariableDeclarationNode resolveAsDeclaration() const;
+            BinaryOperationNode resolveAsOperation() const;
     };
 }
