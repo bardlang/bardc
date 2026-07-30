@@ -204,7 +204,7 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseType()
 
     // pointer type
     while (match(Lexing::TokenType::OP_MUL)) {
-        type = Nodes::makeNodePtr<Nodes::PointerTypeNode>(std::move(type));
+        type = Nodes::makeNodePtr<Nodes::PointerTypeNode>(std::move(type), m_Current);
         advance();
     }
 
@@ -355,8 +355,7 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseVariableAssign
  */
 Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseVariableDeclaration()
 {
-    Lexing::Token type = m_Current;
-    advance();
+    Nodes::NodePtr type = parseType();
 
     Lexing::Token identifier = m_Current;
     advance();
@@ -364,7 +363,7 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseVariableDeclar
     if (!match(Lexing::TokenType::ASSIGN)) {
         matchErr(Lexing::TokenType::SEMICOLON);
         advance();
-        return Nodes::makeNodePtr<Nodes::VariableDeclarationNode>(type, identifier);
+        return Nodes::makeNodePtr<Nodes::VariableDeclarationNode>(std::move(type), identifier);
     }
     advance();
 
@@ -373,7 +372,7 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseVariableDeclar
     matchErr(Lexing::TokenType::SEMICOLON);
     advance();
 
-    return Nodes::makeNodePtr<Nodes::VariableDeclarationNode>(type, identifier, std::move(initValue));
+    return Nodes::makeNodePtr<Nodes::VariableDeclarationNode>(std::move(type), identifier, std::move(initValue));
 }
 
 /**
