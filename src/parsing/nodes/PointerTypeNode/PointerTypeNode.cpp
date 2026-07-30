@@ -7,6 +7,7 @@
 */
 
 #include "PointerTypeNode.hpp"
+#include <Bardlang/parsing.hpp>
 
 
 Bardlang::Parsing::Nodes::PointerTypeNode::PointerTypeNode(NodePtr&& base)
