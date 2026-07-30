@@ -97,11 +97,22 @@ void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::IntegerLitera
              << "\n";
 }
 
+void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::PointerTypeNode& node)
+{
+    std::visit(*this, *node.baseType());
+    stream() << "*";
+}
+
 void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::StringLiteralNode& node)
 {
     stream() << "String: "
              << std::quoted(node.value())
              << "\n";
+}
+
+void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::TypeNode& node)
+{
+    stream() << node.name();
 }
 
 void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::UnaryOperationNode& node)

@@ -27,7 +27,9 @@ namespace Bardlang::Utils {
             void operator()(const Bardlang::Parsing::Nodes::FunctionCallNode& node);
             void operator()(const Bardlang::Parsing::Nodes::FunctionDefinitionNode& node);
             void operator()(const Bardlang::Parsing::Nodes::IntegerLiteralNode& node);
+            void operator()(const Bardlang::Parsing::Nodes::PointerTypeNode& node);
             void operator()(const Bardlang::Parsing::Nodes::StringLiteralNode& node);
+            void operator()(const Bardlang::Parsing::Nodes::TypeNode& node);
             void operator()(const Bardlang::Parsing::Nodes::UnaryOperationNode& node);
             void operator()(const Bardlang::Parsing::Nodes::VariableAccessNode& node);
             void operator()(const Bardlang::Parsing::Nodes::VariableAssignmentNode& node);
