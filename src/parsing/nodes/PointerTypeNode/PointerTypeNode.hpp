@@ -15,10 +15,12 @@
 namespace Bardlang::Parsing::Nodes {
     class PointerTypeNode {
         NodePtr m_BaseType;
+        Utils::SourceInfo m_Source;
 
         public:
-            PointerTypeNode(NodePtr&& base);
+            PointerTypeNode(NodePtr&& base, const Lexing::Token& star);
 
+            Utils::SourceInfo source() const;
             inline const NodePtr& baseType() const noexcept { return m_BaseType; }
     };
 }
