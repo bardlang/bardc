@@ -22,6 +22,15 @@ Bardlang::Compiling::Visitor::Visitor(Context& context)
 
 }
 
+auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::AmbiguousDeclarationNode& node) -> Ret
+{
+    auto isVariable = m_Context.variableExists(node.typeIdentifier().lexeme);
+
+    return isVariable
+        ? visit(node.resolveAsOperation())
+        : visit(node.resolveAsDeclaration());
+}
+
 auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::BinaryOperationNode& node) -> Ret
 {
     auto left  = visit(node.left());
@@ -108,6 +117,13 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::IntegerLiter
     return blValue;
 }
 
+auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::PointerTypeNode& node) -> Ret
+{
+    auto baseType = visit(node.baseType());
+
+    return std::make_unique<Types::Pointer>(std::move(baseType));
+}
+
 auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::StringLiteralNode& node) -> Ret
 {
     return nullptr;
@@ -126,6 +142,16 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::StringLitera
     // }
 
     // return BLString{};
+}
+
+auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::TypeNode& node) -> Ret
+{
+    auto type = m_Context.types.create(node.name().lexeme);
+
+    if (!type)
+        throw Exceptions::UnknownTypeException(node.name());
+
+    return type;
 }
 
 auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::UnaryOperationNode& node) -> Ret
@@ -188,12 +214,10 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::VariableAssi
 
 auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::VariableDeclarationNode& node) -> Ret
 {
-    auto declType = m_Context.types.create(node.getType().lexeme);
+    auto declType = visit(node.type());
 
-    if (!declType)
-        throw Exceptions::UnknownTypeException(node.getType());
-    if(declType->size() == 0) {
-        Exceptions::CompilerException exception("attempted to declare a variable with incomplete type " + std::string(declType->name()), node.getType().source);
+    if (declType->size() == 0) {
+        Exceptions::CompilerException exception("attempted to declare a variable with incomplete type " + std::string(declType->name()));
         throw exception;
     }
 

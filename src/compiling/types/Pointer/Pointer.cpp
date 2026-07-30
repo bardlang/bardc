@@ -1,0 +1,31 @@
+/*
+** EPITECH PROJECT, 2026
+** Project - Bardlang
+** File description:
+** Implementation for
+** Pointer Type class
+*/
+
+#include "Pointer.hpp"
+
+
+Bardlang::Compiling::Types::Pointer::Pointer(std::unique_ptr<IType>&& pointsTo)
+    : BaseNumericType()
+    , m_PointsTo(std::move(pointsTo))
+    , m_Name(m_PointsTo->name())
+{
+    m_Name += '*';
+}
+
+Bardlang::Compiling::Types::Pointer::Pointer(const IType& pointsTo)
+    : BaseNumericType()
+    , m_PointsTo(pointsTo.clone())
+    , m_Name(m_PointsTo->name())
+{
+    m_Name += '*';
+}
+
+auto Bardlang::Compiling::Types::Pointer::clone() const -> std::unique_ptr<IType>
+{
+    return std::make_unique<Pointer>(*m_PointsTo);
+}

@@ -20,7 +20,7 @@ namespace Bardlang::Utils {
 
 namespace Bardlang::Parsing {
     class Parser {
-        static constexpr std::size_t LOOKAHEAD = 2;
+        static constexpr std::size_t LOOKAHEAD = 3;
 
         Lexing::Lexer m_Lexer;
         Lexing::Token m_Current;
@@ -49,6 +49,8 @@ namespace Bardlang::Parsing {
             Nodes::NodePtr parseSubAtom();
 
             // Implementation:
+            Nodes::NodePtr parseType();
+            Nodes::NodePtr parseAmbiguousDeclaration();
             Nodes::NodePtr parseStatementGroup(Lexing::TokenType endCondition);
             Nodes::NodePtr parseBinaryOperation(std::function<Nodes::NodePtr()> parseOperand, const std::vector<Lexing::TokenType>& allowedOps);
             Nodes::NodePtr parseVariableAssignment();

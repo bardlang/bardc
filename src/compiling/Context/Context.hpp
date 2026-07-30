@@ -41,6 +41,7 @@ namespace Bardlang::Compiling {
 
             VariableRef getVariable(const Lexing::Token& name) const;
             VariableRef getVariable(const std::string& name) const;
+            bool variableExists(const std::string& name) const;
 
             bool isFunctionDefined(const std::string& name) const { return m_Functions.contains(name); }
             void newFunction(std::string_view name, std::unique_ptr<IType>&& returnType);

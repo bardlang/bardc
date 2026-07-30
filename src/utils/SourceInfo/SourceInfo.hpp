@@ -20,6 +20,9 @@ namespace Bardlang::Utils {
         std::size_t index;
         std::size_t length;
 
+        inline SourceInfo operator+(const SourceInfo& other) const { return SourceInfo(*this) += other; }
+        SourceInfo& operator+=(const SourceInfo& other);
+
         inline void printError(SourceFile& source, std::ostream& output = std::cerr)   const { return prettyPrint(source, output, "\033[1;31m"); }
         inline void printWarning(SourceFile& source, std::ostream& output = std::cerr) const { return prettyPrint(source, output, "\033[1;35m"); }
 

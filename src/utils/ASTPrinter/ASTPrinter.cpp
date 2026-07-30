@@ -17,6 +17,13 @@ Bardlang::Utils::ASTPrinter::ASTPrinter(std::ostream& stream)
 
 }
 
+void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::AmbiguousDeclarationNode& node)
+{
+    // We don't have info on types anyways,
+    // so just print it as a declaration always.
+    operator()(node.resolveAsDeclaration());
+}
+
 void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::BinaryOperationNode& node)
 {
     stream() << "Binary Operation: " << node.op().lexeme << "\n";
@@ -97,11 +104,22 @@ void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::IntegerLitera
              << "\n";
 }
 
+void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::PointerTypeNode& node)
+{
+    std::visit(*this, *node.baseType());
+    m_Stream << "*";
+}
+
 void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::StringLiteralNode& node)
 {
     stream() << "String: "
              << std::quoted(node.value())
              << "\n";
+}
+
+void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::TypeNode& node)
+{
+    m_Stream << node.name().lexeme;
 }
 
 void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::UnaryOperationNode& node)
@@ -139,7 +157,10 @@ void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::VariableDecla
     stream() << "variable declaration:\n";
 
     m_Depth++;
-    stream() << "type: " << std::quoted(node.getType().lexeme) << "\n";
+    stream() << "type: ";
+    std::visit(*this, *node.type());
+    m_Stream << "\n";
+
     stream() << "name: " << std::quoted(node.getIdentifier().lexeme) << "\n";
     stream() << "value:\n";
     m_Depth--;

@@ -70,6 +70,9 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseStatement()
             if (matchNext(Lexing::TokenType::ASSIGN))
                 return parseVariableAssignment();
 
+            if (match(1, Lexing::TokenType::OP_MUL) && match(2, Lexing::TokenType::SYMBOL))
+                return parseAmbiguousDeclaration();
+
             if (!matchNext(Lexing::TokenType::SYMBOL))
                 return parseExpression();
 
@@ -183,6 +186,87 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseSubAtom()
 /* ---------------------------- Implementation ---------------------------- */
 
 /**
+ * Parses a type.
+ *
+ * Grammar:
+ * [<type attribute>]* identifier ['*']*
+ *
+ * Example:
+ * const MyType***
+ */
+Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseType()
+{
+    // TODO: type attributes
+
+    matchErr(Lexing::TokenType::SYMBOL);
+    Nodes::NodePtr type = Nodes::makeNodePtr<Nodes::TypeNode>(m_Current);
+    advance();
+
+    // pointer type
+    while (match(Lexing::TokenType::OP_MUL)) {
+        type = Nodes::makeNodePtr<Nodes::PointerTypeNode>(std::move(type), m_Current);
+        advance();
+    }
+
+    return type;
+}
+
+/**
+ * Parses the special case where the parser
+ * can't determine if the current statement
+ * is a variable declaration, or a multiplication.
+ *
+ * The ambiguous case appears when the input is
+ * of the following form `a * b`, since the parser
+ * can't know whether `a` is a type or not.
+ *
+ * There are 3 special cases to handle with an
+ * input of the form `a * b`:
+ * 1. `a * b;`:
+ *   the parser cannot determine if this
+ *   is a variable declaration or a product
+ *   expression, so an AmbiguousDeclaration
+ *   is produced and the compiler can deal
+ *   with it.
+ *
+ * 2. `a * b =`:
+ *   the parser can safely assume the user
+ *   wants to declare a variable `b` of type
+ *   `a*`, with an initial value.
+ *
+ * 3. `a * b [<operator or parameter list>]`:
+ *   the parser can safely assume the input
+ *   is a statement expression with more
+ *   operations down the line.
+ */
+Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseAmbiguousDeclaration()
+{
+    // Input is of form `a * b =`
+    if (match(3, Lexing::TokenType::ASSIGN))
+        return parseVariableDeclaration();
+
+    // Input is assumed to be of form `a * b [<operator or parameter list>]`
+    // (if not, a syntax error is thrown anyway)
+    if (!match(3, Lexing::TokenType::SEMICOLON))
+        return parseExpression();
+
+    // Input is of form `a * b;`
+    matchErr(Lexing::TokenType::SYMBOL);
+    Lexing::Token type = m_Current;
+    advance();
+
+    matchErr(Lexing::TokenType::OP_MUL);
+    Lexing::Token op = m_Current;
+    advance();
+
+    matchErr(Lexing::TokenType::SYMBOL);
+    Lexing::Token identifier = m_Current;
+    advance();
+
+    return Nodes::makeNodePtr<Nodes::AmbiguousDeclarationNode>(type, op, identifier);
+}
+
+/**
  * Parses a sequence of statements until
  * the given end token type is reached.
  */
@@ -271,8 +355,7 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseVariableAssign
  */
 Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseVariableDeclaration()
 {
-    Lexing::Token type = m_Current;
-    advance();
+    Nodes::NodePtr type = parseType();
 
     Lexing::Token identifier = m_Current;
     advance();
@@ -280,7 +363,7 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseVariableDeclar
     if (!match(Lexing::TokenType::ASSIGN)) {
         matchErr(Lexing::TokenType::SEMICOLON);
         advance();
-        return Nodes::makeNodePtr<Nodes::VariableDeclarationNode>(type, identifier);
+        return Nodes::makeNodePtr<Nodes::VariableDeclarationNode>(std::move(type), identifier);
     }
     advance();
 
@@ -289,7 +372,7 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseVariableDeclar
     matchErr(Lexing::TokenType::SEMICOLON);
     advance();
 
-    return Nodes::makeNodePtr<Nodes::VariableDeclarationNode>(type, identifier, std::move(initValue));
+    return Nodes::makeNodePtr<Nodes::VariableDeclarationNode>(std::move(type), identifier, std::move(initValue));
 }
 
 /**

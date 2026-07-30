@@ -13,25 +13,31 @@
 
 
 namespace Bardlang::Parsing::Nodes {
+    class AmbiguousDeclarationNode;
     class BinaryOperationNode;
     class ContainerNode;
     class FloatLiteralNode;
     class FunctionCallNode;
     class FunctionDefinitionNode;
     class IntegerLiteralNode;
+    class PointerTypeNode;
     class StringLiteralNode;
+    class TypeNode;
     class UnaryOperationNode;
     class VariableAccessNode;
     class VariableAssignmentNode;
     class VariableDeclarationNode;
 
-    using Node = std::variant<BinaryOperationNode,
+    using Node = std::variant<AmbiguousDeclarationNode,
+                              BinaryOperationNode,
                               ContainerNode,
                               FloatLiteralNode,
                               FunctionCallNode,
                               FunctionDefinitionNode,
                               IntegerLiteralNode,
+                              PointerTypeNode,
                               StringLiteralNode,
+                              TypeNode,
                               UnaryOperationNode,
                               VariableAccessNode,
                               VariableAssignmentNode,

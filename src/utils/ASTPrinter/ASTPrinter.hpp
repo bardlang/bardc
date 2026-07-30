@@ -21,13 +21,16 @@ namespace Bardlang::Utils {
         public:
             ASTPrinter(std::ostream& stream);
 
+            void operator()(const Bardlang::Parsing::Nodes::AmbiguousDeclarationNode& node);
             void operator()(const Bardlang::Parsing::Nodes::BinaryOperationNode& node);
             void operator()(const Bardlang::Parsing::Nodes::ContainerNode& node);
             void operator()(const Bardlang::Parsing::Nodes::FloatLiteralNode& node);
             void operator()(const Bardlang::Parsing::Nodes::FunctionCallNode& node);
             void operator()(const Bardlang::Parsing::Nodes::FunctionDefinitionNode& node);
             void operator()(const Bardlang::Parsing::Nodes::IntegerLiteralNode& node);
+            void operator()(const Bardlang::Parsing::Nodes::PointerTypeNode& node);
             void operator()(const Bardlang::Parsing::Nodes::StringLiteralNode& node);
+            void operator()(const Bardlang::Parsing::Nodes::TypeNode& node);
             void operator()(const Bardlang::Parsing::Nodes::UnaryOperationNode& node);
             void operator()(const Bardlang::Parsing::Nodes::VariableAccessNode& node);
             void operator()(const Bardlang::Parsing::Nodes::VariableAssignmentNode& node);

@@ -73,6 +73,16 @@ auto Bardlang::Compiling::Context::getVariable(const std::string& name) const ->
     return VariableRef{ it->second, VariableRef::NO_ID };
 }
 
+bool Bardlang::Compiling::Context::variableExists(const std::string& name) const
+{
+    auto variable = currentChunk().getVariable(name);
+    if (variable)
+        return true;
+
+    auto it = m_Functions.find(name);
+    return it != m_Functions.end();
+}
+
 void Bardlang::Compiling::Context::newFunction(std::string_view name, std::unique_ptr<IType>&& returnType)
 {
     if (name == "main") {

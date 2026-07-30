@@ -33,6 +33,7 @@ add_executable(bardlangc
    src/compiling/types/Function/Function.cpp
    src/compiling/types/Int32/Int32.cpp
    src/compiling/types/Int64/Int64.cpp
+   src/compiling/types/Pointer/Pointer.cpp
    src/compiling/types/Uint32/Uint32.cpp
    src/compiling/types/Uint64/Uint64.cpp
    src/compiling/types/Void/Void.cpp
@@ -53,13 +54,16 @@ add_executable(bardlangc
    src/exceptions/UnsupportedOperationException/UnsupportedOperationException.cpp
    src/lexing/Lexer/Lexer.cpp
    src/lexing/Token/Token.cpp
+   src/parsing/nodes/AmbiguousDeclarationNode/AmbiguousDeclarationNode.cpp
    src/parsing/nodes/BinaryOperationNode/BinaryOperationNode.cpp
    src/parsing/nodes/ContainerNode/ContainerNode.cpp
    src/parsing/nodes/FloatLiteralNode/FloatLiteralNode.cpp
    src/parsing/nodes/FunctionCallNode/FunctionCallNode.cpp
    src/parsing/nodes/FunctionDefinitionNode/FunctionDefinitionNode.cpp
    src/parsing/nodes/IntegerLiteralNode/IntegerLiteralNode.cpp
+   src/parsing/nodes/PointerTypeNode/PointerTypeNode.cpp
    src/parsing/nodes/StringLiteralNode/StringLiteralNode.cpp
+   src/parsing/nodes/TypeNode/TypeNode.cpp
    src/parsing/nodes/UnaryOperationNode/UnaryOperationNode.cpp
    src/parsing/nodes/VariableAccessNode/VariableAccessNode.cpp
    src/parsing/nodes/VariableAssignmentNode/VariableAssignmentNode.cpp

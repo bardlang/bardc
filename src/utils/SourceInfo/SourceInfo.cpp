@@ -11,6 +11,18 @@
 #include <iomanip>
 
 
+auto Bardlang::Utils::SourceInfo::operator+=(const SourceInfo& other) -> SourceInfo&
+{
+    if (index <= other.index) {
+        length = std::max(length, other.index - index + other.length);
+    } else {
+        length = std::max(other.length, index - other.index + length);
+        index = other.index;
+    }
+
+    return *this;
+}
+
 static bool isWhitespace(char c)
 {
     return

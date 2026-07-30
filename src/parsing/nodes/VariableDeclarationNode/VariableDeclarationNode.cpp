@@ -10,8 +10,8 @@
 #include <Bardlang/parsing.hpp>
 
 
-Bardlang::Parsing::Nodes::VariableDeclarationNode::VariableDeclarationNode(const Lexing::Token& type, const Lexing::Token& id, NodePtr&& init)
-    : m_Type(type)
+Bardlang::Parsing::Nodes::VariableDeclarationNode::VariableDeclarationNode(NodePtr&& type, const Lexing::Token& id, NodePtr&& init)
+    : m_Type(std::move(type))
     , m_Identifier(id)
     , m_InitValue(std::move(init))
 {
