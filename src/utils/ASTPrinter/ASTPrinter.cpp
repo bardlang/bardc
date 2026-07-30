@@ -107,7 +107,7 @@ void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::IntegerLitera
 void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::PointerTypeNode& node)
 {
     std::visit(*this, *node.baseType());
-    stream() << "*";
+    m_Stream << "*";
 }
 
 void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::StringLiteralNode& node)
@@ -119,7 +119,7 @@ void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::StringLiteral
 
 void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::TypeNode& node)
 {
-    stream() << node.name();
+    m_Stream << node.name().lexeme;
 }
 
 void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::UnaryOperationNode& node)
@@ -157,7 +157,10 @@ void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::VariableDecla
     stream() << "variable declaration:\n";
 
     m_Depth++;
-    stream() << "type: " << std::quoted(node.getType().lexeme) << "\n";
+    stream() << "type: ";
+    std::visit(*this, *node.type());
+    m_Stream << "\n";
+
     stream() << "name: " << std::quoted(node.getIdentifier().lexeme) << "\n";
     stream() << "value:\n";
     m_Depth--;
