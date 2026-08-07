@@ -92,7 +92,7 @@ void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::FunctionDefin
 
     stream() << "body:\n";
     m_Depth++;
-    std::visit(*this, node.getDefinition());
+    std::visit(*this, *node.getDefinition());
     m_Depth--;
 
     m_Depth--;

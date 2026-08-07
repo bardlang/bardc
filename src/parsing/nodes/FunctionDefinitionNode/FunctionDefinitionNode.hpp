@@ -38,6 +38,7 @@ namespace Bardlang::Parsing::Nodes {
             inline const Lexing::Token& getName() const { return m_Name; }
             inline std::span<const FunctionParameter> getParams() const { return m_Params; }
 
-            const Nodes::Node& getDefinition() const;
+            const Nodes::NodePtr& getDefinition() const { return m_Definition; }
+            Nodes::NodePtr& getDefinition() { return m_Definition; }
     };
 }
