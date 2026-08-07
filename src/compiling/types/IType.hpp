@@ -99,6 +99,8 @@ namespace Bardlang::Compiling {
             virtual std::unique_ptr<IType> emitDiv(const IType& other, DataPool& instructions) const = 0;
             virtual std::unique_ptr<IType> emitMod(const IType& other, DataPool& instructions) const = 0;
 
+            virtual std::unique_ptr<IType> emitDeref(DataPool& instructions) const = 0;
+
             /**
              * Type clone function to allow
              * for polymorphic type copying.
