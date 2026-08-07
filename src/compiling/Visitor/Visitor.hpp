@@ -26,7 +26,6 @@ namespace Bardlang::Compiling {
 
             Visitor(Context& context);
 
-            Ret operator()(const Parsing::Nodes::AmbiguousSymbolStatementNode& node);
             Ret operator()(const Parsing::Nodes::BinaryOperationNode& node);
             Ret operator()(const Parsing::Nodes::ContainerNode& node);
             Ret operator()(const Parsing::Nodes::FloatLiteralNode& node);
