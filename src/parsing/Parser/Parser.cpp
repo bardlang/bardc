@@ -276,7 +276,9 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseAmbiguousDecla
     auto nodeptr = Nodes::makeNodePtr<Nodes::AmbiguousSymbolStatementNode>(m_Errors);
     auto& node = std::get<Nodes::AmbiguousSymbolStatementNode>(*nodeptr);
 
+    node.pushToken(m_Current);
     while (m_Current.type != Lexing::TokenType::SEMICOLON && m_Current.type != Lexing::TokenType::END) {
+        advance();
         node.pushToken(m_Current);
     }
 
