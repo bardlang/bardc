@@ -36,4 +36,25 @@ namespace Bardlang::Parsing {
             inline ReturnType operator()(const Nodes::VariableAssignmentNode& node)       { throw Exceptions::Exception("unable to visit node of type VariableAssignmentNode"); }
             inline ReturnType operator()(const Nodes::VariableDeclarationNode& node)      { throw Exceptions::Exception("unable to visit node of type VariableDeclarationNode"); }
     };
+
+    template <typename T = void>
+    class BlankNodeVisitor {
+        public:
+            constexpr BlankNodeVisitor() noexcept {}
+
+            inline T operator()(Nodes::AmbiguousSymbolStatementNode& node) {}
+            inline T operator()(Nodes::BinaryOperationNode& node) {}
+            inline T operator()(Nodes::ContainerNode& node) {}
+            inline T operator()(Nodes::FloatLiteralNode& node) {}
+            inline T operator()(Nodes::FunctionCallNode& node) {}
+            inline T operator()(Nodes::FunctionDefinitionNode& node) {}
+            inline T operator()(Nodes::IntegerLiteralNode& node) {}
+            inline T operator()(Nodes::PointerTypeNode& node) {}
+            inline T operator()(Nodes::StringLiteralNode& node) {}
+            inline T operator()(Nodes::TypeNode& node) {}
+            inline T operator()(Nodes::UnaryOperationNode& node) {}
+            inline T operator()(Nodes::VariableAccessNode& node) {}
+            inline T operator()(Nodes::VariableAssignmentNode& node) {}
+            inline T operator()(Nodes::VariableDeclarationNode& node) {}
+    };
 }
