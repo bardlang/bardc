@@ -8,23 +8,25 @@
 
 #pragma once
 
-#include "../../parsing/nodes/Node.hpp"
 #include "../types/IType.hpp"
+#include <Bardlang/parsing.hpp>
 #include <IR/bytecode.hpp>
 
 
 namespace Bardlang::Compiling {
     class Context;
 
-    class Visitor {
+    class Visitor : public Parsing::NodeVisitor<std::unique_ptr<IType>> {
         using Ret = std::unique_ptr<IType>;
 
         Context& m_Context;
 
         public:
+            using Parsing::NodeVisitor<Ret>::operator();
+
             Visitor(Context& context);
 
-            Ret operator()(const Parsing::Nodes::AmbiguousDeclarationNode& node);
+            Ret operator()(const Parsing::Nodes::AmbiguousSymbolStatementNode& node);
             Ret operator()(const Parsing::Nodes::BinaryOperationNode& node);
             Ret operator()(const Parsing::Nodes::ContainerNode& node);
             Ret operator()(const Parsing::Nodes::FloatLiteralNode& node);

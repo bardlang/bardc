@@ -22,7 +22,7 @@ Bardlang::Compiling::Visitor::Visitor(Context& context)
 
 }
 
-auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::AmbiguousDeclarationNode& node) -> Ret
+auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::AmbiguousSymbolStatementNode& node) -> Ret
 {
     auto isVariable = m_Context.variableExists(node.typeIdentifier().lexeme);
 
