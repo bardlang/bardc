@@ -9,7 +9,7 @@
 #include "SpanTokenStream.hpp"
 
 
-Bardlang::Lexing::SpanTokenStream::SpanTokenStream(std::span<Token> tokens)
+Bardlang::Lexing::SpanTokenStream::SpanTokenStream(std::span<const Token> tokens)
     : m_Tokens(tokens)
 {
 

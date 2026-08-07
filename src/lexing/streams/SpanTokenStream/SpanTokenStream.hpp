@@ -14,10 +14,10 @@
 
 namespace Bardlang::Lexing {
     class SpanTokenStream : public ITokenStream {
-        std::span<Token> m_Tokens;
+        std::span<const Token> m_Tokens;
 
         public:
-            SpanTokenStream(std::span<Token> tokens);
+            SpanTokenStream(std::span<const Token> tokens);
 
             Token read();
     };
