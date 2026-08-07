@@ -22,7 +22,7 @@ void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::AmbiguousSymb
 {
     // We don't have info on types anyways,
     // so just print it as a declaration always.
-    operator()(node.resolveAsDeclaration());
+    std::visit(*this, *node.resolveAsDeclaration());
 }
 
 void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::BinaryOperationNode& node)

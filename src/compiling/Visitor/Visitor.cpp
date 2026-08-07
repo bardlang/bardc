@@ -24,7 +24,7 @@ Bardlang::Compiling::Visitor::Visitor(Context& context)
 
 auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::AmbiguousSymbolStatementNode& node) -> Ret
 {
-    auto isVariable = m_Context.variableExists(node.typeIdentifier().lexeme);
+    auto isVariable = m_Context.variableExists(node.ambiguousToken().lexeme);
 
     return isVariable
         ? visit(node.resolveAsOperation())
