@@ -28,8 +28,43 @@ Bardlang::Parsing::Parser::Parser(std::istream& input, Utils::ErrorContainer& er
 
 Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parse()
 {
-    return parseProgram();
+    auto result = parseProgram();
+
+    applyTypePass(result);
+    applyAmbiguityResolverPass(result);
+
+    return result;
 }
+
+/* ----------------------------- Parser Passes ---------------------------- */
+
+/**
+ * Applies the type pass to the
+ * given AST.
+ *
+ * This pass is responsible for placing
+ * all type definitions at the beginning
+ * of the AST.
+ */
+void Bardlang::Parsing::Parser::applyTypePass(Nodes::NodePtr& node)
+{
+
+}
+
+/**
+ * Applies the ambiguity resolver pass
+ * to the given AST.
+ *
+ * This pass is responsible for resolving
+ * ambiguities that arise from a lack of
+ * knowledge about the defined types
+ * during initial parsing.
+ */
+void Bardlang::Parsing::Parser::applyAmbiguityResolverPass(Nodes::NodePtr& node)
+{
+
+}
+
 
 /* -------------------------------- Grammar ------------------------------- */
 

@@ -35,6 +35,10 @@ namespace Bardlang::Parsing {
             inline bool eof() const { return m_Current.type == Lexing::TokenType::END; }
 
         private:
+            // Passes:
+            void applyTypePass(Nodes::NodePtr& node);
+            void applyAmbiguityResolverPass(Nodes::NodePtr& node);
+
             // Grammar:
             Nodes::NodePtr parseProgram();
             Nodes::NodePtr parseStatement();
