@@ -57,7 +57,6 @@ add_executable(bardlangc
    src/lexing/streams/SpanTokenStream/SpanTokenStream.cpp
    src/lexing/streams/ITokenStream.hpp
    src/lexing/Token/Token.cpp
-   src/parsing/ASTPrinter/ASTPrinter.cpp
    src/parsing/nodes/AmbiguousSymbolStatementNode/AmbiguousSymbolStatementNode.cpp
    src/parsing/nodes/BinaryOperationNode/BinaryOperationNode.cpp
    src/parsing/nodes/ContainerNode/ContainerNode.cpp
@@ -74,6 +73,7 @@ add_executable(bardlangc
    src/parsing/nodes/VariableDeclarationNode/VariableDeclarationNode.cpp
    src/parsing/Parser/Parser.cpp
    src/parsing/passes/AmbiguityResolver/AmbiguityResolver.cpp
+   src/parsing/passes/ASTPrinter/ASTPrinter.cpp
    src/utils/ErrorContainer/ErrorContainer.cpp
    src/utils/SourceFile/SourceFile.cpp
    src/utils/SourceInfo/SourceInfo.cpp

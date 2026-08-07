@@ -8,12 +8,12 @@
 
 #pragma once
 
-#include "../NodeVisitor.hpp"
+#include "../../NodeVisitor.hpp"
 #include <ostream>
 #include <string>
 
 
-namespace Bardlang::Utils {
+namespace Bardlang::Parsing::Passes {
     class ASTPrinter : public Parsing::NodeVisitor<> {
         unsigned short m_Depth;
         std::ostream& m_Stream;
