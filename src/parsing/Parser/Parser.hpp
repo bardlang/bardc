@@ -19,7 +19,7 @@ namespace Bardlang::Utils {
 
 namespace Bardlang::Parsing {
     class Parser {
-        static constexpr std::size_t LOOKAHEAD = 3;
+        static constexpr std::size_t LOOKAHEAD = 2;
 
         Lexing::ITokenStream* m_TokenStream;
         Lexing::Token m_Current;
@@ -89,5 +89,7 @@ namespace Bardlang::Parsing {
 
                 return ptr;
             }
+
+            friend class Nodes::AmbiguousSymbolStatementNode;
     };
 }

@@ -105,12 +105,13 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseStatement()
             if (matchNext(Lexing::TokenType::ASSIGN))
                 return parseVariableAssignment();
 
-            if (match(1, Lexing::TokenType::OP_MUL) && match(2, Lexing::TokenType::SYMBOL))
+            if (matchNext(Lexing::TokenType::OP_MUL))
                 return parseAmbiguousDeclaration();
 
             if (!matchNext(Lexing::TokenType::SYMBOL))
                 return parseExpression();
 
+            // unambiguous
             return match(2, Lexing::TokenType::LPAREN)
                 ? parseFunctionDefinition()
                 : parseVariableDeclaration();
@@ -249,56 +250,40 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseType()
 /**
  * Parses the special case where the parser
  * can't determine if the current statement
- * is a variable declaration, or a multiplication.
+ * is a variable declaration, a multiplication,
+ * or a function definition.
  *
- * The ambiguous case appears when the input is
- * of the following form `a * b`, since the parser
- * can't know whether `a` is a type or not.
+ * Since the parser - at this point - has no
+ * information about the available types,
+ * the parser can't differentiate between
+ * these 3:
  *
- * There are 3 special cases to handle with an
- * input of the form `a * b`:
- * 1. `a * b;`:
- *   the parser cannot determine if this
- *   is a variable declaration or a product
- *   expression, so an AmbiguousDeclaration
- *   is produced and the compiler can deal
- *   with it.
+ * 1. `a * b`             (multiplication)
+ * 2. `int * var`         (variable declaration)
+ * 3. `int * name(int a)` (function definition)
  *
- * 2. `a * b =`:
- *   the parser can safely assume the user
- *   wants to declare a variable `b` of type
- *   `a*`, with an initial value.
- *
- * 3. `a * b [<operator or parameter list>]`:
- *   the parser can safely assume the input
- *   is a statement expression with more
- *   operations down the line.
+ * Note:
+ * The reason the parser can't check for
+ * the left parenthesis of the function
+ * definition, is that the parser has limited
+ * lookahead. The type may have more than a single
+ * asterisk token (e.g. `int***** fnc(char c)`), in
+ * which case it can't go as far as the parenthesis
+ * without losing tokens.
  */
 Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseAmbiguousDeclaration()
 {
-    // Input is of form `a * b =`
-    if (match(3, Lexing::TokenType::ASSIGN))
-        return parseVariableDeclaration();
+    auto nodeptr = Nodes::makeNodePtr<Nodes::AmbiguousSymbolStatementNode>(m_Errors);
+    auto& node = std::get<Nodes::AmbiguousSymbolStatementNode>(*nodeptr);
 
-    // Input is assumed to be of form `a * b [<operator or parameter list>]`
-    // (if not, a syntax error is thrown anyway)
-    if (!match(3, Lexing::TokenType::SEMICOLON))
-        return parseExpression();
+    while (m_Current.type != Lexing::TokenType::SEMICOLON && m_Current.type != Lexing::TokenType::END) {
+        node.pushToken(m_Current);
+    }
 
-    // Input is of form `a * b;`
-    matchErr(Lexing::TokenType::SYMBOL);
-    Lexing::Token type = m_Current;
+    matchErr(Lexing::TokenType::SEMICOLON);
     advance();
 
-    matchErr(Lexing::TokenType::OP_MUL);
-    Lexing::Token op = m_Current;
-    advance();
-
-    matchErr(Lexing::TokenType::SYMBOL);
-    Lexing::Token identifier = m_Current;
-    advance();
-
-    return Nodes::makeNodePtr<Nodes::AmbiguousSymbolStatementNode>(type, op, identifier);
+    return nodeptr;
 }
 
 /**
