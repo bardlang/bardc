@@ -10,25 +10,23 @@
 #include <Bardlang/parsing.hpp>
 
 
-Bardlang::Parsing::Nodes::AmbiguousSymbolStatementNode::AmbiguousSymbolStatementNode()
-    : m_Statement()
+Bardlang::Parsing::Nodes::AmbiguousSymbolStatementNode::AmbiguousSymbolStatementNode(Utils::ErrorContainer& errors)
+    : m_ErrorContainer(errors)
+    , m_Statement()
 {
 
 }
 
-auto Bardlang::Parsing::Nodes::AmbiguousSymbolStatementNode::resolveAsDeclaration() const -> VariableDeclarationNode
+auto Bardlang::Parsing::Nodes::AmbiguousSymbolStatementNode::resolveAsDeclaration() const -> NodePtr
 {
-    return VariableDeclarationNode(
-        makeNodePtr<PointerTypeNode>(makeNodePtr<TypeNode>(m_Type), m_Operator),
-        m_Identifier
-    );
+    Lexing::SpanTokenStream statementTokens(m_Statement);
+    Parser parser(statementTokens, m_ErrorContainer);
+    return parser.parseVariableDeclaration();
 }
 
-auto Bardlang::Parsing::Nodes::AmbiguousSymbolStatementNode::resolveAsOperation() const -> BinaryOperationNode
+auto Bardlang::Parsing::Nodes::AmbiguousSymbolStatementNode::resolveAsOperation() const -> NodePtr
 {
-    return BinaryOperationNode(
-        m_Operator,
-        makeNodePtr<VariableAccessNode>(m_Type),
-        makeNodePtr<VariableAccessNode>(m_Identifier)
-    );
+    Lexing::SpanTokenStream statementTokens(m_Statement);
+    Parser parser(statementTokens, m_ErrorContainer);
+    return parser.parseExpression();
 }
