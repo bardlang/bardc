@@ -7,24 +7,25 @@
 */
 
 #include "ASTPrinter.hpp"
+#include <Bardlang/parsing.hpp>
 #include <iomanip>
 
 
-Bardlang::Utils::ASTPrinter::ASTPrinter(std::ostream& stream)
+Bardlang::Parsing::Passes::ASTPrinter::ASTPrinter(std::ostream& stream)
     : m_Depth(0)
     , m_Stream(stream)
 {
 
 }
 
-void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::AmbiguousDeclarationNode& node)
+void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Parsing::Nodes::AmbiguousSymbolStatementNode& node)
 {
     // We don't have info on types anyways,
     // so just print it as a declaration always.
-    operator()(node.resolveAsDeclaration());
+    std::visit(*this, *node.resolveAsDeclaration());
 }
 
-void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::BinaryOperationNode& node)
+void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Parsing::Nodes::BinaryOperationNode& node)
 {
     stream() << "Binary Operation: " << node.op().lexeme << "\n";
 
@@ -43,7 +44,7 @@ void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::BinaryOperati
     m_Depth--;
 }
 
-void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::ContainerNode& node)
+void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Parsing::Nodes::ContainerNode& node)
 {
     stream() << "Container:\n";
 
@@ -55,14 +56,14 @@ void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::ContainerNode
     m_Depth--;
 }
 
-void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::FloatLiteralNode& node)
+void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Parsing::Nodes::FloatLiteralNode& node)
 {
     stream() << "Float: "
              << std::fixed << std::setprecision(2) << node.value()
              << "\n";
 }
 
-void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::FunctionCallNode& node)
+void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Parsing::Nodes::FunctionCallNode& node)
 {
     stream() << "Function Call:\n";
 
@@ -83,7 +84,7 @@ void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::FunctionCallN
     m_Depth--;
 }
 
-void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::FunctionDefinitionNode& node)
+void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Parsing::Nodes::FunctionDefinitionNode& node)
 {
     stream() << "Function: " << node.getType().lexeme << " " << node.getName().lexeme << "()" << "\n";
 
@@ -91,38 +92,38 @@ void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::FunctionDefin
 
     stream() << "body:\n";
     m_Depth++;
-    std::visit(*this, node.getDefinition());
+    std::visit(*this, *node.getDefinition());
     m_Depth--;
 
     m_Depth--;
 }
 
-void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::IntegerLiteralNode& node)
+void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Parsing::Nodes::IntegerLiteralNode& node)
 {
     stream() << "Integer: "
              << node.value()
              << "\n";
 }
 
-void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::PointerTypeNode& node)
+void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Parsing::Nodes::PointerTypeNode& node)
 {
     std::visit(*this, *node.baseType());
     m_Stream << "*";
 }
 
-void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::StringLiteralNode& node)
+void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Parsing::Nodes::StringLiteralNode& node)
 {
     stream() << "String: "
              << std::quoted(node.value())
              << "\n";
 }
 
-void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::TypeNode& node)
+void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Parsing::Nodes::TypeNode& node)
 {
     m_Stream << node.name().lexeme;
 }
 
-void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::UnaryOperationNode& node)
+void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Parsing::Nodes::UnaryOperationNode& node)
 {
     stream() << "Unary Operation: " << node.op().lexeme << "\n";
 
@@ -131,14 +132,14 @@ void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::UnaryOperatio
     m_Depth--;
 }
 
-void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::VariableAccessNode& node)
+void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Parsing::Nodes::VariableAccessNode& node)
 {
     stream() << "var: "
              << node.getIdentifier().lexeme
              << "\n";
 }
 
-void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::VariableAssignmentNode& node)
+void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Parsing::Nodes::VariableAssignmentNode& node)
 {
     stream() << "variable assignment:\n";
 
@@ -152,7 +153,7 @@ void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::VariableAssig
     m_Depth -= 2;
 }
 
-void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::VariableDeclarationNode& node)
+void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Parsing::Nodes::VariableDeclarationNode& node)
 {
     stream() << "variable declaration:\n";
 

@@ -39,7 +39,9 @@ void Bardlang::Compiling::Compiler::compile(Utils::SourceFile& input)
 {
     m_Errors.setSource(input);
 
-    Parsing::Parser parser(input.handle(), m_Errors);
+    Lexing::LexerTokenStream tokens(input.handle());
+    Parsing::Parser parser(tokens, m_Errors);
+
     auto ast = parser.parse();
 
     Context context(m_Errors);

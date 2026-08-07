@@ -11,7 +11,6 @@
 #include "../nodes/Node.hpp"
 #include <Bardlang/lexing.hpp>
 #include <functional>
-#include <istream>
 
 
 namespace Bardlang::Utils {
@@ -20,21 +19,25 @@ namespace Bardlang::Utils {
 
 namespace Bardlang::Parsing {
     class Parser {
-        static constexpr std::size_t LOOKAHEAD = 3;
+        static constexpr std::size_t LOOKAHEAD = 2;  // note: lookahead must be >0
 
-        Lexing::Lexer m_Lexer;
+        Lexing::ITokenStream* m_TokenStream;
         Lexing::Token m_Current;
-        std::array<Lexing::Token, LOOKAHEAD> m_Lookahead;  // note: lookahead must be >0
+        std::array<Lexing::Token, LOOKAHEAD> m_Lookahead;
         Utils::ErrorContainer& m_Errors;
 
         public:
-            Parser(std::istream& input, Utils::ErrorContainer& errors);
+            Parser(Lexing::ITokenStream& input, Utils::ErrorContainer& errors);
 
             Nodes::NodePtr parse();
 
             inline bool eof() const { return m_Current.type == Lexing::TokenType::END; }
 
         private:
+            // Passes:
+            void applyTypePass(Nodes::NodePtr& ast);
+            void applyAmbiguityResolverPass(Nodes::NodePtr& ast);
+
             // Grammar:
             Nodes::NodePtr parseProgram();
             Nodes::NodePtr parseStatement();
@@ -82,5 +85,7 @@ namespace Bardlang::Parsing {
 
                 return ptr;
             }
+
+            friend class Nodes::AmbiguousSymbolStatementNode;
     };
 }

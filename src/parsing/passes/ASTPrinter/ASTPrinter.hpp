@@ -8,20 +8,22 @@
 
 #pragma once
 
-#include <Bardlang/parsing.hpp>
+#include "../../NodeVisitor.hpp"
 #include <ostream>
 #include <string>
 
 
-namespace Bardlang::Utils {
-    class ASTPrinter {
+namespace Bardlang::Parsing::Passes {
+    class ASTPrinter : public Parsing::NodeVisitor<> {
         unsigned short m_Depth;
         std::ostream& m_Stream;
 
         public:
+            using Parsing::NodeVisitor<>::operator();
+
             ASTPrinter(std::ostream& stream);
 
-            void operator()(const Bardlang::Parsing::Nodes::AmbiguousDeclarationNode& node);
+            void operator()(const Bardlang::Parsing::Nodes::AmbiguousSymbolStatementNode& node);
             void operator()(const Bardlang::Parsing::Nodes::BinaryOperationNode& node);
             void operator()(const Bardlang::Parsing::Nodes::ContainerNode& node);
             void operator()(const Bardlang::Parsing::Nodes::FloatLiteralNode& node);
