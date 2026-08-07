@@ -9,5 +9,8 @@
 
 #pragma once
 
+#include "../../src/lexing/streams/LexerTokenStream/LexerTokenStream.hpp"
+#include "../../src/lexing/streams/SpanTokenStream/SpanTokenStream.hpp"
+#include "../../src/lexing/streams/ITokenStream.hpp"
 #include "../../src/lexing/Lexer/Lexer.hpp"
 #include "../../src/lexing/Token/Token.hpp"
