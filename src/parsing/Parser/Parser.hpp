@@ -19,19 +19,15 @@ namespace Bardlang::Utils {
 
 namespace Bardlang::Parsing {
     class Parser {
-        static constexpr std::size_t LOOKAHEAD = 2;
+        static constexpr std::size_t LOOKAHEAD = 2;  // note: lookahead must be >0
 
         Lexing::ITokenStream* m_TokenStream;
         Lexing::Token m_Current;
-        std::array<Lexing::Token, LOOKAHEAD> m_Lookahead;  // note: lookahead must be >0
+        std::array<Lexing::Token, LOOKAHEAD> m_Lookahead;
         Utils::ErrorContainer& m_Errors;
 
         public:
             Parser(Lexing::ITokenStream& input, Utils::ErrorContainer& errors);
-
-            inline Lexing::ITokenStream& input() noexcept { return *m_TokenStream; }
-            inline const Lexing::ITokenStream& input() const noexcept { return *m_TokenStream; }
-            inline void setInput(Lexing::ITokenStream& newInput) noexcept { m_TokenStream = &newInput; }
 
             Nodes::NodePtr parse();
 
@@ -39,8 +35,8 @@ namespace Bardlang::Parsing {
 
         private:
             // Passes:
-            void applyTypePass(Nodes::NodePtr& node);
-            void applyAmbiguityResolverPass(Nodes::NodePtr& node);
+            void applyTypePass(Nodes::NodePtr& ast);
+            void applyAmbiguityResolverPass(Nodes::NodePtr& ast);
 
             // Grammar:
             Nodes::NodePtr parseProgram();

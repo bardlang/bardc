@@ -60,9 +60,22 @@ void Bardlang::Parsing::Parser::applyTypePass(Nodes::NodePtr& node)
  * knowledge about the defined types
  * during initial parsing.
  */
-void Bardlang::Parsing::Parser::applyAmbiguityResolverPass(Nodes::NodePtr& node)
+void Bardlang::Parsing::Parser::applyAmbiguityResolverPass(Nodes::NodePtr& ast)
 {
+    Passes::AmbiguityResolver resolver;
 
+    // TODO: retrieve these from somewhere
+    resolver.registerType("bool");
+    resolver.registerType("char");
+    resolver.registerType("float32");
+    resolver.registerType("float64");
+    resolver.registerType("int32");
+    resolver.registerType("int64");
+    resolver.registerType("uint32");
+    resolver.registerType("uint64");
+    resolver.registerType("void");
+
+    resolver.apply(ast);
 }
 
 

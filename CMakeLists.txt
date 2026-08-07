@@ -73,6 +73,7 @@ add_executable(bardlangc
    src/parsing/nodes/VariableAssignmentNode/VariableAssignmentNode.cpp
    src/parsing/nodes/VariableDeclarationNode/VariableDeclarationNode.cpp
    src/parsing/Parser/Parser.cpp
+   src/parsing/passes/AmbiguityResolver/AmbiguityResolver.cpp
    src/utils/ErrorContainer/ErrorContainer.cpp
    src/utils/SourceFile/SourceFile.cpp
    src/utils/SourceInfo/SourceInfo.cpp
