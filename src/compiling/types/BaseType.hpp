@@ -31,5 +31,7 @@ namespace Bardlang::Compiling::Types {
             inline std::unique_ptr<IType> emitMul(const IType& other, DataPool& instructions) const override { return nullptr; }
             inline std::unique_ptr<IType> emitDiv(const IType& other, DataPool& instructions) const override { return nullptr; }
             inline std::unique_ptr<IType> emitMod(const IType& other, DataPool& instructions) const override { return nullptr; }
+
+            inline std::unique_ptr<IType> emitDeref(DataPool& instructions) const override { return nullptr; }
     };
 }
