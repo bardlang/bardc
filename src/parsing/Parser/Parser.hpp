@@ -11,7 +11,6 @@
 #include "../nodes/Node.hpp"
 #include <Bardlang/lexing.hpp>
 #include <functional>
-#include <istream>
 
 
 namespace Bardlang::Utils {
@@ -22,13 +21,17 @@ namespace Bardlang::Parsing {
     class Parser {
         static constexpr std::size_t LOOKAHEAD = 3;
 
-        Lexing::Lexer m_Lexer;
+        Lexing::ITokenStream* m_TokenStream;
         Lexing::Token m_Current;
         std::array<Lexing::Token, LOOKAHEAD> m_Lookahead;  // note: lookahead must be >0
         Utils::ErrorContainer& m_Errors;
 
         public:
-            Parser(std::istream& input, Utils::ErrorContainer& errors);
+            Parser(Lexing::ITokenStream& input, Utils::ErrorContainer& errors);
+
+            inline Lexing::ITokenStream& input() noexcept { return *m_TokenStream; }
+            inline const Lexing::ITokenStream& input() const noexcept { return *m_TokenStream; }
+            inline void setInput(Lexing::ITokenStream& newInput) noexcept { m_TokenStream = &newInput; }
 
             Nodes::NodePtr parse();
 

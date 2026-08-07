@@ -13,16 +13,16 @@
 #include <algorithm>
 
 
-Bardlang::Parsing::Parser::Parser(std::istream& input, Utils::ErrorContainer& errors)
-    : m_Lexer(input)
+Bardlang::Parsing::Parser::Parser(Lexing::ITokenStream& input, Utils::ErrorContainer& errors)
+    : m_TokenStream(&input)
     , m_Current()
     , m_Lookahead()
     , m_Errors(errors)
 {
-    m_Current = m_Lexer.getToken();
+    m_Current = m_TokenStream->read();
 
     for (auto& slot : m_Lookahead) {
-        slot = m_Lexer.getToken();
+        slot = m_TokenStream->read();
     }
 }
 
@@ -513,7 +513,7 @@ void Bardlang::Parsing::Parser::advanceUnsafe()
         m_Lookahead[i] = m_Lookahead[i + 1];
     }
 
-    m_Lookahead.back() = m_Lexer.getToken();
+    m_Lookahead.back() = m_TokenStream->read();
 }
 
 /**
