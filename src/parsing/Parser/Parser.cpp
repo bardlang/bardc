@@ -298,7 +298,7 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseAmbiguousDecla
     Lexing::Token identifier = m_Current;
     advance();
 
-    return Nodes::makeNodePtr<Nodes::AmbiguousDeclarationNode>(type, op, identifier);
+    return Nodes::makeNodePtr<Nodes::AmbiguousSymbolStatementNode>(type, op, identifier);
 }
 
 /**
