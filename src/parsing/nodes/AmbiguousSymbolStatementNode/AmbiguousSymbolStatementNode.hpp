@@ -3,7 +3,7 @@
 ** Project - Bardlang
 ** File description:
 ** Header file for
-** AmbiguousDeclarationNode
+** AmbiguousSymbolStatementNode
 */
 
 #pragma once
@@ -14,13 +14,13 @@
 
 
 namespace Bardlang::Parsing::Nodes {
-    class AmbiguousDeclarationNode {
+    class AmbiguousSymbolStatementNode {
         Lexing::Token m_Type;
         Lexing::Token m_Operator;
         Lexing::Token m_Identifier;
 
         public:
-            AmbiguousDeclarationNode(const Lexing::Token& type, const Lexing::Token& op, const Lexing::Token& identifier);
+            AmbiguousSymbolStatementNode(const Lexing::Token& type, const Lexing::Token& op, const Lexing::Token& identifier);
 
             inline const Lexing::Token& typeIdentifier() const noexcept { return m_Type; }
 

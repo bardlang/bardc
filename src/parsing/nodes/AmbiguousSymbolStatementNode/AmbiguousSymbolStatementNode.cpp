@@ -3,14 +3,14 @@
 ** Project - Bardlang
 ** File description:
 ** Implementation for
-** AmbiguousDeclarationNode
+** AmbiguousSymbolStatementNode
 */
 
-#include "AmbiguousDeclarationNode.hpp"
+#include "AmbiguousSymbolStatementNode.hpp"
 #include <Bardlang/parsing.hpp>
 
 
-Bardlang::Parsing::Nodes::AmbiguousDeclarationNode::AmbiguousDeclarationNode(const Lexing::Token& type, const Lexing::Token& op, const Lexing::Token& identifier)
+Bardlang::Parsing::Nodes::AmbiguousSymbolStatementNode::AmbiguousSymbolStatementNode(const Lexing::Token& type, const Lexing::Token& op, const Lexing::Token& identifier)
     : m_Type(type)
     , m_Operator(op)
     , m_Identifier(identifier)
@@ -18,7 +18,7 @@ Bardlang::Parsing::Nodes::AmbiguousDeclarationNode::AmbiguousDeclarationNode(con
 
 }
 
-auto Bardlang::Parsing::Nodes::AmbiguousDeclarationNode::resolveAsDeclaration() const -> VariableDeclarationNode
+auto Bardlang::Parsing::Nodes::AmbiguousSymbolStatementNode::resolveAsDeclaration() const -> VariableDeclarationNode
 {
     return VariableDeclarationNode(
         makeNodePtr<PointerTypeNode>(makeNodePtr<TypeNode>(m_Type), m_Operator),
@@ -26,7 +26,7 @@ auto Bardlang::Parsing::Nodes::AmbiguousDeclarationNode::resolveAsDeclaration() 
     );
 }
 
-auto Bardlang::Parsing::Nodes::AmbiguousDeclarationNode::resolveAsOperation() const -> BinaryOperationNode
+auto Bardlang::Parsing::Nodes::AmbiguousSymbolStatementNode::resolveAsOperation() const -> BinaryOperationNode
 {
     return BinaryOperationNode(
         m_Operator,
