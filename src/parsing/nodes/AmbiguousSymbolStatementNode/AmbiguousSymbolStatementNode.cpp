@@ -10,10 +10,8 @@
 #include <Bardlang/parsing.hpp>
 
 
-Bardlang::Parsing::Nodes::AmbiguousSymbolStatementNode::AmbiguousSymbolStatementNode(const Lexing::Token& type, const Lexing::Token& op, const Lexing::Token& identifier)
-    : m_Type(type)
-    , m_Operator(op)
-    , m_Identifier(identifier)
+Bardlang::Parsing::Nodes::AmbiguousSymbolStatementNode::AmbiguousSymbolStatementNode()
+    : m_Statement()
 {
 
 }
