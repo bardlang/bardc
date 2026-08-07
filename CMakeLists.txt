@@ -53,6 +53,9 @@ add_executable(bardlangc
    src/exceptions/UnsupportedConversionException/UnsupportedConversionException.cpp
    src/exceptions/UnsupportedOperationException/UnsupportedOperationException.cpp
    src/lexing/Lexer/Lexer.cpp
+   src/lexing/streams/LexerTokenStream/LexerTokenStream.cpp
+   src/lexing/streams/SpanTokenStream/SpanTokenStream.cpp
+   src/lexing/streams/ITokenStream.hpp
    src/lexing/Token/Token.cpp
    src/parsing/ASTPrinter/ASTPrinter.cpp
    src/parsing/nodes/AmbiguousSymbolStatementNode/AmbiguousSymbolStatementNode.cpp
