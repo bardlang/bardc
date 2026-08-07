@@ -54,6 +54,7 @@ add_executable(bardlangc
    src/exceptions/UnsupportedOperationException/UnsupportedOperationException.cpp
    src/lexing/Lexer/Lexer.cpp
    src/lexing/Token/Token.cpp
+   src/parsing/ASTPrinter/ASTPrinter.cpp
    src/parsing/nodes/AmbiguousSymbolStatementNode/AmbiguousSymbolStatementNode.cpp
    src/parsing/nodes/BinaryOperationNode/BinaryOperationNode.cpp
    src/parsing/nodes/ContainerNode/ContainerNode.cpp
@@ -69,7 +70,6 @@ add_executable(bardlangc
    src/parsing/nodes/VariableAssignmentNode/VariableAssignmentNode.cpp
    src/parsing/nodes/VariableDeclarationNode/VariableDeclarationNode.cpp
    src/parsing/Parser/Parser.cpp
-   src/utils/ASTPrinter/ASTPrinter.cpp
    src/utils/ErrorContainer/ErrorContainer.cpp
    src/utils/SourceFile/SourceFile.cpp
    src/utils/SourceInfo/SourceInfo.cpp

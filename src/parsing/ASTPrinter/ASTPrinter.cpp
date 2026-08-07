@@ -7,6 +7,7 @@
 */
 
 #include "ASTPrinter.hpp"
+#include <Bardlang/parsing.hpp>
 #include <iomanip>
 
 
@@ -17,7 +18,7 @@ Bardlang::Utils::ASTPrinter::ASTPrinter(std::ostream& stream)
 
 }
 
-void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::AmbiguousDeclarationNode& node)
+void Bardlang::Utils::ASTPrinter::operator()(const Parsing::Nodes::AmbiguousSymbolStatementNode& node)
 {
     // We don't have info on types anyways,
     // so just print it as a declaration always.

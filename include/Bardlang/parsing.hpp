@@ -11,5 +11,6 @@
 
 #include "parsing/nodes.hpp"
 #include "../../src/parsing/nodes/Node.hpp"
+#include "../../src/parsing/ASTPrinter/ASTPrinter.hpp"
 #include "../../src/parsing/Parser/Parser.hpp"
 #include "../../src/parsing/NodeVisitor.hpp"

@@ -8,7 +8,6 @@
 
 #pragma once
 
-#include "../../src/utils/ASTPrinter/ASTPrinter.hpp"
 #include "../../src/utils/ErrorContainer/ErrorContainer.hpp"
 #include "../../src/utils/SourceFile/SourceFile.hpp"
 #include "../../src/utils/SourceInfo/SourceInfo.hpp"
