@@ -147,8 +147,8 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::TypeNode& no
 
 auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::UnaryOperationNode& node) -> Ret
 {
-    std::unique_ptr<IType> type = visit(node.value());
     std::unique_ptr<IType> resultType;
+    std::unique_ptr<IType> type = visit(node.value());
 
     switch (node.op().type) {
         case Lexing::TokenType::OP_MUL: resultType = type->emitDeref(m_Chunk.instructions); break;

@@ -7,6 +7,7 @@
 */
 
 #include "InstructionChunk.hpp"
+#include <Bardlang/compiling/types.hpp>
 #include <Bardlang/exceptions.hpp>
 
 
@@ -64,7 +65,7 @@ auto Bardlang::Compiling::InstructionChunk::setVariable(const std::string& name,
 
     auto& variable = it->second;
     variable.id = m_NextId++;
-    variable.value = std::move(value);
+    variable.value = std::make_unique<Types::LValue>(std::move(value), variable.id);
 
     return VariableRef{ *variable.value, variable.id };
 }
