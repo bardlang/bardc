@@ -27,7 +27,14 @@ Bardlang::Compiling::Types::Pointer::Pointer(const IType& pointsTo)
 
 auto Bardlang::Compiling::Types::Pointer::emitDeref(DataPool& instructions) const -> std::unique_ptr<IType>
 {
-    // TODO: insert dereference instructions
+    if (m_PointsTo->size() <= UINT16_MAX) {
+        instructions.emit(IR::OpCode::LOADADDR);
+        instructions.emit<std::uint16_t>(m_PointsTo->size());
+    } else {
+        instructions.emit(IR::OpCode::LOADADDR_LONG);
+        instructions.emit<std::uint32_t>(m_PointsTo->size());
+    }
+
     return m_PointsTo->clone();
 }
 
