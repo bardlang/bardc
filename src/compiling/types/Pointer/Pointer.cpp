@@ -25,6 +25,12 @@ Bardlang::Compiling::Types::Pointer::Pointer(const IType& pointsTo)
     m_Name += '*';
 }
 
+auto Bardlang::Compiling::Types::Pointer::emitDeref(DataPool& instructions) const -> std::unique_ptr<IType>
+{
+    // TODO: insert dereference instructions
+    return m_PointsTo->clone();
+}
+
 auto Bardlang::Compiling::Types::Pointer::clone() const -> std::unique_ptr<IType>
 {
     return std::make_unique<Pointer>(*m_PointsTo);

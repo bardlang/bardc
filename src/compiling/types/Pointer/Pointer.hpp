@@ -29,6 +29,8 @@ namespace Bardlang::Compiling::Types {
 
             inline std::string_view name() const noexcept override { return m_Name; }
 
+            std::unique_ptr<IType> emitDeref(DataPool& instructions) const override;
+
         private:
             inline InstructionType typeClass() const noexcept override { return InstructionType::UINT; }
     };
