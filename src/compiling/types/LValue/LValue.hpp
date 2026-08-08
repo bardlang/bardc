@@ -13,13 +13,14 @@
 
 namespace Bardlang::Compiling::Types {
     class LValue : public IType {
-        std::unique_ptr<IType>&& m_BaseType;
+        std::unique_ptr<IType> m_BaseType;
         std::size_t m_VariableID;
 
         public:
             LValue(std::unique_ptr<IType>&& type, std::size_t variableId);
 
             inline std::size_t variable() const noexcept { return m_VariableID; }
+            inline const IType& base() const noexcept { return *m_BaseType; }
 
             inline std::string_view name() const noexcept override { return m_BaseType->name(); }
             inline std::size_t size() const noexcept override { return m_BaseType->size(); }
