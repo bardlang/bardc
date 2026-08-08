@@ -180,6 +180,7 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseFactor()
 Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseUnaryOperation()
 {
     switch (m_Current.type) {
+        case Lexing::TokenType::OP_MUL:
         case Lexing::TokenType::OP_ADD:
         case Lexing::TokenType::OP_SUB:
         case Lexing::TokenType::OP_NOT: {
