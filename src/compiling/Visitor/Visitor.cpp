@@ -147,17 +147,22 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::TypeNode& no
 
 auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::UnaryOperationNode& node) -> Ret
 {
-    return nullptr;
-    // auto type = visit(node.value());
-    // auto typeIndex = static_cast<BardlangTypeIndex>(type.index());
+    std::unique_ptr<IType> type = visit(node.value());
+    std::unique_ptr<IType> resultType;
 
-    // switch (node.op().type) {
-    //     case Lexing::TokenType::OP_ADD: m_Chunk.instructions.emit(opCodeAdd(typeIndex)); return type;
-    //     case Lexing::TokenType::OP_SUB: m_Chunk.instructions.emit(opCodeSub(typeIndex)); return type;
-    //     case Lexing::TokenType::OP_NOT: throw Exceptions::CompileError("not (!) operation not implemented yet");
+    switch (node.op().type) {
+        case Lexing::TokenType::OP_MUL: resultType = type->emitDeref(m_Chunk.instructions); break;
+        case Lexing::TokenType::OP_ADD: break;  // TODO: implement
+        case Lexing::TokenType::OP_SUB: break;  // TODO: implement
+        case Lexing::TokenType::OP_NOT: break;  // TODO: implement
 
-    //     default: throw Exceptions::CompileError("wrong binary operation operator token");
-    // }
+        default: throw Exceptions::CompilerException("unknown unary operator token");
+    }
+
+    if (!resultType)
+        throw Exceptions::UnsupportedOperationException(node.op().source, node.op().lexeme, type->name());
+
+    return resultType;
 }
 
 auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::VariableAccessNode& node) -> Ret
