@@ -8,4 +8,5 @@
 
 #pragma once
 
+#include "../../../../src/parsing/nodes/processed/Node.hpp"
 #include "../../../../src/parsing/nodes/raw/Node.hpp"
