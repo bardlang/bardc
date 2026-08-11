@@ -15,3 +15,4 @@
 #include "../../../../src/parsing/nodes/raw/FunctionCall/FunctionCall.hpp"
 #include "../../../../src/parsing/nodes/raw/FunctionDefinition/FunctionDefinition.hpp"
 #include "../../../../src/parsing/nodes/raw/Int32Literal/Int32Literal.hpp"
+#include "../../../../src/parsing/nodes/raw/PointerType/PointerType.hpp"
