@@ -9,5 +9,6 @@
 
 #pragma once
 
+#include "nodes/processed.hpp"
 #include "nodes/raw.hpp"
 #include "nodes/variant.hpp"

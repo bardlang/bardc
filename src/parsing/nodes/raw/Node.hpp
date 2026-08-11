@@ -3,7 +3,7 @@
 ** Project - Bardlang
 ** File description:
 ** Header file for
-** Raw Node type
+** Raw Node variant
 */
 
 #pragma once
