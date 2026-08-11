@@ -17,3 +17,4 @@
 #include "../../../../src/parsing/nodes/raw/Int32Literal/Int32Literal.hpp"
 #include "../../../../src/parsing/nodes/raw/PointerType/PointerType.hpp"
 #include "../../../../src/parsing/nodes/raw/StringLiteral/StringLiteral.hpp"
+#include "../../../../src/parsing/nodes/raw/Type/Type.hpp"
