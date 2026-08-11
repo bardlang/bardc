@@ -62,7 +62,7 @@ void Bardlang::Parsing::Parser::applyTypePass(RawNode& node)
  */
 void Bardlang::Parsing::Parser::applyAmbiguityResolverPass(RawNode& ast)
 {
-    Passes::AmbiguityResolver resolver;
+    Passes::AmbiguityResolver resolver(m_Errors);
 
     // TODO: retrieve these from somewhere
     resolver.registerType("bool");
