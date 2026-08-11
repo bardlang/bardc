@@ -11,7 +11,7 @@
 #include <Bardlang/lexing.hpp>
 
 
-namespace Bardlang::Parsing::Nodes {
+namespace Bardlang::Parsing::Nodes::Raw {
     struct TypeNode {
         Lexing::Token name;
     };
