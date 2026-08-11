@@ -9,6 +9,7 @@
 #pragma once
 
 #include <variant>
+#include <memory>
 
 
 namespace Bardlang::Parsing::Nodes::Raw {
@@ -41,4 +42,12 @@ namespace Bardlang::Parsing::Nodes::Raw {
                               VariableAccess,
                               VariableAssignment,
                               VariableDeclaration>;
+}
+
+namespace Bardlang::Parsing::Nodes {
+    template<typename T, typename... Args>
+    inline std::unique_ptr<Raw::Node> makeRawNodePtr(Args&&... args)
+    {
+        return std::make_unique<Raw::Node>(T(std::forward<Args>(args)...));
+    }
 }
