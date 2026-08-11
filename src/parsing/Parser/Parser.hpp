@@ -8,10 +8,11 @@
 
 #pragma once
 
-#include "../nodes/Node.hpp"
-#include "../nodes/raw/Node.hpp"
+#include <Bardlang/parsing/nodes/variant.hpp>
 #include <Bardlang/lexing.hpp>
 #include <functional>
+#include <memory>
+#include <vector>
 
 
 namespace Bardlang::Utils {
@@ -20,6 +21,8 @@ namespace Bardlang::Utils {
 
 namespace Bardlang::Parsing {
     class Parser {
+        using RawNode = std::unique_ptr<Nodes::Raw::Node>;
+
         static constexpr std::size_t LOOKAHEAD = 2;  // note: lookahead must be >0
 
         Lexing::ITokenStream* m_TokenStream;
@@ -30,37 +33,37 @@ namespace Bardlang::Parsing {
         public:
             Parser(Lexing::ITokenStream& input, Utils::ErrorContainer& errors);
 
-            Nodes::NodePtr parse();
+            RawNode parse();
 
             inline bool eof() const { return m_Current.type == Lexing::TokenType::END; }
 
         private:
             // Passes:
-            void applyTypePass(Nodes::NodePtr& ast);
-            void applyAmbiguityResolverPass(Nodes::NodePtr& ast);
+            void applyTypePass(RawNode& ast);
+            void applyAmbiguityResolverPass(RawNode& ast);
 
             // Grammar:
-            Nodes::NodePtr parseProgram();
-            Nodes::NodePtr parseStatement();
-            Nodes::NodePtr parseExpression();
-            Nodes::NodePtr parseComparisonOperation();
-            Nodes::NodePtr parseBooleanOperation();
-            Nodes::NodePtr parseTerm();
-            Nodes::NodePtr parseFactor();
-            Nodes::NodePtr parseUnaryOperation();
-            Nodes::NodePtr parseAtom();
-            Nodes::NodePtr parseAtom(Nodes::NodePtr&& atom);
-            Nodes::NodePtr parseSubAtom();
+            RawNode parseProgram();
+            RawNode parseStatement();
+            RawNode parseExpression();
+            RawNode parseComparisonOperation();
+            RawNode parseBooleanOperation();
+            RawNode parseTerm();
+            RawNode parseFactor();
+            RawNode parseUnaryOperation();
+            RawNode parseAtom();
+            RawNode parseAtom(RawNode&& atom);
+            RawNode parseSubAtom();
 
             // Implementation:
-            Nodes::NodePtr parseType();
-            Nodes::NodePtr parseAmbiguousDeclaration();
-            Nodes::NodePtr parseStatementGroup(Lexing::TokenType endCondition);
-            Nodes::NodePtr parseBinaryOperation(std::function<Nodes::NodePtr()> parseOperand, const std::vector<Lexing::TokenType>& allowedOps);
-            Nodes::NodePtr parseVariableAssignment();
-            Nodes::NodePtr parseVariableDeclaration();
-            Nodes::NodePtr parseFunctionDefinition();
-            Nodes::NodePtr parseFunctionCall(Nodes::NodePtr&& node);
+            RawNode parseType();
+            RawNode parseAmbiguousDeclaration();
+            RawNode parseStatementGroup(Lexing::TokenType endCondition);
+            RawNode parseBinaryOperation(std::function<RawNode()> parseOperand, const std::vector<Lexing::TokenType>& allowedOps);
+            RawNode parseVariableAssignment();
+            RawNode parseVariableDeclaration();
+            RawNode parseFunctionDefinition();
+            RawNode parseFunctionCall(RawNode&& node);
 
             // Parser state manip:
             void advance();
@@ -79,9 +82,9 @@ namespace Bardlang::Parsing {
             void skipSemicolons();
 
             template<typename T>
-            Nodes::NodePtr makeSubAtom()
+            RawNode makeSubAtom()
             {
-                Nodes::NodePtr ptr = Nodes::makeNodePtr<T>(m_Current);
+                RawNode ptr = Nodes::makeRawNodePtr<T>(m_Current);
                 advance();
 
                 return ptr;
