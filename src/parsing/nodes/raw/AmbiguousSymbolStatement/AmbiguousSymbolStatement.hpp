@@ -18,8 +18,8 @@ namespace Bardlang::Parsing::Nodes::Raw {
     struct AmbiguousSymbolStatement {
         std::vector<Lexing::Token> statement;
 
-        std::unique_ptr<RawNode> resolveAsFunctionDefinition();
-        std::unique_ptr<RawNode> resolveAsDeclaration();
-        std::unique_ptr<RawNode> resolveAsOperation();
+        std::unique_ptr<Node> resolveAsFunctionDefinition(Utils::ErrorContainer& errors);
+        std::unique_ptr<Node> resolveAsDeclaration(Utils::ErrorContainer& errors);
+        std::unique_ptr<Node> resolveAsOperation(Utils::ErrorContainer& errors);
     };
 }

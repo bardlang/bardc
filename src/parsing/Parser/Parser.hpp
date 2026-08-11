@@ -9,6 +9,7 @@
 #pragma once
 
 #include "../nodes/Node.hpp"
+#include "../nodes/raw/Node.hpp"
 #include <Bardlang/lexing.hpp>
 #include <functional>
 
@@ -86,6 +87,6 @@ namespace Bardlang::Parsing {
                 return ptr;
             }
 
-            friend class Nodes::AmbiguousSymbolStatementNode;
+            friend class Nodes::Raw::AmbiguousSymbolStatement;
     };
 }

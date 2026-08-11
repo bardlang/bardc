@@ -11,8 +11,8 @@
 #include <variant>
 
 
-namespace Bardlang::Parsing::Nodes {
+namespace Bardlang::Parsing::Nodes::Raw {
     struct AmbiguousSymbolStatement;
 
-    using RawNode = std::variant<AmbiguousSymbolStatement>;
+    using Node = std::variant<AmbiguousSymbolStatement>;
 }
