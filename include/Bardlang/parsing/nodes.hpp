@@ -10,3 +10,4 @@
 #pragma once
 
 #include "nodes/raw.hpp"
+#include "nodes/variant.hpp"
