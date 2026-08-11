@@ -1,0 +1,13 @@
+/*
+** EPITECH PROJECT, 2026
+** Project - Bardlang
+** File description:
+** Header file for
+** Bardlang's raw
+** parsing nodes
+*/
+
+#pragma once
+
+#include "../../../../src/parsing/nodes/raw/AmbiguousSymbolStatement/AmbiguousSymbolStatement.hpp"
+#include "../../../../src/parsing/nodes/raw/BinaryOperation/BinaryOperation.hpp"
