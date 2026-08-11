@@ -11,6 +11,7 @@
 
 #include "../../../../src/parsing/nodes/raw/AmbiguousSymbolStatement/AmbiguousSymbolStatement.hpp"
 #include "../../../../src/parsing/nodes/raw/BinaryOperation/BinaryOperation.hpp"
+#include "../../../../src/parsing/nodes/raw/Container/Container.hpp"
 #include "../../../../src/parsing/nodes/raw/Float32Literal/Float32Literal.hpp"
 #include "../../../../src/parsing/nodes/raw/FunctionCall/FunctionCall.hpp"
 #include "../../../../src/parsing/nodes/raw/FunctionDefinition/FunctionDefinition.hpp"

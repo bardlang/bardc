@@ -14,7 +14,7 @@
 
 
 namespace Bardlang::Parsing::Nodes::Raw {
-    struct UnaryOperationNode {
+    struct UnaryOperation {
         Lexing::Token op;
         std::unique_ptr<Node> value;
     };

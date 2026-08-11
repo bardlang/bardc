@@ -15,7 +15,7 @@
 
 
 namespace Bardlang::Parsing::Nodes::Raw {
-    struct FunctionCallNode {
+    struct FunctionCall {
         std::unique_ptr<Node> function;
         std::vector<std::unique_ptr<Node>> arguments;
     };

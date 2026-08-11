@@ -12,7 +12,7 @@
 
 
 namespace Bardlang::Parsing::Nodes::Raw {
-    struct TypeNode {
+    struct Type {
         Lexing::Token name;
     };
 }

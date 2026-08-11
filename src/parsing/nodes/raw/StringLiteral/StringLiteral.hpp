@@ -12,7 +12,7 @@
 
 
 namespace Bardlang::Parsing::Nodes::Raw {
-    struct StringLiteralNode {
+    struct StringLiteral {
         Lexing::Token repr;
 
         inline const std::string& value() const { return repr.lexeme; }
