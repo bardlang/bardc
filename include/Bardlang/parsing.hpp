@@ -10,7 +10,5 @@
 #pragma once
 
 #include "parsing/nodes.hpp"
-#include "../../src/parsing/passes/AmbiguityResolver/AmbiguityResolver.hpp"
-#include "../../src/parsing/passes/ASTPrinter/ASTPrinter.hpp"
+#include "parsing/passes.hpp"
 #include "../../src/parsing/Parser/Parser.hpp"
-#include "../../src/parsing/NodeVisitor.hpp"
