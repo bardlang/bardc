@@ -1,0 +1,29 @@
+/*
+** EPITECH PROJECT, 2026
+** Project - Bardlang
+** File description:
+** Header file for
+** FunctionDefinition node
+*/
+
+#pragma once
+
+#include "../Node.hpp"
+#include <Bardlang/lexing.hpp>
+#include <memory>
+#include <vector>
+
+
+namespace Bardlang::Parsing::Nodes::Raw {
+    struct FunctionDefinition {
+        struct Parameter {
+            Lexing::Token type;
+            Lexing::Token name;
+        };
+
+        Lexing::Token returnType;
+        Lexing::Token name;
+        std::vector<Parameter> parameters;
+        std::unique_ptr<Node> definition;
+    };
+}
