@@ -21,3 +21,4 @@
 #include "../../../../src/parsing/nodes/raw/UnaryOperation/UnaryOperation.hpp"
 #include "../../../../src/parsing/nodes/raw/VariableAccess/VariableAccess.hpp"
 #include "../../../../src/parsing/nodes/raw/VariableAssignment/VariableAssignment.hpp"
+#include "../../../../src/parsing/nodes/raw/VariableDeclaration/VariableDeclaration.hpp"
