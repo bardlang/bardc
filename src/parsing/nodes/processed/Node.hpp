@@ -13,6 +13,7 @@
 
 
 namespace Bardlang::Parsing::Nodes::inline Processed {
+    struct Float32Literal;
     struct FloatCast;
     struct IntCast;
     struct UintCast;
