@@ -25,11 +25,18 @@ void Bardlang::Parsing::Passes::AmbiguityResolver::apply(RawNode& rawAST)
 
 void Bardlang::Parsing::Passes::AmbiguityResolver::operator()(Nodes::Raw::AmbiguousSymbolStatement& node)
 {
-    RawNode resolvedNode = m_Types.contains(node.statement[0].lexeme)
-        ? node.resolveAsDeclaration(m_ErrorContainer)
-        : node.resolveAsOperation(m_ErrorContainer);
+    // If the first token isn't a type, the
+    // resulting statement is an expression statement,
+    // and thus a variable declaration and function
+    // definition can be excluded without a doubt.
+    if (!m_Types.contains(node.statement[0].lexeme)) {
+        *m_Current = node.resolveAsOperation(m_ErrorContainer);
+        return;
+    }
 
-    m_Current->swap(resolvedNode);
+    *m_Current = node.mayBeFunction()
+        ? node.resolveAsFunctionDefinition(m_ErrorContainer)
+        : node.resolveAsDeclaration(m_ErrorContainer);
 }
 void Bardlang::Parsing::Passes::AmbiguityResolver::operator()(Nodes::Raw::Container& node)
 {

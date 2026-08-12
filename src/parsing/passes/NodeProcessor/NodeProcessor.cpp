@@ -111,7 +111,7 @@ auto Bardlang::Parsing::Passes::NodeProcessor::operator()(Raw::VariableAssignmen
 
 auto Bardlang::Parsing::Passes::NodeProcessor::operator()(Raw::VariableDeclaration& node) -> std::unique_ptr<Node>
 {
-    return makeNodePtr<VariableDeclaration>(visit(node.type));
+    return makeNodePtr<VariableDeclaration>(visit(node.type), node.identifier, visit(node.initValue));
 }
 
 auto Bardlang::Parsing::Passes::NodeProcessor::visit(std::unique_ptr<Raw::Node>& node) -> std::unique_ptr<Node>
