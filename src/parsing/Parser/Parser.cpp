@@ -26,14 +26,14 @@ Bardlang::Parsing::Parser::Parser(Lexing::ITokenStream& input, Utils::ErrorConta
     }
 }
 
-auto Bardlang::Parsing::Parser::parse() -> RawNode
+auto Bardlang::Parsing::Parser::parse() -> std::unique_ptr<Nodes::Node>
 {
     auto result = parseProgram();
 
     applyTypePass(result);
     applyAmbiguityResolverPass(result);
 
-    return result;
+    return applyNodeProcessingPass(std::move(result));
 }
 
 /* ----------------------------- Parser Passes ---------------------------- */
@@ -76,6 +76,25 @@ void Bardlang::Parsing::Parser::applyAmbiguityResolverPass(RawNode& ast)
     resolver.registerType("void");
 
     resolver.apply(ast);
+}
+
+/**
+ * Applies the node processing pass
+ * to the given AST.
+ *
+ * This pass is responsible for converting
+ * all nodes of the AST to a higher-level
+ * representation (from raw nodes to
+ * processed nodes).
+ *
+ * This is done to make it easier to work
+ * with the AST in later stages (less to
+ * worry about, and relevant information is
+ * more easily accessible).
+ */
+auto Bardlang::Parsing::Parser::applyNodeProcessingPass(RawNode&& rawAST) -> std::unique_ptr<Nodes::Node>
+{
+    return nullptr;
 }
 
 

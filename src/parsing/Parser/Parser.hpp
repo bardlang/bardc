@@ -33,7 +33,7 @@ namespace Bardlang::Parsing {
         public:
             Parser(Lexing::ITokenStream& input, Utils::ErrorContainer& errors);
 
-            RawNode parse();
+            std::unique_ptr<Nodes::Node> parse();
 
             inline bool eof() const { return m_Current.type == Lexing::TokenType::END; }
 
@@ -41,6 +41,7 @@ namespace Bardlang::Parsing {
             // Passes:
             void applyTypePass(RawNode& ast);
             void applyAmbiguityResolverPass(RawNode& ast);
+            std::unique_ptr<Nodes::Node> applyNodeProcessingPass(RawNode&& rawAST);
 
             // Grammar:
             RawNode parseProgram();
