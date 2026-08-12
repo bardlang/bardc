@@ -10,39 +10,47 @@
 #include <Bardlang/parsing.hpp>
 
 
-Bardlang::Parsing::Passes::AmbiguityResolver::AmbiguityResolver() noexcept
+Bardlang::Parsing::Passes::AmbiguityResolver::AmbiguityResolver(Utils::ErrorContainer& errors) noexcept
     : m_Types()
     , m_Current(nullptr)
+    , m_ErrorContainer(errors)
 {
 
 }
 
-void Bardlang::Parsing::Passes::AmbiguityResolver::apply(Nodes::NodePtr& ast)
+void Bardlang::Parsing::Passes::AmbiguityResolver::apply(RawNode& rawAST)
 {
-    visit(ast);
+    visit(rawAST);
 }
 
-void Bardlang::Parsing::Passes::AmbiguityResolver::operator()(Nodes::AmbiguousSymbolStatementNode& node)
+void Bardlang::Parsing::Passes::AmbiguityResolver::operator()(Nodes::Raw::AmbiguousSymbolStatement& node)
 {
-    Nodes::NodePtr resolvedNode = m_Types.contains(node.ambiguousToken().lexeme)
-        ? node.resolveAsDeclaration()
-        : node.resolveAsOperation();
+    // If the first token isn't a type, the
+    // resulting statement is an expression statement,
+    // and thus a variable declaration and function
+    // definition can be excluded without a doubt.
+    if (!m_Types.contains(node.statement[0].lexeme)) {
+        *m_Current = node.resolveAsOperation(m_ErrorContainer);
+        return;
+    }
 
-    m_Current->swap(resolvedNode);
+    *m_Current = node.mayBeFunction()
+        ? node.resolveAsFunctionDefinition(m_ErrorContainer)
+        : node.resolveAsDeclaration(m_ErrorContainer);
 }
-void Bardlang::Parsing::Passes::AmbiguityResolver::operator()(Nodes::ContainerNode& node)
+void Bardlang::Parsing::Passes::AmbiguityResolver::operator()(Nodes::Raw::Container& node)
 {
-    for (auto& childNode : node) {
+    for (auto& childNode : node.nodes) {
         visit(childNode);
     }
 }
 
-void Bardlang::Parsing::Passes::AmbiguityResolver::operator()(Nodes::FunctionDefinitionNode& node)
+void Bardlang::Parsing::Passes::AmbiguityResolver::operator()(Nodes::Raw::FunctionDefinition& node)
 {
-    visit(node.getDefinition());
+    visit(node.definition);
 }
 
-void Bardlang::Parsing::Passes::AmbiguityResolver::visit(Nodes::NodePtr& node)
+void Bardlang::Parsing::Passes::AmbiguityResolver::visit(RawNode& node)
 {
     m_Current = &node;
     std::visit(*this, *node);

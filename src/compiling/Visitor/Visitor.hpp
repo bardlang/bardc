@@ -16,32 +16,34 @@
 namespace Bardlang::Compiling {
     class Context;
 
-    class Visitor : public Parsing::NodeVisitor<std::unique_ptr<IType>> {
+    class Visitor {
         using Ret = std::unique_ptr<IType>;
 
         Context& m_Context;
 
         public:
-            using Parsing::NodeVisitor<Ret>::operator();
-
             Visitor(Context& context);
 
-            Ret operator()(const Parsing::Nodes::BinaryOperationNode& node);
-            Ret operator()(const Parsing::Nodes::ContainerNode& node);
-            Ret operator()(const Parsing::Nodes::FloatLiteralNode& node);
-            Ret operator()(const Parsing::Nodes::FunctionCallNode& node);
-            Ret operator()(const Parsing::Nodes::FunctionDefinitionNode& node);
-            Ret operator()(const Parsing::Nodes::IntegerLiteralNode& node);
-            Ret operator()(const Parsing::Nodes::PointerTypeNode& node);
-            Ret operator()(const Parsing::Nodes::StringLiteralNode& node);
-            Ret operator()(const Parsing::Nodes::TypeNode& node);
-            Ret operator()(const Parsing::Nodes::UnaryOperationNode& node);
-            Ret operator()(const Parsing::Nodes::VariableAccessNode& node);
-            Ret operator()(const Parsing::Nodes::VariableAssignmentNode& node);
-            Ret operator()(const Parsing::Nodes::VariableDeclarationNode& node);
+            Ret operator()(const Parsing::Nodes::BinaryOperation& node);
+            Ret operator()(const Parsing::Nodes::Container& node);
+            Ret operator()(const Parsing::Nodes::DynamicFunctionCall& node);
+            Ret operator()(const Parsing::Nodes::Float32Literal& node);
+            Ret operator()(const Parsing::Nodes::FloatCast& node);
+            Ret operator()(const Parsing::Nodes::FunctionDefinition& node);
+            Ret operator()(const Parsing::Nodes::Int32Literal& node);
+            Ret operator()(const Parsing::Nodes::IntCast& node);
+            Ret operator()(const Parsing::Nodes::PointerType& node);
+            Ret operator()(const Parsing::Nodes::StaticFunctionCall& node);
+            Ret operator()(const Parsing::Nodes::StringLiteral& node);
+            Ret operator()(const Parsing::Nodes::Type& node);
+            Ret operator()(const Parsing::Nodes::UintCast& node);
+            Ret operator()(const Parsing::Nodes::UnaryOperation& node);
+            Ret operator()(const Parsing::Nodes::VariableAccess& node);
+            Ret operator()(const Parsing::Nodes::VariableAssignment& node);
+            Ret operator()(const Parsing::Nodes::VariableDeclaration& node);
 
         private:
-            Ret visit(const Parsing::Nodes::NodePtr& node);
+            Ret visit(const std::unique_ptr<Parsing::Nodes::Node>& node);
             Ret visit(const Parsing::Nodes::Node& node);
 
             void loadConstant(std::size_t address, const IType& value);

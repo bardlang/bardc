@@ -39,7 +39,7 @@ namespace Bardlang::Compiling::Types {
             inline bool isCompileConstant() const noexcept override { return m_CompileTimeFunction.chunk != DYNAMIC_CHUNK_ID; }
             const std::uint8_t* constantValue() const noexcept override { return isCompileConstant() ? reinterpret_cast<const uint8_t*>(&m_CompileTimeFunction) : nullptr; }
 
-            std::unique_ptr<IType> emitInvoke(std::span<const Parsing::Nodes::NodePtr> args, NodePushFnc pushArg, DataPool& instructions) const noexcept override;
+            std::unique_ptr<IType> emitInvoke(std::span<const std::unique_ptr<Parsing::Nodes::Node>> args, NodePushFnc pushArg, DataPool& instructions) const noexcept override;
 
             std::unique_ptr<IType> clone() const override;
     };
