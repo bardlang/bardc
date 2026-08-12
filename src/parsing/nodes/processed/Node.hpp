@@ -21,8 +21,10 @@ namespace Bardlang::Parsing::Nodes::inline Processed {
     struct FunctionDefinition;
     struct Int32Literal;
     struct IntCast;
+    struct PointerType;
     struct StaticFunctionCall;
     struct StringLiteral;
+    struct Type;
     struct UintCast;
 
     using Node = std::variant<BinaryOperation,
@@ -33,8 +35,10 @@ namespace Bardlang::Parsing::Nodes::inline Processed {
                               FunctionDefinition,
                               Int32Literal,
                               IntCast,
+                              PointerType,
                               StaticFunctionCall,
                               StringLiteral,
+                              Type,
                               UintCast>;
 }
 

@@ -17,6 +17,8 @@
 #include "../../../../src/parsing/nodes/processed/FunctionDefinition/FunctionDefinition.hpp"
 #include "../../../../src/parsing/nodes/processed/Int32Literal/Int32Literal.hpp"
 #include "../../../../src/parsing/nodes/processed/IntCast/IntCast.hpp"
+#include "../../../../src/parsing/nodes/processed/PointerType/PointerType.hpp"
 #include "../../../../src/parsing/nodes/processed/StaticFunctionCall/StaticFunctionCall.hpp"
 #include "../../../../src/parsing/nodes/processed/StringLiteral/StringLiteral.hpp"
+#include "../../../../src/parsing/nodes/processed/Type/Type.hpp"
 #include "../../../../src/parsing/nodes/processed/UintCast/UintCast.hpp"
