@@ -13,6 +13,7 @@
 
 
 namespace Bardlang::Parsing::Nodes::inline Processed {
+    struct BinaryOperation;
     struct Container;
     struct DynamicFunctionCall;
     struct Float32Literal;
@@ -24,7 +25,8 @@ namespace Bardlang::Parsing::Nodes::inline Processed {
     struct StringLiteral;
     struct UintCast;
 
-    using Node = std::variant<Container,
+    using Node = std::variant<BinaryOperation,
+                              Container,
                               DynamicFunctionCall,
                               Float32Literal,
                               FloatCast,

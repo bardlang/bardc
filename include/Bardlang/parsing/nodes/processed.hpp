@@ -9,6 +9,7 @@
 
 #pragma once
 
+#include "../../../../src/parsing/nodes/processed/BinaryOperation/BinaryOperation.hpp"
 #include "../../../../src/parsing/nodes/processed/Container/Container.hpp"
 #include "../../../../src/parsing/nodes/processed/DynamicFunctionCall/DynamicFunctionCall.hpp"
 #include "../../../../src/parsing/nodes/processed/Float32Literal/Float32Literal.hpp"
