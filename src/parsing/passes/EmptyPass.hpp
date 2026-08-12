@@ -11,7 +11,6 @@
 #include <Bardlang/parsing/nodes/variant.hpp>
 
 
-
 namespace Bardlang::Parsing::Passes {
     template <typename T>
     class EmptyPass {
