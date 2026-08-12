@@ -310,13 +310,30 @@ auto Bardlang::Parsing::Parser::parseAmbiguousDeclaration() -> RawNode
     auto nodeptr = Nodes::makeNodePtr<Nodes::Raw::AmbiguousSymbolStatement>();
     auto& node = std::get<Nodes::Raw::AmbiguousSymbolStatement>(*nodeptr);
 
+    unsigned int braceDepth = 0;
+    std::function<bool()> endCondition = [&](){ return match(Lexing::TokenType::SEMICOLON); };
+
     node.statement.push_back(m_Current);
-    while (m_Current.type != Lexing::TokenType::SEMICOLON && m_Current.type != Lexing::TokenType::END) {
+    while (!endCondition() && !match(Lexing::TokenType::END)) {
+        // If the statement contains the sequence ') {', then it
+        // is guaranteed to be a function declaration. As such,
+        // the end condition should be '}', not ';' (since scopes
+        // don't need to end in ';').
+        if (match(0, Lexing::TokenType::RPAREN) && match(1, Lexing::TokenType::LBRACE)) {
+            endCondition = [&](){ return match(Lexing::TokenType::RBRACE) && braceDepth == 0; };
+        }
+
         advance();
         node.statement.push_back(m_Current);
+
+        if (match(Lexing::TokenType::LBRACE))
+            braceDepth++;
+        if (match(Lexing::TokenType::RBRACE))
+            braceDepth--;
     }
 
-    matchErr(Lexing::TokenType::SEMICOLON);
+    if (!endCondition())
+        throw Exceptions::SyntaxError(m_Current);
     advance();
 
     return nodeptr;
@@ -661,7 +678,7 @@ void Bardlang::Parsing::Parser::matchErr(Lexing::TokenType expected)
  */
 void Bardlang::Parsing::Parser::skipSemicolons()
 {
-    while (m_Current.type == Lexing::TokenType::SEMICOLON) {
+    while (match(Lexing::TokenType::SEMICOLON)) {
         advance();
     }
 }
