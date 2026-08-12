@@ -85,7 +85,7 @@ namespace Bardlang::Parsing {
             template<typename T>
             RawNode makeSubAtom()
             {
-                RawNode ptr = Nodes::makeRawNodePtr<T>(m_Current);
+                RawNode ptr = Nodes::makeNodePtr<T>(m_Current);
                 advance();
 
                 return ptr;
