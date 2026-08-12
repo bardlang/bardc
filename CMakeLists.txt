@@ -57,6 +57,23 @@ add_executable(bardlangc
    src/lexing/streams/SpanTokenStream/SpanTokenStream.cpp
    src/lexing/streams/ITokenStream.hpp
    src/lexing/Token/Token.cpp
+   src/parsing/nodes/processed/BinaryOperation/BinaryOperation.cpp
+   src/parsing/nodes/processed/Container/Container.cpp
+   src/parsing/nodes/processed/DynamicFunctionCall/DynamicFunctionCall.cpp
+   src/parsing/nodes/processed/Float32Literal/Float32Literal.cpp
+   src/parsing/nodes/processed/FloatCast/FloatCast.cpp
+   src/parsing/nodes/processed/FunctionDefinition/FunctionDefinition.cpp
+   src/parsing/nodes/processed/Int32Literal/Int32Literal.cpp
+   src/parsing/nodes/processed/IntCast/IntCast.cpp
+   src/parsing/nodes/processed/PointerType/PointerType.cpp
+   src/parsing/nodes/processed/StaticFunctionCall/StaticFunctionCall.cpp
+   src/parsing/nodes/processed/StringLiteral/StringLiteral.cpp
+   src/parsing/nodes/processed/Type/Type.cpp
+   src/parsing/nodes/processed/UintCast/UintCast.cpp
+   src/parsing/nodes/processed/UnaryOperation/UnaryOperation.cpp
+   src/parsing/nodes/processed/VariableAccess/VariableAccess.cpp
+   src/parsing/nodes/processed/VariableAssignment/VariableAssignment.cpp
+   src/parsing/nodes/processed/VariableDeclaration/VariableDeclaration.cpp
    src/parsing/nodes/raw/AmbiguousSymbolStatement/AmbiguousSymbolStatement.cpp
    src/parsing/nodes/raw/BinaryOperation/BinaryOperation.cpp
    src/parsing/nodes/raw/Container/Container.cpp
