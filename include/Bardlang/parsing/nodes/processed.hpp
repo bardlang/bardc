@@ -9,7 +9,13 @@
 
 #pragma once
 
+#include "../../../../src/parsing/nodes/processed/Container/Container.hpp"
+#include "../../../../src/parsing/nodes/processed/DynamicFunctionCall/DynamicFunctionCall.hpp"
 #include "../../../../src/parsing/nodes/processed/Float32Literal/Float32Literal.hpp"
 #include "../../../../src/parsing/nodes/processed/FloatCast/FloatCast.hpp"
+#include "../../../../src/parsing/nodes/processed/FunctionDefinition/FunctionDefinition.hpp"
+#include "../../../../src/parsing/nodes/processed/Int32Literal/Int32Literal.hpp"
 #include "../../../../src/parsing/nodes/processed/IntCast/IntCast.hpp"
+#include "../../../../src/parsing/nodes/processed/StaticFunctionCall/StaticFunctionCall.hpp"
+#include "../../../../src/parsing/nodes/processed/StringLiteral/StringLiteral.hpp"
 #include "../../../../src/parsing/nodes/processed/UintCast/UintCast.hpp"
