@@ -21,7 +21,7 @@ namespace Bardlang::Parsing::Nodes::Raw {
             Lexing::Token name;
         };
 
-        Lexing::Token returnType;
+        std::unique_ptr<Node> returnType;
         Lexing::Token name;
         std::vector<Parameter> parameters;
         std::unique_ptr<Node> definition;

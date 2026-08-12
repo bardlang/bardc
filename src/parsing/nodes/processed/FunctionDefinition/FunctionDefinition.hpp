@@ -16,7 +16,7 @@ namespace Bardlang::Parsing::Nodes::inline Processed {
     struct FunctionDefinition {
         using Parameter = Raw::FunctionDefinition::Parameter;
 
-        Lexing::Token returnType;
+        std::unique_ptr<Processed::Node> returnType;
         Lexing::Token name;
         std::vector<Parameter> parameters;
         std::unique_ptr<Processed::Node> definition;

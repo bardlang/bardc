@@ -443,8 +443,7 @@ auto Bardlang::Parsing::Parser::parseVariableDeclaration() -> RawNode
  */
 auto Bardlang::Parsing::Parser::parseFunctionDefinition() -> RawNode
 {
-    Lexing::Token type = m_Current;
-    advance();
+    RawNode type = parseType();
 
     Lexing::Token name = m_Current;
     advance();
@@ -463,7 +462,10 @@ auto Bardlang::Parsing::Parser::parseFunctionDefinition() -> RawNode
     advance();  // skip '}'
 
     return Nodes::makeNodePtr<Nodes::Raw::FunctionDefinition>(
-        type, name, std::vector<Nodes::Raw::FunctionDefinition::Parameter>(), std::move(body)
+        std::move(type),
+        name,
+        std::vector<Nodes::Raw::FunctionDefinition::Parameter>(),
+        std::move(body)
     );
 }
 
