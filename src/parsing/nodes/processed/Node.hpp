@@ -26,6 +26,10 @@ namespace Bardlang::Parsing::Nodes::inline Processed {
     struct StringLiteral;
     struct Type;
     struct UintCast;
+    struct UnaryOperation;
+    struct VariableAccess;
+    struct VariableAssignment;
+    struct VariableDeclaration;
 
     using Node = std::variant<BinaryOperation,
                               Container,
@@ -39,7 +43,11 @@ namespace Bardlang::Parsing::Nodes::inline Processed {
                               StaticFunctionCall,
                               StringLiteral,
                               Type,
-                              UintCast>;
+                              UintCast,
+                              UnaryOperation,
+                              VariableAccess,
+                              VariableAssignment,
+                              VariableDeclaration>;
 }
 
 namespace Bardlang::Parsing::Nodes {

@@ -22,3 +22,7 @@
 #include "../../../../src/parsing/nodes/processed/StringLiteral/StringLiteral.hpp"
 #include "../../../../src/parsing/nodes/processed/Type/Type.hpp"
 #include "../../../../src/parsing/nodes/processed/UintCast/UintCast.hpp"
+#include "../../../../src/parsing/nodes/processed/UnaryOperation/UnaryOperation.hpp"
+#include "../../../../src/parsing/nodes/processed/VariableAccess/VariableAccess.hpp"
+#include "../../../../src/parsing/nodes/processed/VariableAssignment/VariableAssignment.hpp"
+#include "../../../../src/parsing/nodes/processed/VariableDeclaration/VariableDeclaration.hpp"
