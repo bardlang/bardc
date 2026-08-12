@@ -9,10 +9,23 @@
 #pragma once
 
 #include <type_traits>
+#include <variant>
 #include <memory>
 
 
 namespace Bardlang::Utils {
+    template <typename T, typename V>
+    struct is_variant_of : std::false_type {};
+
+    template <typename T, typename... Vs>
+    struct is_variant_of<T, std::variant<Vs...>> : std::bool_constant<(std::is_same<T, Vs>::value || ...)> {};
+
+    template <typename T, typename V>
+    inline constexpr bool is_variant_of_v = is_variant_of<T, V>::value;
+
+    template <typename T, typename V>
+    concept VariantOf = is_variant_of_v<T, V>;
+
     template <typename T>
     concept NumberType = std::is_integral_v<T> || std::is_floating_point_v<T> || std::is_enum_v<T>;
 

@@ -8,35 +8,36 @@
 
 #pragma once
 
-#include "../../NodeVisitor.hpp"
+#include <Bardlang/parsing/nodes/variant.hpp>
 #include <ostream>
 #include <string>
 
 
 namespace Bardlang::Parsing::Passes {
-    class ASTPrinter : public Parsing::NodeVisitor<> {
+    class ASTPrinter {
         unsigned short m_Depth;
         std::ostream& m_Stream;
 
         public:
-            using Parsing::NodeVisitor<>::operator();
-
             ASTPrinter(std::ostream& stream);
 
-            void operator()(const Bardlang::Parsing::Nodes::AmbiguousSymbolStatementNode& node);
-            void operator()(const Bardlang::Parsing::Nodes::BinaryOperationNode& node);
-            void operator()(const Bardlang::Parsing::Nodes::ContainerNode& node);
-            void operator()(const Bardlang::Parsing::Nodes::FloatLiteralNode& node);
-            void operator()(const Bardlang::Parsing::Nodes::FunctionCallNode& node);
-            void operator()(const Bardlang::Parsing::Nodes::FunctionDefinitionNode& node);
-            void operator()(const Bardlang::Parsing::Nodes::IntegerLiteralNode& node);
-            void operator()(const Bardlang::Parsing::Nodes::PointerTypeNode& node);
-            void operator()(const Bardlang::Parsing::Nodes::StringLiteralNode& node);
-            void operator()(const Bardlang::Parsing::Nodes::TypeNode& node);
-            void operator()(const Bardlang::Parsing::Nodes::UnaryOperationNode& node);
-            void operator()(const Bardlang::Parsing::Nodes::VariableAccessNode& node);
-            void operator()(const Bardlang::Parsing::Nodes::VariableAssignmentNode& node);
-            void operator()(const Bardlang::Parsing::Nodes::VariableDeclarationNode& node);
+            void operator()(const Nodes::BinaryOperation& node);
+            void operator()(const Nodes::Container& node);
+            void operator()(const Nodes::DynamicFunctionCall& node);
+            void operator()(const Nodes::Float32Literal& node);
+            void operator()(const Nodes::FloatCast& node);
+            void operator()(const Nodes::FunctionDefinition& node);
+            void operator()(const Nodes::Int32Literal& node);
+            void operator()(const Nodes::IntCast& node);
+            void operator()(const Nodes::PointerType& node);
+            void operator()(const Nodes::StaticFunctionCall& node);
+            void operator()(const Nodes::StringLiteral& node);
+            void operator()(const Nodes::Type& node);
+            void operator()(const Nodes::UintCast& node);
+            void operator()(const Nodes::UnaryOperation& node);
+            void operator()(const Nodes::VariableAccess& node);
+            void operator()(const Nodes::VariableAssignment& node);
+            void operator()(const Nodes::VariableDeclaration& node);
 
         private:
             inline std::ostream& stream() { return m_Stream << std::string(m_Depth * 2, ' '); }

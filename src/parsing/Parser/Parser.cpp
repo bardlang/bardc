@@ -26,14 +26,14 @@ Bardlang::Parsing::Parser::Parser(Lexing::ITokenStream& input, Utils::ErrorConta
     }
 }
 
-Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parse()
+auto Bardlang::Parsing::Parser::parse() -> std::unique_ptr<Nodes::Node>
 {
     auto result = parseProgram();
 
     applyTypePass(result);
     applyAmbiguityResolverPass(result);
 
-    return result;
+    return applyNodeProcessingPass(std::move(result));
 }
 
 /* ----------------------------- Parser Passes ---------------------------- */
@@ -46,7 +46,7 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parse()
  * all type definitions at the beginning
  * of the AST.
  */
-void Bardlang::Parsing::Parser::applyTypePass(Nodes::NodePtr& node)
+void Bardlang::Parsing::Parser::applyTypePass(RawNode& node)
 {
 
 }
@@ -60,9 +60,9 @@ void Bardlang::Parsing::Parser::applyTypePass(Nodes::NodePtr& node)
  * knowledge about the defined types
  * during initial parsing.
  */
-void Bardlang::Parsing::Parser::applyAmbiguityResolverPass(Nodes::NodePtr& ast)
+void Bardlang::Parsing::Parser::applyAmbiguityResolverPass(RawNode& ast)
 {
-    Passes::AmbiguityResolver resolver;
+    Passes::AmbiguityResolver resolver(m_Errors);
 
     // TODO: retrieve these from somewhere
     resolver.registerType("bool");
@@ -78,6 +78,27 @@ void Bardlang::Parsing::Parser::applyAmbiguityResolverPass(Nodes::NodePtr& ast)
     resolver.apply(ast);
 }
 
+/**
+ * Applies the node processing pass
+ * to the given AST.
+ *
+ * This pass is responsible for converting
+ * all nodes of the AST to a higher-level
+ * representation (from raw nodes to
+ * processed nodes).
+ *
+ * This is done to make it easier to work
+ * with the AST in later stages (less to
+ * worry about, and relevant information is
+ * more easily accessible).
+ */
+auto Bardlang::Parsing::Parser::applyNodeProcessingPass(RawNode&& rawAST) -> std::unique_ptr<Nodes::Node>
+{
+    Passes::NodeProcessor processor;
+
+    return std::visit(processor, *rawAST);
+}
+
 
 /* -------------------------------- Grammar ------------------------------- */
 
@@ -87,7 +108,7 @@ void Bardlang::Parsing::Parser::applyAmbiguityResolverPass(Nodes::NodePtr& ast)
  * Grammar:
  * program := [ ";"* <stmt> ]*
  */
-Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseProgram()
+auto Bardlang::Parsing::Parser::parseProgram() -> RawNode
 {
     return parseStatementGroup(Lexing::TokenType::END);
 }
@@ -103,12 +124,12 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseProgram()
  *      | "{" [ ";"* <stmt> ]* "}"
  *      | <expr> ";"
  */
-Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseStatement()
+auto Bardlang::Parsing::Parser::parseStatement() -> RawNode
 {
     switch (m_Current.type) {
         case Lexing::TokenType::LBRACE: {
             advance();  // skip "{"
-            Nodes::NodePtr block = parseStatementGroup(Lexing::TokenType::RBRACE);
+            RawNode block = parseStatementGroup(Lexing::TokenType::RBRACE);
             advance();  // skip "}"
 
             return block;
@@ -139,12 +160,12 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseStatement()
     }
 }
 
-Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseExpression()
+auto Bardlang::Parsing::Parser::parseExpression() -> RawNode
 {
     return parseComparisonOperation();
 }
 
-Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseComparisonOperation()
+auto Bardlang::Parsing::Parser::parseComparisonOperation() -> RawNode
 {
     return parseBinaryOperation(
         [&](){ return parseBooleanOperation(); },
@@ -156,12 +177,12 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseComparisonOper
     );
 }
 
-Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseBooleanOperation()
+auto Bardlang::Parsing::Parser::parseBooleanOperation() -> RawNode
 {
     return parseTerm();
 }
 
-Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseTerm()
+auto Bardlang::Parsing::Parser::parseTerm() -> RawNode
 {
     return parseBinaryOperation(
         [&](){ return parseFactor(); },
@@ -169,7 +190,7 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseTerm()
     );
 }
 
-Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseFactor()
+auto Bardlang::Parsing::Parser::parseFactor() -> RawNode
 {
     return parseBinaryOperation(
         [&](){ return parseUnaryOperation(); },
@@ -177,7 +198,7 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseFactor()
     );
 }
 
-Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseUnaryOperation()
+auto Bardlang::Parsing::Parser::parseUnaryOperation() -> RawNode
 {
     switch (m_Current.type) {
         case Lexing::TokenType::OP_MUL:
@@ -187,24 +208,24 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseUnaryOperation
             Lexing::Token op = m_Current;
             advance();
 
-            Nodes::NodePtr value = parseUnaryOperation();
-            return Nodes::makeNodePtr<Nodes::UnaryOperationNode>(op, std::move(value));
+            RawNode value = parseUnaryOperation();
+            return Nodes::makeNodePtr<Nodes::Raw::UnaryOperation>(op, std::move(value));
         }
 
         default: return parseAtom();
     }
 }
 
-Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseAtom()
+auto Bardlang::Parsing::Parser::parseAtom() -> RawNode
 {
     return parseAtom(parseSubAtom());
 }
 
-Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseAtom(Nodes::NodePtr&& atom)
+auto Bardlang::Parsing::Parser::parseAtom(RawNode&& atom) -> RawNode
 {
     switch (m_Current.type) {
         case Lexing::TokenType::LPAREN: {
-            Nodes::NodePtr fncCall = parseFunctionCall(std::move(atom));
+            RawNode fncCall = parseFunctionCall(std::move(atom));
             return parseAtom(std::move(fncCall));
         }
 
@@ -212,16 +233,16 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseAtom(Nodes::No
     }
 }
 
-Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseSubAtom()
+auto Bardlang::Parsing::Parser::parseSubAtom() -> RawNode
 {
     switch (m_Current.type) {
-        case Lexing::TokenType::STRING_LITERAL: return makeSubAtom<Nodes::StringLiteralNode>();
-        case Lexing::TokenType::INTEGER_LITERAL: return makeSubAtom<Nodes::IntegerLiteralNode>();
-        case Lexing::TokenType::FLOAT_LITERAL: return makeSubAtom<Nodes::FloatLiteralNode>();
-        case Lexing::TokenType::SYMBOL: return makeSubAtom<Nodes::VariableAccessNode>();
+        case Lexing::TokenType::STRING_LITERAL: return makeSubAtom<Nodes::Raw::StringLiteral>();
+        case Lexing::TokenType::INTEGER_LITERAL: return makeSubAtom<Nodes::Raw::Int32Literal>();
+        case Lexing::TokenType::FLOAT_LITERAL: return makeSubAtom<Nodes::Raw::Float32Literal>();
+        case Lexing::TokenType::SYMBOL: return makeSubAtom<Nodes::Raw::VariableAccess>();
         case Lexing::TokenType::LPAREN: {
             advance();
-            Nodes::NodePtr expr = parseExpression();
+            RawNode expr = parseExpression();
 
             matchErr(Lexing::TokenType::RPAREN);
             advance();
@@ -244,17 +265,17 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseSubAtom()
  * Example:
  * const MyType***
  */
-Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseType()
+auto Bardlang::Parsing::Parser::parseType() -> RawNode
 {
     // TODO: type attributes
 
     matchErr(Lexing::TokenType::SYMBOL);
-    Nodes::NodePtr type = Nodes::makeNodePtr<Nodes::TypeNode>(m_Current);
+    RawNode type = Nodes::makeNodePtr<Nodes::Raw::Type>(m_Current);
     advance();
 
     // pointer type
     while (match(Lexing::TokenType::OP_MUL)) {
-        type = Nodes::makeNodePtr<Nodes::PointerTypeNode>(std::move(type), m_Current);
+        type = Nodes::makeNodePtr<Nodes::Raw::PointerType>(std::move(type), m_Current);
         advance();
     }
 
@@ -285,18 +306,35 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseType()
  * which case it can't go as far as the parenthesis
  * without losing tokens.
  */
-Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseAmbiguousDeclaration()
+auto Bardlang::Parsing::Parser::parseAmbiguousDeclaration() -> RawNode
 {
-    auto nodeptr = Nodes::makeNodePtr<Nodes::AmbiguousSymbolStatementNode>(m_Errors);
-    auto& node = std::get<Nodes::AmbiguousSymbolStatementNode>(*nodeptr);
+    auto nodeptr = Nodes::makeNodePtr<Nodes::Raw::AmbiguousSymbolStatement>();
+    auto& node = std::get<Nodes::Raw::AmbiguousSymbolStatement>(*nodeptr);
 
-    node.pushToken(m_Current);
-    while (m_Current.type != Lexing::TokenType::SEMICOLON && m_Current.type != Lexing::TokenType::END) {
+    unsigned int braceDepth = 0;
+    std::function<bool()> endCondition = [&](){ return match(Lexing::TokenType::SEMICOLON); };
+
+    node.statement.push_back(m_Current);
+    while (!endCondition() && !match(Lexing::TokenType::END)) {
+        // If the statement contains the sequence ') {', then it
+        // is guaranteed to be a function declaration. As such,
+        // the end condition should be '}', not ';' (since scopes
+        // don't need to end in ';').
+        if (match(0, Lexing::TokenType::RPAREN) && match(1, Lexing::TokenType::LBRACE)) {
+            endCondition = [&](){ return match(Lexing::TokenType::RBRACE) && braceDepth == 0; };
+        }
+
         advance();
-        node.pushToken(m_Current);
+        node.statement.push_back(m_Current);
+
+        if (match(Lexing::TokenType::LBRACE))
+            braceDepth++;
+        if (match(Lexing::TokenType::RBRACE))
+            braceDepth--;
     }
 
-    matchErr(Lexing::TokenType::SEMICOLON);
+    if (!endCondition())
+        throw Exceptions::SyntaxError(m_Current);
     advance();
 
     return nodeptr;
@@ -306,10 +344,10 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseAmbiguousDecla
  * Parses a sequence of statements until
  * the given end token type is reached.
  */
-Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseStatementGroup(Lexing::TokenType endCondition)
+auto Bardlang::Parsing::Parser::parseStatementGroup(Lexing::TokenType endCondition) -> RawNode
 {
-    Nodes::NodePtr node = Nodes::makeNodePtr<Nodes::ContainerNode>();
-    Nodes::ContainerNode& programNodes = std::get<Nodes::ContainerNode>(*node);
+    RawNode node = Nodes::makeNodePtr<Nodes::Raw::Container>();
+    Nodes::Raw::Container& programNodes = std::get<Nodes::Raw::Container>(*node);
 
     while (true) {
         skipSemicolons();
@@ -320,7 +358,7 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseStatementGroup
             throw Exceptions::SyntaxError(m_Current, endCondition);
 
         try {
-            programNodes.pushNode(parseStatement());
+            programNodes.nodes.push_back(parseStatement());
         } catch (const Exceptions::RecoverableException& err) {
             m_Errors.emitError();
             skipToNextStatement();
@@ -339,16 +377,16 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseStatementGroup
  * Example:
  * 5 + 3
  */
-Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseBinaryOperation(std::function<Nodes::NodePtr()> parseOperand, const std::vector<Lexing::TokenType>& allowedOps)
+auto Bardlang::Parsing::Parser::parseBinaryOperation(std::function<RawNode()> parseOperand, const std::vector<Lexing::TokenType>& allowedOps) -> RawNode
 {
-    Nodes::NodePtr lhs = parseOperand();
+    RawNode lhs = parseOperand();
 
     while (matchAny(allowedOps)) {
         Lexing::Token op = m_Current;
         advance();
 
-        Nodes::NodePtr rhs = parseOperand();
-        lhs = Nodes::makeNodePtr<Nodes::BinaryOperationNode>(op, std::move(lhs), std::move(rhs));
+        RawNode rhs = parseOperand();
+        lhs = Nodes::makeNodePtr<Nodes::Raw::BinaryOperation>(op, std::move(lhs), std::move(rhs));
     }
 
     return lhs;
@@ -363,7 +401,7 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseBinaryOperatio
  * Example:
  * text = "Hello, World!";
  */
-Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseVariableAssignment()
+auto Bardlang::Parsing::Parser::parseVariableAssignment() -> RawNode
 {
     Lexing::Token identifier = m_Current;
     advance();
@@ -371,12 +409,12 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseVariableAssign
     matchErr(Lexing::TokenType::ASSIGN);
     advance();
 
-    Nodes::NodePtr newValue = parseExpression();
+    RawNode newValue = parseExpression();
 
     matchErr(Lexing::TokenType::SEMICOLON);
     advance();
 
-    return Nodes::makeNodePtr<Nodes::VariableAssignmentNode>(identifier, std::move(newValue));
+    return Nodes::makeNodePtr<Nodes::Raw::VariableAssignment>(identifier, std::move(newValue));
 }
 
 /**
@@ -389,9 +427,9 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseVariableAssign
  * string text = "Hello, World!";
  * string text2;
  */
-Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseVariableDeclaration()
+auto Bardlang::Parsing::Parser::parseVariableDeclaration() -> RawNode
 {
-    Nodes::NodePtr type = parseType();
+    RawNode type = parseType();
 
     Lexing::Token identifier = m_Current;
     advance();
@@ -399,16 +437,16 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseVariableDeclar
     if (!match(Lexing::TokenType::ASSIGN)) {
         matchErr(Lexing::TokenType::SEMICOLON);
         advance();
-        return Nodes::makeNodePtr<Nodes::VariableDeclarationNode>(std::move(type), identifier);
+        return Nodes::makeNodePtr<Nodes::Raw::VariableDeclaration>(std::move(type), identifier, nullptr);
     }
     advance();
 
-    Nodes::NodePtr initValue = parseExpression();
+    RawNode initValue = parseExpression();
 
     matchErr(Lexing::TokenType::SEMICOLON);
     advance();
 
-    return Nodes::makeNodePtr<Nodes::VariableDeclarationNode>(std::move(type), identifier, std::move(initValue));
+    return Nodes::makeNodePtr<Nodes::Raw::VariableDeclaration>(std::move(type), identifier, std::move(initValue));
 }
 
 /**
@@ -423,10 +461,9 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseVariableDeclar
  * Example:
  * int main() { return 5; }
  */
-Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseFunctionDefinition()
+auto Bardlang::Parsing::Parser::parseFunctionDefinition() -> RawNode
 {
-    Lexing::Token type = m_Current;
-    advance();
+    RawNode type = parseType();
 
     Lexing::Token name = m_Current;
     advance();
@@ -441,11 +478,14 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseFunctionDefini
 
     matchErr(Lexing::TokenType::LBRACE);
     advance();  // skip '{'
-    Nodes::NodePtr body = parseStatementGroup(Lexing::TokenType::RBRACE);
+    RawNode body = parseStatementGroup(Lexing::TokenType::RBRACE);
     advance();  // skip '}'
 
-    return Nodes::makeNodePtr<Nodes::FunctionDefinitionNode>(
-        type, name, std::vector<Nodes::FunctionDefinitionNode::FunctionParameter>(), std::move(body)
+    return Nodes::makeNodePtr<Nodes::Raw::FunctionDefinition>(
+        std::move(type),
+        name,
+        std::vector<Nodes::Raw::FunctionDefinition::Parameter>(),
+        std::move(body)
     );
 }
 
@@ -457,12 +497,12 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseFunctionDefini
  *      |  <expr>
  * fnc call := <atom> "(" <args>? ")"
  */
-Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseFunctionCall(Nodes::NodePtr&& fnc)
+auto Bardlang::Parsing::Parser::parseFunctionCall(RawNode&& fnc) -> RawNode
 {
     matchErr(Lexing::TokenType::LPAREN);
     advance();
 
-    std::vector<Nodes::NodePtr> args;
+    std::vector<RawNode> args;
 
     if (!match(Lexing::TokenType::RPAREN)) {
         args.push_back(parseExpression());
@@ -476,7 +516,7 @@ Bardlang::Parsing::Nodes::NodePtr Bardlang::Parsing::Parser::parseFunctionCall(N
     matchErr(Lexing::TokenType::RPAREN);
     advance();
 
-    return Nodes::makeNodePtr<Nodes::FunctionCallNode>(
+    return Nodes::makeNodePtr<Nodes::Raw::FunctionCall>(
         std::move(fnc), std::move(args)
     );
 }
@@ -639,7 +679,7 @@ void Bardlang::Parsing::Parser::matchErr(Lexing::TokenType expected)
  */
 void Bardlang::Parsing::Parser::skipSemicolons()
 {
-    while (m_Current.type == Lexing::TokenType::SEMICOLON) {
+    while (match(Lexing::TokenType::SEMICOLON)) {
         advance();
     }
 }

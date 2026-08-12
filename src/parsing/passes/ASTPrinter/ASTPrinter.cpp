@@ -18,158 +18,123 @@ Bardlang::Parsing::Passes::ASTPrinter::ASTPrinter(std::ostream& stream)
 
 }
 
-void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Parsing::Nodes::AmbiguousSymbolStatementNode& node)
+void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Nodes::BinaryOperation& node)
 {
-    // We don't have info on types anyways,
-    // so just print it as a declaration always.
-    std::visit(*this, *node.resolveAsDeclaration());
-}
-
-void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Parsing::Nodes::BinaryOperationNode& node)
-{
-    stream() << "Binary Operation: " << node.op().lexeme << "\n";
+    stream() << "binop:\n";
 
     m_Depth++;
-
-    stream() << "LHS:\n";
-    m_Depth++;
-    std::visit(*this, *node.left());
-    m_Depth--;
-
-    stream() << "RHS:\n";
-    m_Depth++;
-    std::visit(*this, *node.right());
-    m_Depth--;
-
+    std::visit(*this, *node.lhs);
+    stream() << node.op.lexeme << '\n';
+    std::visit(*this, *node.rhs);
     m_Depth--;
 }
 
-void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Parsing::Nodes::ContainerNode& node)
+void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Nodes::Container& node)
 {
-    stream() << "Container:\n";
-
-    m_Depth++;
-    for (const auto& subNode : node) {
-        std::visit(*this, *subNode);
-        m_Stream << "\n";
+    for (auto& element : node.nodes) {
+        std::visit(*this, *element);
     }
-    m_Depth--;
 }
 
-void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Parsing::Nodes::FloatLiteralNode& node)
+void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Nodes::DynamicFunctionCall& node)
 {
-    stream() << "Float: "
-             << std::fixed << std::setprecision(2) << node.value()
-             << "\n";
+
 }
 
-void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Parsing::Nodes::FunctionCallNode& node)
+void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Nodes::Float32Literal& node)
 {
-    stream() << "Function Call:\n";
-
-    m_Depth++;
-
-    stream() << "fnc:\n";
-    m_Depth++;
-    std::visit(*this, node.getFnc());
-    m_Depth--;
-
-    stream() << "args:\n";
-    m_Depth++;
-    for (const auto& arg : node.getArgs()) {
-        std::visit(*this, *arg);
-    }
-    m_Depth--;
-
-    m_Depth--;
+    stream() << "float32: " << node.repr.lexeme << '\n';
 }
 
-void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Parsing::Nodes::FunctionDefinitionNode& node)
+void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Nodes::FloatCast& node)
 {
-    stream() << "Function: " << node.getType().lexeme << " " << node.getName().lexeme << "()" << "\n";
 
-    m_Depth++;
+}
+
+void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Nodes::FunctionDefinition& node)
+{
+    stream() << "function: ";
+    std::visit(*this, *node.returnType);
+    stream() << " " << node.name.lexeme << "()\n";
 
     stream() << "body:\n";
     m_Depth++;
-    std::visit(*this, *node.getDefinition());
+    std::visit(*this, *node.definition);
     m_Depth--;
 
-    m_Depth--;
+    m_Stream << '\n';
 }
 
-void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Parsing::Nodes::IntegerLiteralNode& node)
+void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Nodes::Int32Literal& node)
 {
-    stream() << "Integer: "
-             << node.value()
-             << "\n";
+    stream() << "int32: " << node.repr.lexeme << '\n';
 }
 
-void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Parsing::Nodes::PointerTypeNode& node)
+void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Nodes::IntCast& node)
 {
-    std::visit(*this, *node.baseType());
-    m_Stream << "*";
+
 }
 
-void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Parsing::Nodes::StringLiteralNode& node)
+void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Nodes::PointerType& node)
 {
-    stream() << "String: "
-             << std::quoted(node.value())
-             << "\n";
+    std::visit(*this, *node.baseType);
+    m_Stream << '*';
 }
 
-void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Parsing::Nodes::TypeNode& node)
+void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Nodes::StaticFunctionCall& node)
 {
-    m_Stream << node.name().lexeme;
+
 }
 
-void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Parsing::Nodes::UnaryOperationNode& node)
+void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Nodes::StringLiteral& node)
 {
-    stream() << "Unary Operation: " << node.op().lexeme << "\n";
+    stream() << "string: " << node.repr.lexeme << '\n';
+}
+
+void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Nodes::Type& node)
+{
+    m_Stream << node.name.lexeme;
+}
+
+void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Nodes::UintCast& node)
+{
+
+}
+
+void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Nodes::UnaryOperation& node)
+{
+
+}
+
+void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Nodes::VariableAccess& node)
+{
+    stream() << "variable: " << node.identifier.lexeme << '\n';
+}
+
+void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Nodes::VariableAssignment& node)
+{
+    stream() << "assign to " << node.identifier.lexeme << ":\n";
 
     m_Depth++;
-    std::visit(*this, node.value());
+    std::visit(*this, *node.value);
     m_Depth--;
 }
 
-void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Parsing::Nodes::VariableAccessNode& node)
+void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Nodes::VariableDeclaration& node)
 {
-    stream() << "var: "
-             << node.getIdentifier().lexeme
-             << "\n";
-}
-
-void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Parsing::Nodes::VariableAssignmentNode& node)
-{
-    stream() << "variable assignment:\n";
-
-    m_Depth++;
-    stream() << "name: " << std::quoted(node.getIdentifier().lexeme) << "\n";
-    stream() << "value:\n";
-    m_Depth--;
-
-    m_Depth += 2;
-    std::visit(*this, *node.getValue());
-    m_Depth -= 2;
-}
-
-void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Parsing::Nodes::VariableDeclarationNode& node)
-{
-    stream() << "variable declaration:\n";
+    stream() << "declare variable " << node.identifier.lexeme << ":\n";
 
     m_Depth++;
     stream() << "type: ";
-    std::visit(*this, *node.type());
-    m_Stream << "\n";
+    std::visit(*this, *node.type);
+    stream() << '\n';
 
-    stream() << "name: " << std::quoted(node.getIdentifier().lexeme) << "\n";
-    stream() << "value:\n";
+    if (node.initValue) {
+        stream() << "value:\n";
+        m_Depth++;
+        std::visit(*this, *node.initValue);
+        m_Depth--;
+    }
+
     m_Depth--;
-
-    if (!node.getInitValue())
-        return;
-
-    m_Depth += 2;
-    std::visit(*this, *node.getInitValue());
-    m_Depth -= 2;
 }

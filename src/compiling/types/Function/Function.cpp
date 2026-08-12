@@ -33,7 +33,7 @@ void Bardlang::Compiling::Types::Function::setReturnType(std::unique_ptr<IType>&
     m_ReturnType = std::move(type);
 }
 
-auto Bardlang::Compiling::Types::Function::emitInvoke(std::span<const Parsing::Nodes::NodePtr> args, NodePushFnc pushArg, DataPool& instructions) const noexcept -> std::unique_ptr<IType>
+auto Bardlang::Compiling::Types::Function::emitInvoke(std::span<const std::unique_ptr<Parsing::Nodes::Node>> args, NodePushFnc pushArg, DataPool& instructions) const noexcept -> std::unique_ptr<IType>
 {
     for (const auto& arg : args) {
         // TODO: match returned type with defined parameter types

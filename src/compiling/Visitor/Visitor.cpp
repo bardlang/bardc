@@ -22,14 +22,14 @@ Bardlang::Compiling::Visitor::Visitor(Context& context)
 
 }
 
-auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::BinaryOperationNode& node) -> Ret
+auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::BinaryOperation& node) -> Ret
 {
-    auto left  = visit(node.left());
-    auto right = visit(node.right());
+    auto left  = visit(node.lhs);
+    auto right = visit(node.rhs);
 
     std::unique_ptr<IType> resultType;
 
-    switch (node.op().type) {
+    switch (node.op.type) {
         case Lexing::TokenType::OP_ADD: resultType = left->emitAdd(*right, m_Chunk.instructions); break;
         case Lexing::TokenType::OP_SUB: resultType = left->emitSub(*right, m_Chunk.instructions); break;
         case Lexing::TokenType::OP_MUL: resultType = left->emitMul(*right, m_Chunk.instructions); break;
@@ -40,16 +40,16 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::BinaryOperat
     }
 
     if (!resultType)
-        throw Exceptions::UnsupportedOperationException(node.op().source, node.op().lexeme, left->name(), right->name());
+        throw Exceptions::UnsupportedOperationException(node.op.source, node.op.lexeme, left->name(), right->name());
 
     return resultType;
 }
 
-auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::ContainerNode& node) -> Ret
+auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::Container& container) -> Ret
 {
-    for (auto& subnode : node) {
+    for (auto& node: container.nodes) {
         try {
-            visit(subnode);
+            visit(node);
         } catch (const Exceptions::RecoverableException& err) {
             m_Context.errors.emitError();
         }
@@ -58,7 +58,12 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::ContainerNod
     return nullptr;
 }
 
-auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::FloatLiteralNode& node) -> Ret
+auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::DynamicFunctionCall& node) -> Ret
+{
+    return nullptr;
+}
+
+auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::Float32Literal& node) -> Ret
 {
     auto blValue = std::make_unique<Types::Float32>();
     blValue->setConstantValue(node.value());
@@ -69,53 +74,64 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::FloatLiteral
     return blValue;
 }
 
-auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::FunctionCallNode& node) -> Ret
+auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::FloatCast& node) -> Ret
 {
-    auto value = visit(node.getFnc());
-
-    auto returnType = value->emitInvoke(
-        node.getArgs(),
-        [&](const Parsing::Nodes::NodePtr& node){ return visit(node); },
-        m_Chunk.instructions
-    );
-
-    if (!returnType)
-        throw Exceptions::UnsupportedOperationException({ 0, 1 }, "invoke", value->name());  // FIXME: SourceInfo
-
-    return returnType;
+    return nullptr;
 }
 
-auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::FunctionDefinitionNode& node) -> Ret
+auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::FunctionDefinition& node) -> Ret
 {
-    auto returnType = m_Context.types.create(node.getType().lexeme);
-    if (!returnType)
-        throw Exceptions::UnknownTypeException(node.getType());
+    auto returnType = visit(node.returnType);
 
-    m_Context.newFunction(node.getName().lexeme, std::move(returnType));
-    visit(node.getDefinition());
+    m_Context.newFunction(node.name.lexeme, std::move(returnType));
+    visit(node.definition);
 
     return nullptr;
 }
 
-auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::IntegerLiteralNode& node) -> Ret
+auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::Int32Literal& node) -> Ret
 {
     auto blValue = std::make_unique<Types::Int32>();
     blValue->setConstantValue(node.value());
-    std::size_t addr = m_Chunk.constants.emit<std::uint32_t>(node.value());
+    std::size_t addr = m_Chunk.constants.emit<std::int32_t>(node.value());
 
     loadConstant(addr, *blValue);
 
     return blValue;
 }
 
-auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::PointerTypeNode& node) -> Ret
+auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::IntCast& node) -> Ret
 {
-    auto baseType = visit(node.baseType());
+    return nullptr;
+}
+
+auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::PointerType& node) -> Ret
+{
+    auto baseType = visit(node.baseType);
 
     return std::make_unique<Types::Pointer>(std::move(baseType));
 }
 
-auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::StringLiteralNode& node) -> Ret
+auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::StaticFunctionCall& node) -> Ret
+{
+    // TODO: implement
+    return nullptr;
+
+    // auto value = visit(node.getFunction());
+
+    // auto returnType = value->emitInvoke(
+    //     node.getArgs(),
+    //     [&](const Parsing::Nodes::NodePtr& node){ return visit(node); },
+    //     m_Chunk.instructions
+    // );
+
+    // if (!returnType)
+    //     throw Exceptions::UnsupportedOperationException({ 0, 1 }, "invoke", value->name());  // FIXME: SourceInfo
+
+    // return returnType;
+}
+
+auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::StringLiteral& node) -> Ret
 {
     return nullptr;
     // std::uint64_t length = node.value().length();
@@ -135,17 +151,22 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::StringLitera
     // return BLString{};
 }
 
-auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::TypeNode& node) -> Ret
+auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::Type& node) -> Ret
 {
-    auto type = m_Context.types.create(node.name().lexeme);
+    auto type = m_Context.types.create(node.name.lexeme);
 
     if (!type)
-        throw Exceptions::UnknownTypeException(node.name());
+        throw Exceptions::UnknownTypeException(node.name);
 
     return type;
 }
 
-auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::UnaryOperationNode& node) -> Ret
+auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::UintCast& node) -> Ret
+{
+    return nullptr;
+}
+
+auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::UnaryOperation& node) -> Ret
 {
     std::unique_ptr<IType> resultType;
     std::unique_ptr<IType> type = visit(node.value());
@@ -165,9 +186,9 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::UnaryOperati
     return resultType;
 }
 
-auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::VariableAccessNode& node) -> Ret
+auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::VariableAccess& node) -> Ret
 {
-    auto variable = m_Context.getVariable(node.getIdentifier());
+    auto variable = m_Context.getVariable(node.identifier);
     if (variable.id == variable.NO_ID)
         return variable.value.clone();
 
@@ -182,17 +203,17 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::VariableAcce
     return variable.value.clone();
 }
 
-auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::VariableAssignmentNode& node) -> Ret
+auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::VariableAssignment& node) -> Ret
 {
-    auto variable = m_Context.getVariable(node.getIdentifier());
+    auto variable = m_Context.getVariable(node.identifier);
     if (variable.id == variable.NO_ID)
-        throw Exceptions::IllegalWriteException(node.getIdentifier().source);
+        throw Exceptions::IllegalWriteException(node.identifier.source);
 
-    auto newValue = visit(node.getValue());
+    auto newValue = visit(node.value);
     if (!variable.value.matches(*newValue)) {
         bool success = newValue->emitCast(variable.value, m_Chunk.instructions);
         if (!success)
-            throw Exceptions::UnsupportedConversionException(node.getIdentifier().source, variable.value.name(), newValue->name());
+            throw Exceptions::UnsupportedConversionException(node.identifier.source, variable.value.name(), newValue->name());
     }
 
     if (variable.id <= UINT8_MAX) {
@@ -208,27 +229,27 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::VariableAssi
     return nullptr;
 }
 
-auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::VariableDeclarationNode& node) -> Ret
+auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::VariableDeclaration& node) -> Ret
 {
-    auto declType = visit(node.type());
+    auto declType = visit(node.type);
 
     if (declType->size() == 0) {
         Exceptions::CompilerException exception("attempted to declare a variable with incomplete type " + std::string(declType->name()));
         throw exception;
     }
 
-    auto variable = m_Chunk.setVariable(node.getIdentifier().lexeme, std::move(declType));
+    auto variable = m_Chunk.setVariable(node.identifier.lexeme, std::move(declType));
     if (!variable)
-        throw Exceptions::RedeclaredSymbolException(node.getIdentifier());
+        throw Exceptions::RedeclaredSymbolException(node.identifier);
 
-    if (!node.getInitValue())
+    if (!node.initValue)
         return nullptr;
 
-    auto initType = visit(node.getInitValue());
+    auto initType = visit(node.initValue);
     if (!variable->value.matches(*initType)) {
         bool success = initType->emitCast(variable->value, m_Chunk.instructions);
         if (!success)
-            throw Exceptions::UnsupportedConversionException(node.getIdentifier().source, variable->value.name(), initType->name());
+            throw Exceptions::UnsupportedConversionException(node.identifier.source, variable->value.name(), initType->name());
     }
 
     if (variable->id <= UINT8_MAX) {
@@ -244,7 +265,7 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::VariableDecl
     return nullptr;
 }
 
-auto Bardlang::Compiling::Visitor::visit(const Parsing::Nodes::NodePtr& node) -> Ret
+auto Bardlang::Compiling::Visitor::visit(const std::unique_ptr<Parsing::Nodes::Node>& node) -> Ret
 {
     if (!node)
         return nullptr;

@@ -58,23 +58,41 @@ add_executable(bardlangc
    src/lexing/streams/SpanTokenStream/SpanTokenStream.cpp
    src/lexing/streams/ITokenStream.hpp
    src/lexing/Token/Token.cpp
-   src/parsing/nodes/AmbiguousSymbolStatementNode/AmbiguousSymbolStatementNode.cpp
-   src/parsing/nodes/BinaryOperationNode/BinaryOperationNode.cpp
-   src/parsing/nodes/ContainerNode/ContainerNode.cpp
-   src/parsing/nodes/FloatLiteralNode/FloatLiteralNode.cpp
-   src/parsing/nodes/FunctionCallNode/FunctionCallNode.cpp
-   src/parsing/nodes/FunctionDefinitionNode/FunctionDefinitionNode.cpp
-   src/parsing/nodes/IntegerLiteralNode/IntegerLiteralNode.cpp
-   src/parsing/nodes/PointerTypeNode/PointerTypeNode.cpp
-   src/parsing/nodes/StringLiteralNode/StringLiteralNode.cpp
-   src/parsing/nodes/TypeNode/TypeNode.cpp
-   src/parsing/nodes/UnaryOperationNode/UnaryOperationNode.cpp
-   src/parsing/nodes/VariableAccessNode/VariableAccessNode.cpp
-   src/parsing/nodes/VariableAssignmentNode/VariableAssignmentNode.cpp
-   src/parsing/nodes/VariableDeclarationNode/VariableDeclarationNode.cpp
+   src/parsing/nodes/processed/BinaryOperation/BinaryOperation.cpp
+   src/parsing/nodes/processed/Container/Container.cpp
+   src/parsing/nodes/processed/DynamicFunctionCall/DynamicFunctionCall.cpp
+   src/parsing/nodes/processed/Float32Literal/Float32Literal.cpp
+   src/parsing/nodes/processed/FloatCast/FloatCast.cpp
+   src/parsing/nodes/processed/FunctionDefinition/FunctionDefinition.cpp
+   src/parsing/nodes/processed/Int32Literal/Int32Literal.cpp
+   src/parsing/nodes/processed/IntCast/IntCast.cpp
+   src/parsing/nodes/processed/PointerType/PointerType.cpp
+   src/parsing/nodes/processed/StaticFunctionCall/StaticFunctionCall.cpp
+   src/parsing/nodes/processed/StringLiteral/StringLiteral.cpp
+   src/parsing/nodes/processed/Type/Type.cpp
+   src/parsing/nodes/processed/UintCast/UintCast.cpp
+   src/parsing/nodes/processed/UnaryOperation/UnaryOperation.cpp
+   src/parsing/nodes/processed/VariableAccess/VariableAccess.cpp
+   src/parsing/nodes/processed/VariableAssignment/VariableAssignment.cpp
+   src/parsing/nodes/processed/VariableDeclaration/VariableDeclaration.cpp
+   src/parsing/nodes/raw/AmbiguousSymbolStatement/AmbiguousSymbolStatement.cpp
+   src/parsing/nodes/raw/BinaryOperation/BinaryOperation.cpp
+   src/parsing/nodes/raw/Container/Container.cpp
+   src/parsing/nodes/raw/Float32Literal/Float32Literal.cpp
+   src/parsing/nodes/raw/FunctionCall/FunctionCall.cpp
+   src/parsing/nodes/raw/FunctionDefinition/FunctionDefinition.cpp
+   src/parsing/nodes/raw/Int32Literal/Int32Literal.cpp
+   src/parsing/nodes/raw/PointerType/PointerType.cpp
+   src/parsing/nodes/raw/StringLiteral/StringLiteral.cpp
+   src/parsing/nodes/raw/Type/Type.cpp
+   src/parsing/nodes/raw/UnaryOperation/UnaryOperation.cpp
+   src/parsing/nodes/raw/VariableAccess/VariableAccess.cpp
+   src/parsing/nodes/raw/VariableAssignment/VariableAssignment.cpp
+   src/parsing/nodes/raw/VariableDeclaration/VariableDeclaration.cpp
    src/parsing/Parser/Parser.cpp
    src/parsing/passes/AmbiguityResolver/AmbiguityResolver.cpp
    src/parsing/passes/ASTPrinter/ASTPrinter.cpp
+   src/parsing/passes/NodeProcessor/NodeProcessor.cpp
    src/utils/ErrorContainer/ErrorContainer.cpp
    src/utils/SourceFile/SourceFile.cpp
    src/utils/SourceInfo/SourceInfo.cpp
