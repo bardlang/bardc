@@ -10,4 +10,5 @@
 
 #include "../../../src/parsing/passes/AmbiguityResolver/AmbiguityResolver.hpp"
 #include "../../../src/parsing/passes/ASTPrinter/ASTPrinter.hpp"
+#include "../../../src/parsing/passes/NodeProcessor/NodeProcessor.hpp"
 #include "../../../src/parsing/passes/EmptyPass.hpp"
