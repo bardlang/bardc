@@ -114,21 +114,16 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::PointerType&
 
 auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::StaticFunctionCall& node) -> Ret
 {
-    // TODO: implement
-    return nullptr;
+    auto& fnc = m_Context.getFunction(node.function);
 
-    // auto value = visit(node.getFunction());
+    for (const auto& arg : node.arguments) {
+        visit(arg);
+    }
 
-    // auto returnType = value->emitInvoke(
-    //     node.getArgs(),
-    //     [&](const Parsing::Nodes::NodePtr& node){ return visit(node); },
-    //     m_Chunk.instructions
-    // );
+    m_Chunk.instructions.emit(IR::OpCode::INVOKESTATIC);
+    m_Chunk.instructions.emit<std::uint8_t>(fnc.reference().chunk);
 
-    // if (!returnType)
-    //     throw Exceptions::UnsupportedOperationException({ 0, 1 }, "invoke", value->name());  // FIXME: SourceInfo
-
-    // return returnType;
+    return fnc.returnType().clone();
 }
 
 auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::StringLiteral& node) -> Ret
