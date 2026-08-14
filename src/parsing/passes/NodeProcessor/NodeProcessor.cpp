@@ -71,16 +71,23 @@ auto Bardlang::Parsing::Passes::NodeProcessor::operator()(Raw::FunctionCall& nod
     // be for a variable, in which case
     // the indirection can't be skipped.
     return m_Info.functions.contains(fncName->identifier.lexeme)
-        ? makeNodePtr<StaticFunctionCall>(fncName->identifier, std::move(arguments))
+        ? makeNodePtr<StaticFunctionCall>(std::move(fncName->identifier), std::move(arguments))
         : makeNodePtr<DynamicFunctionCall>(visit(node.function), std::move(arguments));
 }
 
 auto Bardlang::Parsing::Passes::NodeProcessor::operator()(Raw::FunctionDefinition& node) -> std::unique_ptr<Node>
 {
+    std::vector<FunctionDefinition::Parameter> parameters;
+    for (auto& rawParam : node.parameters) {
+        auto& param = parameters.emplace_back();
+        param.type = visit(rawParam.type);
+        param.name = std::move(rawParam.name);
+    }
+
     return makeNodePtr<FunctionDefinition>(
         visit(node.returnType),
-        node.name,
-        node.parameters,
+        std::move(node.name),
+        std::move(parameters),
         visit(node.definition)
     );
 }

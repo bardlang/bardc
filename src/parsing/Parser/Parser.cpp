@@ -471,7 +471,21 @@ auto Bardlang::Parsing::Parser::parseFunctionDefinition() -> RawNode
     matchErr(Lexing::TokenType::LPAREN);
     advance();
 
-    // TODO: parse params
+    std::vector<Nodes::Raw::FunctionDefinition::Parameter> params;
+
+    if (!match(Lexing::TokenType::RPAREN)) {
+        auto& param = params.emplace_back();
+        param.type = parseType();
+        param.name = m_Current;
+        advance();
+    }
+    while (match(Lexing::TokenType::COMMA)) {
+        advance();
+        auto& param = params.emplace_back();
+        param.type = parseType();
+        param.name = m_Current;
+        advance();
+    }
 
     matchErr(Lexing::TokenType::RPAREN);
     advance();
@@ -483,8 +497,8 @@ auto Bardlang::Parsing::Parser::parseFunctionDefinition() -> RawNode
 
     return Nodes::makeNodePtr<Nodes::Raw::FunctionDefinition>(
         std::move(type),
-        name,
-        std::vector<Nodes::Raw::FunctionDefinition::Parameter>(),
+        std::move(name),
+        std::move(params),
         std::move(body)
     );
 }
