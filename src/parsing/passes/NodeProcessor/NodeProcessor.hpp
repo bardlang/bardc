@@ -28,6 +28,7 @@ namespace Bardlang::Parsing::Passes {
             std::unique_ptr<Nodes::Node> operator()(Nodes::Raw::FunctionDefinition& node);
             std::unique_ptr<Nodes::Node> operator()(Nodes::Raw::Int32Literal& node);
             std::unique_ptr<Nodes::Node> operator()(Nodes::Raw::PointerType& node);
+            std::unique_ptr<Nodes::Node> operator()(Nodes::Raw::Return& node);
             std::unique_ptr<Nodes::Node> operator()(Nodes::Raw::StringLiteral& node);
             std::unique_ptr<Nodes::Node> operator()(Nodes::Raw::Type& node);
             std::unique_ptr<Nodes::Node> operator()(Nodes::Raw::UnaryOperation& node);

@@ -102,6 +102,11 @@ auto Bardlang::Parsing::Passes::NodeProcessor::operator()(Raw::PointerType& node
     return makeNodePtr<PointerType>(visit(node.baseType), node.pointerAsterisk);
 }
 
+auto Bardlang::Parsing::Passes::NodeProcessor::operator()(Raw::Return& node) -> std::unique_ptr<Node>
+{
+    return makeNodePtr<Return>(visit(node.value));
+}
+
 auto Bardlang::Parsing::Passes::NodeProcessor::operator()(Raw::StringLiteral& node) -> std::unique_ptr<Node>
 {
     return makeNodePtr<StringLiteral>(node);

@@ -28,6 +28,7 @@ namespace Bardlang::Parsing::Passes {
             inline ReturnType operator()(Nodes::Raw::FunctionDefinition& node) {}
             inline ReturnType operator()(Nodes::Raw::Int32Literal& node) {}
             inline ReturnType operator()(Nodes::Raw::PointerType& node) {}
+            inline ReturnType operator()(Nodes::Raw::Return& node) {}
             inline ReturnType operator()(Nodes::Raw::StringLiteral& node) {}
             inline ReturnType operator()(Nodes::Raw::Type& node) {}
             inline ReturnType operator()(Nodes::Raw::UnaryOperation& node) {}

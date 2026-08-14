@@ -81,6 +81,16 @@ void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Nodes::PointerType&
     m_Stream << '*';
 }
 
+void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Nodes::Return& node)
+{
+    stream() << "return" << (node.value ? ":" : "") << "\n";
+
+    if (!node.value)
+        return;
+
+    std::visit(*this, *node.value);
+}
+
 void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Nodes::StaticFunctionCall& node)
 {
 
