@@ -38,7 +38,11 @@ void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Nodes::Container& n
 
 void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Nodes::DynamicFunctionCall& node)
 {
+    stream() << "function call:\n";
 
+    m_Depth++;
+    std::visit(*this, *node.function);
+    m_Depth--;
 }
 
 void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Nodes::Float32Literal& node)
@@ -88,12 +92,14 @@ void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Nodes::Return& node
     if (!node.value)
         return;
 
+    m_Depth++;
     std::visit(*this, *node.value);
+    m_Depth--;
 }
 
 void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Nodes::StaticFunctionCall& node)
 {
-
+    stream() << "function call: " << node.function.lexeme << "()\n";
 }
 
 void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Nodes::StringLiteral& node)
