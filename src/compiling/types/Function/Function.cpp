@@ -10,17 +10,12 @@
 #include <Bardlang/compiling.hpp>
 
 
-Bardlang::Compiling::Types::Function::Function() noexcept
-    : m_CompileTimeFunction{ 0, DYNAMIC_CHUNK_ID, { 0 } }
+Bardlang::Compiling::Types::Function::Function(const IR::FunctionReference& ref) noexcept
+    : m_FunctionRef(ref)
     , m_Parameters()
     , m_ReturnType()
 {
 
-}
-
-void Bardlang::Compiling::Types::Function::setCompileFunction(const IR::FunctionReference& fnc) noexcept
-{
-    m_CompileTimeFunction = fnc;
 }
 
 void Bardlang::Compiling::Types::Function::addParameter(std::unique_ptr<IType>&& type, std::string&& name)
