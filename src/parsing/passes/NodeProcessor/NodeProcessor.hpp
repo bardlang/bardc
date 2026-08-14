@@ -12,9 +12,13 @@
 
 
 namespace Bardlang::Parsing::Passes {
+    struct ASTInformation;
+
     class NodeProcessor {
+        const ASTInformation& m_Info;
+
         public:
-            NodeProcessor() noexcept;
+            NodeProcessor(const ASTInformation& info) noexcept;
 
             std::unique_ptr<Nodes::Node> operator()(Nodes::Raw::AmbiguousSymbolStatement& node);
             std::unique_ptr<Nodes::Node> operator()(Nodes::Raw::BinaryOperation& node);

@@ -15,11 +15,11 @@
 #include <vector>
 
 
-namespace Bardlang::Utils {
-    class ErrorContainer;
-}
+namespace Bardlang::Utils { class ErrorContainer; }
 
 namespace Bardlang::Parsing {
+    namespace Passes { struct ASTInformation; }
+
     class Parser {
         using RawNode = std::unique_ptr<Nodes::Raw::Node>;
 
@@ -41,7 +41,7 @@ namespace Bardlang::Parsing {
             // Passes:
             void applyTypePass(RawNode& ast);
             void applyAmbiguityResolverPass(RawNode& ast);
-            std::unique_ptr<Nodes::Node> applyNodeProcessingPass(RawNode&& rawAST);
+            std::unique_ptr<Nodes::Node> applyNodeProcessingPass(RawNode&& rawAST, const Passes::ASTInformation& info);
 
             // Grammar:
             RawNode parseProgram();

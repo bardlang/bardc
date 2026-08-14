@@ -91,6 +91,7 @@ add_executable(bardlangc
    src/parsing/Parser/Parser.cpp
    src/parsing/passes/AmbiguityResolver/AmbiguityResolver.cpp
    src/parsing/passes/ASTPrinter/ASTPrinter.cpp
+   src/parsing/passes/InformationRetriever/InformationRetriever.cpp
    src/parsing/passes/NodeProcessor/NodeProcessor.cpp
    src/utils/ErrorContainer/ErrorContainer.cpp
    src/utils/SourceFile/SourceFile.cpp

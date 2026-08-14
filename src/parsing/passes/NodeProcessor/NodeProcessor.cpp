@@ -14,7 +14,8 @@
 using namespace Bardlang::Parsing::Nodes;
 
 
-Bardlang::Parsing::Passes::NodeProcessor::NodeProcessor() noexcept
+Bardlang::Parsing::Passes::NodeProcessor::NodeProcessor(const ASTInformation& info) noexcept
+    : m_Info(info)
 {
 
 }
@@ -55,11 +56,18 @@ auto Bardlang::Parsing::Passes::NodeProcessor::operator()(Raw::FunctionCall& nod
         arguments.push_back(visit(element));
     }
 
-    // if function call is of form `<name> "(" [[<expression> ","]* <expression>]? ")"`,
-    // then simplify to StaticFunctionCall to avoid checks later on
+    // If a function call is just:
+    // `<function name> '(' <args> ')'`
+    // then we may use a static function
+    // call instruction and skip an indirection.
     Raw::VariableAccess* fncName = std::get_if<Raw::VariableAccess>(node.function.get());
+    if (!fncName)
+        return makeNodePtr<DynamicFunctionCall>(visit(node.function), std::move(arguments));
 
-    return fncName
+    // The Raw::VariableAccess node may
+    // be for a variable, in which case
+    // the indirection can't be skipped.
+    return m_Info.functions.contains(fncName->identifier.lexeme)
         ? makeNodePtr<StaticFunctionCall>(fncName->identifier, std::move(arguments))
         : makeNodePtr<DynamicFunctionCall>(visit(node.function), std::move(arguments));
 }

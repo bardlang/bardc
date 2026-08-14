@@ -33,7 +33,8 @@ auto Bardlang::Parsing::Parser::parse() -> std::unique_ptr<Nodes::Node>
     applyTypePass(result);
     applyAmbiguityResolverPass(result);
 
-    return applyNodeProcessingPass(std::move(result));
+    auto info = Passes::InformationRetriever().apply(result);
+    return applyNodeProcessingPass(std::move(result), info);
 }
 
 /* ----------------------------- Parser Passes ---------------------------- */
@@ -92,9 +93,9 @@ void Bardlang::Parsing::Parser::applyAmbiguityResolverPass(RawNode& ast)
  * worry about, and relevant information is
  * more easily accessible).
  */
-auto Bardlang::Parsing::Parser::applyNodeProcessingPass(RawNode&& rawAST) -> std::unique_ptr<Nodes::Node>
+auto Bardlang::Parsing::Parser::applyNodeProcessingPass(RawNode&& rawAST, const Passes::ASTInformation& info) -> std::unique_ptr<Nodes::Node>
 {
-    Passes::NodeProcessor processor;
+    Passes::NodeProcessor processor(info);
 
     return std::visit(processor, *rawAST);
 }
