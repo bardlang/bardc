@@ -9,5 +9,6 @@ int32 main() {
     float32 c = a + b;
     float32* ptr = a;
 
-    test(a);
+    applyConstant(c);
+    int32 d;
 }
