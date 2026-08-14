@@ -25,12 +25,13 @@ endif()
 add_executable(bardlangc
    src/compiling/Compiler/Compiler.cpp
    src/compiling/Context/Context.cpp
+   src/compiling/Function/Function.cpp
    src/compiling/InstructionChunk/InstructionChunk.cpp
    src/compiling/types/Bool/Bool.cpp
    src/compiling/types/Char/Char.cpp
    src/compiling/types/Float32/Float32.cpp
    src/compiling/types/Float64/Float64.cpp
-   src/compiling/types/Function/Function.cpp
+   src/compiling/types/FunctionRef/FunctionRef.cpp
    src/compiling/types/Int32/Int32.cpp
    src/compiling/types/Int64/Int64.cpp
    src/compiling/types/Pointer/Pointer.cpp

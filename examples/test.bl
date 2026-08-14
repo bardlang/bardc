@@ -1,6 +1,6 @@
-void test() {
-    float32 var = 3.2;
-    var = var + 3.0;
+float32 applyConstant(float32 value) {
+    float32 cst = 3.2;
+    cst + value;
 }
 
 int32 main() {
@@ -9,7 +9,5 @@ int32 main() {
     float32 c = a + b;
     float32* ptr = a;
 
-    a;
-
-    test();
+    test(a);
 }
