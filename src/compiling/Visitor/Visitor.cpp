@@ -198,13 +198,13 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::StaticFuncti
     auto& fnc = m_Context.getFunction(node.function);
 
     if (node.arguments.size() != fnc.parameters().size())
-        throw Exceptions::CompilerException("argument count mismatch");
+        throw Exceptions::CompilerException("argument count mismatch");  // TODO: better error message
 
     for (std::size_t i = 0; i < node.arguments.size(); i++) {
         auto argument = visit(node.arguments[i]);
         if (argument->matches(*fnc.parameters()[i].type))
             continue;
-        throw Exceptions::CompilerException("invalid argument type");
+        throw Exceptions::CompilerException("invalid argument type");  // TODO: better error message
     }
 
     m_Chunk.instructions.emit(IR::OpCode::INVOKESTATIC);
