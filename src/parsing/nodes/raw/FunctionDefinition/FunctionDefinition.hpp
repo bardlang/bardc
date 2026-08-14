@@ -17,7 +17,7 @@
 namespace Bardlang::Parsing::Nodes::Raw {
     struct FunctionDefinition {
         struct Parameter {
-            Lexing::Token type;
+            std::unique_ptr<Node> type;
             Lexing::Token name;
         };
 
