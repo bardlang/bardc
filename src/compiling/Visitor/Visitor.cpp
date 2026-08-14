@@ -84,19 +84,32 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::Container& c
 
 auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::DynamicFunctionCall& node) -> Ret
 {
-    return nullptr;
-    // auto fnc = visit(node.function);
+    // add arguments to value stack first
+    std::vector<std::unique_ptr<IType>> arguments;
+    arguments.reserve(node.arguments.size());
 
-    // auto returnType = fnc->emitInvoke(
-    //     node.arguments,
-    //     [&](const std::unique_ptr<Parsing::Nodes::Node>& node){ return visit(node); },
-    //     m_Chunk.instructions
-    // );
+    for (std::size_t i = 0; i < node.arguments.size(); i++) {
+        arguments.push_back(visit(node.arguments[i]));
+    }
 
-    // if (!returnType)
-    //     throw Exceptions::UnsupportedOperationException({ 0, 1 }, "invoke", fnc->name());  // FIXME: SourceInfo
+    // visit function to able to invoke it
+    auto fncType = visit(node.function);
+    auto fnc = dynamic_cast<ICallableType*>(fncType.get());
+    if (!fnc)
+        throw Exceptions::UnsupportedOperationException({ 0, 1 }, "invoke", fncType->name());
 
-    // return returnType;
+    if (arguments.size() != fnc->params().size())
+        throw Exceptions::CompilerException("argument count mismatch");  // TODO: better error message
+
+    for (std::size_t i = 0; i < arguments.size(); i++) {
+        if (arguments[i]->matches(*fnc->params()[i]))
+            continue;
+        throw Exceptions::CompilerException("invalid argument");  // TODO: type error
+    }
+
+    m_Chunk.instructions.emit(IR::OpCode::INVOKEDYNAMIC);
+
+    return fnc->returnType().clone();
 }
 
 auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::Float32Literal& node) -> Ret
