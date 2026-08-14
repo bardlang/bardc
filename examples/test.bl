@@ -1,6 +1,6 @@
 float32 applyConstant(float32 value) {
     float32 cst = 3.2;
-    cst + value;
+    return cst + value;
 }
 
 int32 main() {

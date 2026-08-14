@@ -169,6 +169,13 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::PointerType&
     return std::make_unique<Types::Pointer>(std::move(baseType));
 }
 
+auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::Return& node) -> Ret
+{
+    visit(node.value);
+    m_Chunk.instructions.emit(IR::OpCode::RETURN);
+    return nullptr;
+}
+
 auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::StaticFunctionCall& node) -> Ret
 {
     // the invoked name name is guaranteed

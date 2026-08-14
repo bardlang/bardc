@@ -34,6 +34,7 @@ namespace Bardlang::Compiling {
             Ret operator()(const Parsing::Nodes::Int32Literal& node);
             Ret operator()(const Parsing::Nodes::IntCast& node);
             Ret operator()(const Parsing::Nodes::PointerType& node);
+            Ret operator()(const Parsing::Nodes::Return& node);
             Ret operator()(const Parsing::Nodes::StaticFunctionCall& node);
             Ret operator()(const Parsing::Nodes::StringLiteral& node);
             Ret operator()(const Parsing::Nodes::Type& node);
