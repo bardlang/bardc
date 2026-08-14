@@ -47,11 +47,35 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::BinaryOperat
 
 auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::Container& container) -> Ret
 {
+    std::unique_ptr<IType> statementResult;
+
     for (auto& node: container.nodes) {
         try {
-            visit(node);
+            statementResult = visit(node);
         } catch (const Exceptions::RecoverableException& err) {
             m_Context.errors.emitError();
+        }
+
+        if (!statementResult)
+            continue;
+
+        // Statements shouldn't yield any values.
+        // If a statement does yield a value, then
+        // it should get discarded, so as to not
+        // clog up the value stack.
+
+        if (statementResult->size() == 0) {
+            // nothing was pushed
+            statementResult = nullptr;
+            continue;
+        }
+
+        if (statementResult->size() < UINT16_MAX) {
+            m_Chunk.instructions.emit(IR::OpCode::POP);
+            m_Chunk.instructions.emit<std::uint16_t>(statementResult->size());
+        } else {
+            m_Chunk.instructions.emit(IR::OpCode::POP_LONG);
+            m_Chunk.instructions.emit<std::uint32_t>(statementResult->size());
         }
     }
 
