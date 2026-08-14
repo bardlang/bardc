@@ -10,50 +10,29 @@
 #include <Bardlang/compiling.hpp>
 
 
-Bardlang::Compiling::Types::Function::Function(const IR::FunctionReference& ref) noexcept
-    : m_FunctionRef(ref)
-    , m_Parameters()
-    , m_ReturnType()
+Bardlang::Compiling::Types::Function::Function(std::unique_ptr<IType>&& ret, std::vector<std::unique_ptr<IType>>&& params) noexcept
+    : m_Parameters(std::move(params))
+    , m_ReturnType(std::move(ret))
+    , m_TypeName()
 {
+    m_TypeName.append(m_ReturnType->name());
 
-}
-
-void Bardlang::Compiling::Types::Function::addParameter(std::unique_ptr<IType>&& type, std::string&& name)
-{
-    m_Parameters.emplace_back(std::move(type), std::move(name));
-}
-
-void Bardlang::Compiling::Types::Function::setReturnType(std::unique_ptr<IType>&& type) noexcept
-{
-    m_ReturnType = std::move(type);
-}
-
-auto Bardlang::Compiling::Types::Function::emitInvoke(std::span<const std::unique_ptr<Parsing::Nodes::Node>> args, NodePushFnc pushArg, DataPool& instructions) const noexcept -> std::unique_ptr<IType>
-{
-    for (const auto& arg : args) {
-        // TODO: match returned type with defined parameter types
-        pushArg(arg);
-    }
-
-    // TODO: rework
-    // invokedynamic not supported yet (need more bookkeeping)
-    if (!isCompileConstant())
-        return nullptr;
-
-    instructions.emit(IR::OpCode::INVOKESTATIC);
-    instructions.emit<std::uint8_t>(m_FunctionRef.chunk);
-
-    return m_ReturnType->clone();
+    m_TypeName += '(';
+    for (const auto& param : m_Parameters)
+        m_TypeName.append(param->name()).append(", ");
+    if (!m_Parameters.empty())
+        m_TypeName.resize(m_TypeName.size() - 2);
+    m_TypeName += ')';
 }
 
 auto Bardlang::Compiling::Types::Function::clone() const -> std::unique_ptr<IType>
 {
-    auto clone = std::make_unique<Function>(m_FunctionRef);
-
+    std::vector<std::unique_ptr<IType>> clonedParams;
+    clonedParams.reserve(m_Parameters.size());
     for (const auto& param : m_Parameters)
-        clone->m_Parameters.emplace_back(param.first->clone(), param.second);
+        clonedParams.push_back(param->clone());
 
-    clone->m_ReturnType = m_ReturnType ? m_ReturnType->clone() : nullptr;
+    const IType* a = dynamic_cast<const IType*>(this);
 
-    return clone;
+    return std::make_unique<Function>(m_ReturnType->clone(), std::move(clonedParams));
 }
