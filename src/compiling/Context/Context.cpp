@@ -33,6 +33,23 @@ Bardlang::Compiling::Context::Context(Utils::ErrorContainer& container)
 }
 
 /**
+ * Retrieves a function by name
+ * (in the form of a token).
+ *
+ * If no function with the given
+ * name exists, an UnknownSymbolException
+ * is thrown instead.
+ */
+auto Bardlang::Compiling::Context::getFunction(const Lexing::Token& name) const -> const Types::Function&
+{
+    auto it = m_Functions.find(name.lexeme);
+    if (it == m_Functions.end())
+        throw Exceptions::UnknownSymbolException(name);
+
+    return it->second;
+}
+
+/**
  * Retrieves a reference to the variable
  * of the given name.
  *
@@ -116,8 +133,7 @@ void Bardlang::Compiling::Context::newFunctionUnsafe(std::string_view name, std:
     auto end = name.copy(fnc.name, IR::FUNCTION_NAME_MAX_LENGTH - 1);
     fnc.name[end] = '\0';
 
-    auto [it, _] = m_Functions.emplace(std::string(name), Types::Function());
-    it->second.setCompileFunction(fnc);
+    auto [it, _] = m_Functions.emplace(std::string(name), Types::Function(fnc));
     it->second.setReturnType(std::move(returnType));
 
     // Create a new chunk for the function

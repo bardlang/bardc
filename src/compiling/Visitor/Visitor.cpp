@@ -60,7 +60,18 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::Container& c
 
 auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::DynamicFunctionCall& node) -> Ret
 {
-    return nullptr;
+    auto fnc = visit(node.function);
+
+    auto returnType = fnc->emitInvoke(
+        node.arguments,
+        [&](const std::unique_ptr<Parsing::Nodes::Node>& node){ return visit(node); },
+        m_Chunk.instructions
+    );
+
+    if (!returnType)
+        throw Exceptions::UnsupportedOperationException({ 0, 1 }, "invoke", fnc->name());  // FIXME: SourceInfo
+
+    return returnType;
 }
 
 auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::Float32Literal& node) -> Ret
@@ -114,21 +125,20 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::PointerType&
 
 auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::StaticFunctionCall& node) -> Ret
 {
-    // TODO: implement
-    return nullptr;
+    // the invoked name name is guaranteed
+    // to be a valid /function/ (not variable),
+    // so we may skip looking up variables and
+    // skip directly to `getFunction()`.
+    auto& fnc = m_Context.getFunction(node.function);
 
-    // auto value = visit(node.getFunction());
+    for (const auto& arg : node.arguments) {
+        visit(arg);
+    }
 
-    // auto returnType = value->emitInvoke(
-    //     node.getArgs(),
-    //     [&](const Parsing::Nodes::NodePtr& node){ return visit(node); },
-    //     m_Chunk.instructions
-    // );
+    m_Chunk.instructions.emit(IR::OpCode::INVOKESTATIC);
+    m_Chunk.instructions.emit<std::uint8_t>(fnc.reference().chunk);
 
-    // if (!returnType)
-    //     throw Exceptions::UnsupportedOperationException({ 0, 1 }, "invoke", value->name());  // FIXME: SourceInfo
-
-    // return returnType;
+    return fnc.returnType().clone();
 }
 
 auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::StringLiteral& node) -> Ret
