@@ -23,7 +23,6 @@ namespace Bardlang::Compiling::Types {
 
             inline bool matches(const IType& other) const noexcept override { return name() == other.name(); }
 
-            inline std::unique_ptr<IType> emitInvoke(std::span<const std::unique_ptr<Parsing::Nodes::Node>> args, NodePushFnc pushArg, DataPool& instructions) const override { return nullptr; }
             inline bool emitCast(const IType& toType, DataPool& instructions) const override { return false; }
 
             inline std::unique_ptr<IType> emitAdd(const IType& other, DataPool& instructions) const override { return nullptr; }
