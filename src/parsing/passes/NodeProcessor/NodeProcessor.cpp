@@ -64,6 +64,9 @@ auto Bardlang::Parsing::Passes::NodeProcessor::operator()(Raw::FunctionCall& nod
     if (!fncName)
         return makeNodePtr<DynamicFunctionCall>(visit(node.function), std::move(arguments));
 
+    // TODO: ensure the identifier isn't
+    // shadowed by a local variable.
+
     // The Raw::VariableAccess node may
     // be for a variable, in which case
     // the indirection can't be skipped.
