@@ -3,14 +3,14 @@
 ** Project - Bardlang
 ** File description:
 ** Implementation for
-** Function Type class
+** FunctionRef Type class
 */
 
-#include "Function.hpp"
+#include "FunctionRef.hpp"
 #include <Bardlang/compiling.hpp>
 
 
-Bardlang::Compiling::Types::Function::Function(std::unique_ptr<IType>&& ret, std::vector<std::unique_ptr<IType>>&& params) noexcept
+Bardlang::Compiling::Types::FunctionRef::FunctionRef(std::unique_ptr<IType>&& ret, std::vector<std::unique_ptr<IType>>&& params) noexcept
     : m_Parameters(std::move(params))
     , m_ReturnType(std::move(ret))
     , m_TypeName()
@@ -25,7 +25,7 @@ Bardlang::Compiling::Types::Function::Function(std::unique_ptr<IType>&& ret, std
     m_TypeName += ')';
 }
 
-auto Bardlang::Compiling::Types::Function::clone() const -> std::unique_ptr<IType>
+auto Bardlang::Compiling::Types::FunctionRef::clone() const -> std::unique_ptr<IType>
 {
     std::vector<std::unique_ptr<IType>> clonedParams;
     clonedParams.reserve(m_Parameters.size());
@@ -34,5 +34,5 @@ auto Bardlang::Compiling::Types::Function::clone() const -> std::unique_ptr<ITyp
 
     const IType* a = dynamic_cast<const IType*>(this);
 
-    return std::make_unique<Function>(m_ReturnType->clone(), std::move(clonedParams));
+    return std::make_unique<FunctionRef>(m_ReturnType->clone(), std::move(clonedParams));
 }

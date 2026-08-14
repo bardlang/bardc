@@ -3,7 +3,7 @@
 ** Project - Bardlang
 ** File description:
 ** Header file for
-** Function Type class
+** FunctionRef Type class
 */
 
 #pragma once
@@ -15,13 +15,13 @@
 
 
 namespace Bardlang::Compiling::Types {
-    class Function : public BaseCallableType {
+    class FunctionRef : public BaseCallableType {
         std::vector<std::unique_ptr<IType>> m_Parameters;
         std::unique_ptr<IType> m_ReturnType;
         std::string m_TypeName;
 
         public:
-            Function(std::unique_ptr<IType>&& ret, std::vector<std::unique_ptr<IType>>&& params) noexcept;
+            FunctionRef(std::unique_ptr<IType>&& ret, std::vector<std::unique_ptr<IType>>&& params) noexcept;
 
             inline std::span<const std::unique_ptr<IType>> params() const noexcept override { return m_Parameters; }
             inline const IType& returnType() const noexcept override { return *m_ReturnType; }
