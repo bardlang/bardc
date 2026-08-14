@@ -10,13 +10,12 @@
 
 #include "../EmptyPass.hpp"
 #include <unordered_set>
-#include <string_view>
 
 
 namespace Bardlang::Parsing::Passes {
     struct ASTInformation {
-        std::unordered_set<std::string_view> types;
-        std::unordered_set<std::string_view> functions;
+        std::unordered_set<std::string> types;
+        std::unordered_set<std::string> functions;
     };
     
     /**

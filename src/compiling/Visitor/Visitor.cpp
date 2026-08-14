@@ -47,11 +47,35 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::BinaryOperat
 
 auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::Container& container) -> Ret
 {
+    std::unique_ptr<IType> statementResult;
+
     for (auto& node: container.nodes) {
         try {
-            visit(node);
+            statementResult = visit(node);
         } catch (const Exceptions::RecoverableException& err) {
             m_Context.errors.emitError();
+        }
+
+        if (!statementResult)
+            continue;
+
+        // Statements shouldn't yield any values.
+        // If a statement does yield a value, then
+        // it should get discarded, so as to not
+        // clog up the value stack.
+
+        if (statementResult->size() == 0) {
+            // nothing was pushed
+            statementResult = nullptr;
+            continue;
+        }
+
+        if (statementResult->size() < UINT16_MAX) {
+            m_Chunk.instructions.emit(IR::OpCode::POP);
+            m_Chunk.instructions.emit<std::uint16_t>(statementResult->size());
+        } else {
+            m_Chunk.instructions.emit(IR::OpCode::POP_LONG);
+            m_Chunk.instructions.emit<std::uint32_t>(statementResult->size());
         }
     }
 
@@ -60,18 +84,32 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::Container& c
 
 auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::DynamicFunctionCall& node) -> Ret
 {
-    auto fnc = visit(node.function);
+    // add arguments to value stack first
+    std::vector<std::unique_ptr<IType>> arguments;
+    arguments.reserve(node.arguments.size());
 
-    auto returnType = fnc->emitInvoke(
-        node.arguments,
-        [&](const std::unique_ptr<Parsing::Nodes::Node>& node){ return visit(node); },
-        m_Chunk.instructions
-    );
+    for (std::size_t i = 0; i < node.arguments.size(); i++) {
+        arguments.push_back(visit(node.arguments[i]));
+    }
 
-    if (!returnType)
-        throw Exceptions::UnsupportedOperationException({ 0, 1 }, "invoke", fnc->name());  // FIXME: SourceInfo
+    // visit function to able to invoke it
+    auto fncType = visit(node.function);
+    auto fnc = dynamic_cast<ICallableType*>(fncType.get());
+    if (!fnc)
+        throw Exceptions::UnsupportedOperationException({ 0, 1 }, "invoke", fncType->name());
 
-    return returnType;
+    if (arguments.size() != fnc->params().size())
+        throw Exceptions::CompilerException("argument count mismatch");  // TODO: better error message
+
+    for (std::size_t i = 0; i < arguments.size(); i++) {
+        if (arguments[i]->matches(*fnc->params()[i]))
+            continue;
+        throw Exceptions::CompilerException("invalid argument");  // TODO: type error
+    }
+
+    m_Chunk.instructions.emit(IR::OpCode::INVOKEDYNAMIC);
+
+    return fnc->returnType().clone();
 }
 
 auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::Float32Literal& node) -> Ret
@@ -92,10 +130,31 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::FloatCast& n
 
 auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::FunctionDefinition& node) -> Ret
 {
+    // parameters
+    std::vector<Function::Parameter> params;
+    params.reserve(node.parameters.size());
+    for (const auto& param : node.parameters)
+        params.emplace_back( visit(param.type), param.name );
+
+    // return type
     auto returnType = visit(node.returnType);
 
-    m_Context.newFunction(node.name.lexeme, std::move(returnType));
+    m_Context.newFunction(node.name.lexeme, std::move(returnType), std::move(params));
+
+    // load parameter instructions
+    for (const auto& param : node.parameters) {
+        auto paramVariable = m_Chunk.setVariable(param.name.lexeme, visit(param.type));
+
+        if (!paramVariable)
+            throw Exceptions::RedeclaredSymbolException(param.name);
+
+        storeVariable(*paramVariable);
+    }
+
+    // function body
     visit(node.definition);
+
+    // TODO: add IR::OpCode::RETURN if it wasn't already
 
     return nullptr;
 }
@@ -123,6 +182,13 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::PointerType&
     return std::make_unique<Types::Pointer>(std::move(baseType));
 }
 
+auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::Return& node) -> Ret
+{
+    visit(node.value);
+    m_Chunk.instructions.emit(IR::OpCode::RETURN);
+    return nullptr;
+}
+
 auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::StaticFunctionCall& node) -> Ret
 {
     // the invoked name name is guaranteed
@@ -131,12 +197,18 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::StaticFuncti
     // skip directly to `getFunction()`.
     auto& fnc = m_Context.getFunction(node.function);
 
-    for (const auto& arg : node.arguments) {
-        visit(arg);
+    if (node.arguments.size() != fnc.parameters().size())
+        throw Exceptions::CompilerException("argument count mismatch");  // TODO: better error message
+
+    for (std::size_t i = 0; i < node.arguments.size(); i++) {
+        auto argument = visit(node.arguments[i]);
+        if (argument->matches(*fnc.parameters()[i].type))
+            continue;
+        throw Exceptions::CompilerException("invalid argument type");  // TODO: better error message
     }
 
     m_Chunk.instructions.emit(IR::OpCode::INVOKESTATIC);
-    m_Chunk.instructions.emit<std::uint8_t>(fnc.reference().chunk);
+    m_Chunk.instructions.emit<std::uint8_t>(fnc.chunk());
 
     return fnc.returnType().clone();
 }
@@ -221,15 +293,7 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::VariableAssi
             throw Exceptions::UnsupportedConversionException(node.identifier.source, variable.value.name(), newValue->name());
     }
 
-    if (variable.id <= UINT8_MAX) {
-        m_Chunk.instructions.emit(IR::OpCode::STORVAR);
-        m_Chunk.instructions.emit(static_cast<std::uint8_t>(variable.id));
-        m_Chunk.instructions.emit(static_cast<std::uint16_t>(newValue->size()));
-    } else {
-        m_Chunk.instructions.emit(IR::OpCode::STORVAR_LONG);
-        m_Chunk.instructions.emit(static_cast<std::uint32_t>(variable.id));
-        m_Chunk.instructions.emit(static_cast<std::uint32_t>(newValue->size()));
-    }
+    storeVariable(variable);
 
     return nullptr;
 }
@@ -257,15 +321,7 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::VariableDecl
             throw Exceptions::UnsupportedConversionException(node.identifier.source, variable->value.name(), initType->name());
     }
 
-    if (variable->id <= UINT8_MAX) {
-        m_Chunk.instructions.emit(IR::OpCode::STORVAR);
-        m_Chunk.instructions.emit(static_cast<std::uint8_t>(variable->id));
-        m_Chunk.instructions.emit(static_cast<std::uint16_t>(initType->size()));
-    } else {
-        m_Chunk.instructions.emit(IR::OpCode::STORVAR_LONG);
-        m_Chunk.instructions.emit(static_cast<std::uint32_t>(variable->id));
-        m_Chunk.instructions.emit(static_cast<std::uint32_t>(initType->size()));
-    }
+    storeVariable(*variable);
 
     return nullptr;
 }
@@ -293,5 +349,18 @@ void Bardlang::Compiling::Visitor::loadConstant(std::size_t address, const IType
         m_Chunk.instructions.emit(IR::OpCode::LOADCONST_LONG);
         m_Chunk.instructions.emit<std::uint32_t>(value.size());
         m_Chunk.instructions.emit<std::uint32_t>(address);
+    }
+}
+
+void Bardlang::Compiling::Visitor::storeVariable(const VariableRef& variable)
+{
+    if (variable.id <= UINT8_MAX) {
+        m_Chunk.instructions.emit(IR::OpCode::STORVAR);
+        m_Chunk.instructions.emit(static_cast<std::uint8_t>(variable.id));
+        m_Chunk.instructions.emit(static_cast<std::uint16_t>(variable.value.size()));
+    } else {
+        m_Chunk.instructions.emit(IR::OpCode::STORVAR_LONG);
+        m_Chunk.instructions.emit(static_cast<std::uint32_t>(variable.id));
+        m_Chunk.instructions.emit(static_cast<std::uint32_t>(variable.value.size()));
     }
 }

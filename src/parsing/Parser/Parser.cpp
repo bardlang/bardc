@@ -128,6 +128,8 @@ auto Bardlang::Parsing::Parser::parseProgram() -> RawNode
 auto Bardlang::Parsing::Parser::parseStatement() -> RawNode
 {
     switch (m_Current.type) {
+        case Lexing::TokenType::RETURN: return parseReturnStatement();
+
         case Lexing::TokenType::LBRACE: {
             advance();  // skip "{"
             RawNode block = parseStatementGroup(Lexing::TokenType::RBRACE);
@@ -471,7 +473,21 @@ auto Bardlang::Parsing::Parser::parseFunctionDefinition() -> RawNode
     matchErr(Lexing::TokenType::LPAREN);
     advance();
 
-    // TODO: parse params
+    std::vector<Nodes::Raw::FunctionDefinition::Parameter> params;
+
+    if (!match(Lexing::TokenType::RPAREN)) {
+        auto& param = params.emplace_back();
+        param.type = parseType();
+        param.name = m_Current;
+        advance();
+    }
+    while (match(Lexing::TokenType::COMMA)) {
+        advance();
+        auto& param = params.emplace_back();
+        param.type = parseType();
+        param.name = m_Current;
+        advance();
+    }
 
     matchErr(Lexing::TokenType::RPAREN);
     advance();
@@ -483,8 +499,8 @@ auto Bardlang::Parsing::Parser::parseFunctionDefinition() -> RawNode
 
     return Nodes::makeNodePtr<Nodes::Raw::FunctionDefinition>(
         std::move(type),
-        name,
-        std::vector<Nodes::Raw::FunctionDefinition::Parameter>(),
+        std::move(name),
+        std::move(params),
         std::move(body)
     );
 }
@@ -519,6 +535,28 @@ auto Bardlang::Parsing::Parser::parseFunctionCall(RawNode&& fnc) -> RawNode
     return Nodes::makeNodePtr<Nodes::Raw::FunctionCall>(
         std::move(fnc), std::move(args)
     );
+}
+
+/**
+ * Parses a return statement.
+ *
+ * Grammar:
+ * return stmt := "return" [<expr>] ";"
+ */
+auto Bardlang::Parsing::Parser::parseReturnStatement() -> RawNode
+{
+    matchErr(Lexing::TokenType::RETURN);
+    advance();
+
+    if (match(Lexing::TokenType::SEMICOLON))
+        return Nodes::makeNodePtr<Nodes::Raw::Return>(nullptr);
+
+    RawNode node = Nodes::makeNodePtr<Nodes::Raw::Return>(parseExpression());
+
+    matchErr(Lexing::TokenType::SEMICOLON);
+    advance();
+
+    return node;
 }
 
 /* ----------------------------- Parser Utils ----------------------------- */

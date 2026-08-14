@@ -22,6 +22,7 @@ namespace Bardlang::Parsing::Nodes::Raw {
     struct FunctionDefinition;
     struct Int32Literal;
     struct PointerType;
+    struct Return;
     struct StringLiteral;
     struct Type;
     struct UnaryOperation;
@@ -37,6 +38,7 @@ namespace Bardlang::Parsing::Nodes::Raw {
                               FunctionDefinition,
                               Int32Literal,
                               PointerType,
+                              Return,
                               StringLiteral,
                               Type,
                               UnaryOperation,

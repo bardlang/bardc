@@ -9,6 +9,7 @@
 #pragma once
 
 #include "../InstructionChunk/InstructionChunk.hpp"
+#include "../Function/Function.hpp"
 #include <Bardlang/compiling/types.hpp>
 #include <Bardlang/exceptions.hpp>
 #include <Bardlang/utils.hpp>
@@ -25,7 +26,7 @@ namespace Bardlang::Compiling {
         static constexpr std::size_t DEFAULT_STACK_SIZE = 8'388'608;
 
         IR::Header m_Header;
-        std::unordered_map<std::string, Types::Function> m_Functions;
+        std::unordered_map<std::string, Function> m_Functions;
         std::vector<InstructionChunk> m_Chunks;
         InstructionChunk* m_CurrentChunk;
 
@@ -39,19 +40,19 @@ namespace Bardlang::Compiling {
             inline InstructionChunk& currentChunk() noexcept { return *m_CurrentChunk; }
             inline const InstructionChunk& currentChunk() const noexcept { return *m_CurrentChunk; }
 
-            const Types::Function& getFunction(const Lexing::Token& name) const;
+            const Function& getFunction(const Lexing::Token& name) const;
 
             VariableRef getVariable(const Lexing::Token& name) const;
             VariableRef getVariable(const std::string& name) const;
             bool variableExists(const std::string& name) const;
 
             bool isFunctionDefined(const std::string& name) const { return m_Functions.contains(name); }
-            void newFunction(std::string_view name, std::unique_ptr<IType>&& returnType);
+            void newFunction(std::string_view name, std::unique_ptr<IType>&& returnType, std::vector<Function::Parameter>&& params);
 
             void write(std::ostream& output) const;
 
         private:
-            void newFunctionUnsafe(std::string_view name, std::unique_ptr<IType>&& returnType);
+            void newFunctionUnsafe(std::string_view name, std::unique_ptr<IType>&& returnType, std::vector<Function::Parameter>&& params);
             void loadDefaultTypes();
     };
 }

@@ -30,6 +30,7 @@ namespace Bardlang::Parsing::Passes {
             void operator()(const Nodes::Int32Literal& node);
             void operator()(const Nodes::IntCast& node);
             void operator()(const Nodes::PointerType& node);
+            void operator()(const Nodes::Return& node);
             void operator()(const Nodes::StaticFunctionCall& node);
             void operator()(const Nodes::StringLiteral& node);
             void operator()(const Nodes::Type& node);

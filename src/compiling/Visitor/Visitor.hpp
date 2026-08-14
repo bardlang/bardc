@@ -15,6 +15,7 @@
 
 namespace Bardlang::Compiling {
     class Context;
+    class VariableRef;
 
     class Visitor {
         using Ret = std::unique_ptr<IType>;
@@ -33,6 +34,7 @@ namespace Bardlang::Compiling {
             Ret operator()(const Parsing::Nodes::Int32Literal& node);
             Ret operator()(const Parsing::Nodes::IntCast& node);
             Ret operator()(const Parsing::Nodes::PointerType& node);
+            Ret operator()(const Parsing::Nodes::Return& node);
             Ret operator()(const Parsing::Nodes::StaticFunctionCall& node);
             Ret operator()(const Parsing::Nodes::StringLiteral& node);
             Ret operator()(const Parsing::Nodes::Type& node);
@@ -47,5 +49,6 @@ namespace Bardlang::Compiling {
             Ret visit(const Parsing::Nodes::Node& node);
 
             void loadConstant(std::size_t address, const IType& value);
+            void storeVariable(const VariableRef& ref);
     };
 }

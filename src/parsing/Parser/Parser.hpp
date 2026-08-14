@@ -65,6 +65,7 @@ namespace Bardlang::Parsing {
             RawNode parseVariableDeclaration();
             RawNode parseFunctionDefinition();
             RawNode parseFunctionCall(RawNode&& node);
+            RawNode parseReturnStatement();
 
             // Parser state manip:
             void advance();

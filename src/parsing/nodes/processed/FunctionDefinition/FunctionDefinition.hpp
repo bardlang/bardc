@@ -9,12 +9,15 @@
 #pragma once
 
 #include "../Node.hpp"
-#include "../../raw/FunctionDefinition/FunctionDefinition.hpp"
+#include <Bardlang/lexing.hpp>
 
 
 namespace Bardlang::Parsing::Nodes::inline Processed {
     struct FunctionDefinition {
-        using Parameter = Raw::FunctionDefinition::Parameter;
+        struct Parameter {
+            std::unique_ptr<Processed::Node> type;
+            Lexing::Token name;
+        };
 
         std::unique_ptr<Processed::Node> returnType;
         Lexing::Token name;

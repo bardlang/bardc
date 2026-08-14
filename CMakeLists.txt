@@ -25,12 +25,13 @@ endif()
 add_executable(bardlangc
    src/compiling/Compiler/Compiler.cpp
    src/compiling/Context/Context.cpp
+   src/compiling/Function/Function.cpp
    src/compiling/InstructionChunk/InstructionChunk.cpp
    src/compiling/types/Bool/Bool.cpp
    src/compiling/types/Char/Char.cpp
    src/compiling/types/Float32/Float32.cpp
    src/compiling/types/Float64/Float64.cpp
-   src/compiling/types/Function/Function.cpp
+   src/compiling/types/FunctionRef/FunctionRef.cpp
    src/compiling/types/Int32/Int32.cpp
    src/compiling/types/Int64/Int64.cpp
    src/compiling/types/Pointer/Pointer.cpp
@@ -66,6 +67,7 @@ add_executable(bardlangc
    src/parsing/nodes/processed/Int32Literal/Int32Literal.cpp
    src/parsing/nodes/processed/IntCast/IntCast.cpp
    src/parsing/nodes/processed/PointerType/PointerType.cpp
+   src/parsing/nodes/processed/Return/Return.cpp
    src/parsing/nodes/processed/StaticFunctionCall/StaticFunctionCall.cpp
    src/parsing/nodes/processed/StringLiteral/StringLiteral.cpp
    src/parsing/nodes/processed/Type/Type.cpp
@@ -82,6 +84,7 @@ add_executable(bardlangc
    src/parsing/nodes/raw/FunctionDefinition/FunctionDefinition.cpp
    src/parsing/nodes/raw/Int32Literal/Int32Literal.cpp
    src/parsing/nodes/raw/PointerType/PointerType.cpp
+   src/parsing/nodes/raw/Return/Return.cpp
    src/parsing/nodes/raw/StringLiteral/StringLiteral.cpp
    src/parsing/nodes/raw/Type/Type.cpp
    src/parsing/nodes/raw/UnaryOperation/UnaryOperation.cpp
