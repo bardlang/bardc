@@ -39,6 +39,8 @@ namespace Bardlang::Compiling {
             inline InstructionChunk& currentChunk() noexcept { return *m_CurrentChunk; }
             inline const InstructionChunk& currentChunk() const noexcept { return *m_CurrentChunk; }
 
+            const Types::Function& getFunction(const Lexing::Token& name) const;
+
             VariableRef getVariable(const Lexing::Token& name) const;
             VariableRef getVariable(const std::string& name) const;
             bool variableExists(const std::string& name) const;
