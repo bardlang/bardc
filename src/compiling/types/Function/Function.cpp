@@ -35,23 +35,24 @@ auto Bardlang::Compiling::Types::Function::emitInvoke(std::span<const std::uniqu
         pushArg(arg);
     }
 
+    // TODO: rework
     // invokedynamic not supported yet (need more bookkeeping)
     if (!isCompileConstant())
         return nullptr;
 
     instructions.emit(IR::OpCode::INVOKESTATIC);
-    instructions.emit<std::uint8_t>(m_CompileTimeFunction.chunk);
+    instructions.emit<std::uint8_t>(m_FunctionRef.chunk);
 
     return m_ReturnType->clone();
 }
 
 auto Bardlang::Compiling::Types::Function::clone() const -> std::unique_ptr<IType>
 {
-    auto clone = std::make_unique<Function>();
+    auto clone = std::make_unique<Function>(m_FunctionRef);
 
-    clone->m_CompileTimeFunction = m_CompileTimeFunction;
     for (const auto& param : m_Parameters)
         clone->m_Parameters.emplace_back(param.first->clone(), param.second);
+
     clone->m_ReturnType = m_ReturnType ? m_ReturnType->clone() : nullptr;
 
     return clone;
