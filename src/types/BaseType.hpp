@@ -33,5 +33,9 @@ namespace Bardlang::Types {
             inline const IType* supportsDeref() const noexcept override { return nullptr; }
             inline const IType* supportsUnaryPlus() const noexcept override { return nullptr; }
             inline const IType* supportsNegate() const noexcept override { return nullptr; }
+
+            // Misc. operations
+            inline const IType* supportsInvoke() const noexcept override { return nullptr; }
+            inline std::span<const std::unique_ptr<IType>> invokeParams() const noexcept override { return {}; }
     };
 }

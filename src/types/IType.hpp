@@ -9,6 +9,8 @@
 #pragma once
 
 #include <string_view>
+#include <memory>
+#include <span>
 
 
 namespace Bardlang::Types {
@@ -22,6 +24,13 @@ namespace Bardlang::Types {
              * type in code.
              */
             virtual std::string_view name() const noexcept = 0;
+
+            /**
+             * Determines the size (in bytes) of
+             * the Bardlang type being described
+             * (not the C++ type).
+             */
+            virtual std::size_t size() const noexcept = 0;
 
             /**
              * Determines if the type is exactly
@@ -121,6 +130,32 @@ namespace Bardlang::Types {
              * support negation.
              */
             virtual const IType* supportsNegate() const noexcept = 0;
+
+            /* ---------------- Misc. operations ---------------- */
+
+            /**
+             * Determines if the function is invocable,
+             * and if so, what calling the type yields.
+             *
+             * Returns nullptr if the type can't be invoked.
+             */
+            virtual const IType* supportsInvoke() const noexcept = 0;
+
+            /**
+             * Returns the parameter types required
+             * to invoke the type.
+             *
+             * If the type isn't invocable, an empty
+             * span is returned.
+             *
+             * Note:
+             * This function can't be used to determine
+             * if a type is invocable or not, as an
+             * invocable type may require no parameters,
+             * meaning it will return an empty span
+             * despite being invocable.
+             */
+            virtual std::span<const std::unique_ptr<IType>> invokeParams() const noexcept = 0;
     };
 
     /**
