@@ -19,9 +19,11 @@ namespace Bardlang::Types {
             virtual ~IType() = default;
 
             /**
-             * Retrieves the name of the type, i.e.
-             * the identifier used to reference the
-             * type in code.
+             * A unique name for the type.
+             *
+             * The main purpose of this name is to
+             * make error reporting and debugging
+             * easier.
              */
             virtual std::string_view name() const noexcept = 0;
 
@@ -52,7 +54,7 @@ namespace Bardlang::Types {
              * Determines if the type can be converted
              * into the other type.
              */
-            virtual bool canConvertTo(const IType& other) const noexcept = 0;
+            virtual bool isConvertibleTo(const IType& other) const noexcept = 0;
 
             /* ------------ Binary operation support ------------ */
 
@@ -63,7 +65,7 @@ namespace Bardlang::Types {
              * If the two types can't be added,
              * nullptr is returned instead.
              */
-            virtual const IType* supportsAdd(const IType& other) const noexcept = 0;
+            virtual std::unique_ptr<IType> supportsAdd(const IType& other) const = 0;
 
             /**
              * Returns the type that results from
@@ -72,7 +74,7 @@ namespace Bardlang::Types {
              * If the two types can't be subtracted,
              * nullptr is returned instead.
              */
-            virtual const IType* supportsSub(const IType& other) const noexcept = 0;
+            virtual std::unique_ptr<IType> supportsSub(const IType& other) const = 0;
 
             /**
              * Returns the type that results from
@@ -81,7 +83,7 @@ namespace Bardlang::Types {
              * If the two types can't be multiplied,
              * nullptr is returned instead.
              */
-            virtual const IType* supportsMul(const IType& other) const noexcept = 0;
+            virtual std::unique_ptr<IType> supportsMul(const IType& other) const = 0;
 
             /**
              * Returns the type that results from
@@ -90,7 +92,7 @@ namespace Bardlang::Types {
              * If the two types can't be divided,
              * nullptr is returned instead.
              */
-            virtual const IType* supportsDiv(const IType& other) const noexcept = 0;
+            virtual std::unique_ptr<IType> supportsDiv(const IType& other) const = 0;
 
             /**
              * Returns the type that results from
@@ -99,7 +101,7 @@ namespace Bardlang::Types {
              * If the modulo of the two types can't
              * be taken, nullptr is returned instead.
              */
-            virtual const IType* supportsMod(const IType& other) const noexcept = 0;
+            virtual std::unique_ptr<IType> supportsMod(const IType& other) const = 0;
 
             /* ------------- Unary operation support ------------ */
 
@@ -110,7 +112,7 @@ namespace Bardlang::Types {
              * Returns nullptr if the type can't
              * be dereferenced.
              */
-            virtual const IType* supportsDeref() const noexcept = 0;
+            virtual std::unique_ptr<IType> supportsDeref() const = 0;
 
             /**
              * Returns the type that results from
@@ -120,7 +122,7 @@ namespace Bardlang::Types {
              * Returns nullptr if the type doesn't
              * support the unary plus operation.
              */
-            virtual const IType* supportsUnaryPlus() const noexcept = 0;
+            virtual std::unique_ptr<IType> supportsUnaryPlus() const = 0;
 
             /**
              * Returns the type that results from
@@ -129,17 +131,17 @@ namespace Bardlang::Types {
              * Returns nullptr if the type doesn't
              * support negation.
              */
-            virtual const IType* supportsNegate() const noexcept = 0;
+            virtual std::unique_ptr<IType> supportsNegate() const = 0;
 
             /* ---------------- Misc. operations ---------------- */
 
             /**
-             * Determines if the function is invocable,
+             * Determines if the type is invocable,
              * and if so, what calling the type yields.
              *
              * Returns nullptr if the type can't be invoked.
              */
-            virtual const IType* supportsInvoke() const noexcept = 0;
+            virtual std::unique_ptr<IType> supportsInvoke() const = 0;
 
             /**
              * Returns the parameter types required
@@ -155,21 +157,6 @@ namespace Bardlang::Types {
              * meaning it will return an empty span
              * despite being invocable.
              */
-            virtual std::span<const std::unique_ptr<IType>> invokeParams() const noexcept = 0;
+            virtual std::span<std::unique_ptr<IType>> invokeParams() const = 0;
     };
-
-    /**
-     * Retrieves the common type
-     * the two types, if any.
-     */
-    inline IType* commonType(IType& a, IType& b)
-    {
-        if (a.canConvertTo(b))
-            return &b;
-
-        if (b.canConvertTo(a))
-            return &a;
-
-        return nullptr;
-    }
 }
