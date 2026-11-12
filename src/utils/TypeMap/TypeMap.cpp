@@ -13,26 +13,20 @@
 
 
 Bardlang::Utils::TypeMap::TypeMap()
-    : m_Types()
-    , m_Scopes()
+    : m_Container()
+    , m_Parent(nullptr)
 {
-    m_Scopes.emplace_back();
+
 }
 
 /**
- * Registers a new type into
- * the current scope.
- *
- * The type pointer will be
- * valid even if the stack
- * has ended.
+ * Creates a sub-typemap.
  */
-void Bardlang::Utils::TypeMap::registerType(const std::string& name, std::unique_ptr<Types::IType>&& type)
+auto Bardlang::Utils::TypeMap::submap() -> TypeMap
 {
-    assert(!m_Types.empty());
-
-    auto& savedType = m_Types.emplace_back(std::move(type));
-    m_Scopes.back().types.emplace(name, savedType.get());
+    TypeMap map;
+    map.m_Parent = this;
+    return map;
 }
 
 /**
@@ -43,10 +37,8 @@ void Bardlang::Utils::TypeMap::registerType(const std::string& name, std::unique
  */
 bool Bardlang::Utils::TypeMap::containsLocal(const std::string& name) const
 {
-    assert(!m_Scopes.empty());
-
-    auto it = m_Scopes.back().types.find(name);
-    return it != m_Scopes.back().types.cend();
+    auto it = m_Container.find(name);
+    return it != m_Container.cend();
 }
 
 /**
@@ -58,53 +50,47 @@ bool Bardlang::Utils::TypeMap::containsLocal(const std::string& name) const
  */
 bool Bardlang::Utils::TypeMap::contains(const std::string& name) const
 {
-    assert(!m_Types.empty());
-
-    for (auto it = m_Scopes.rbegin(); it != m_Scopes.rend(); ++it) {
-        if (!it->types.contains(name))
-            continue;
+    if (containsLocal(name))
         return true;
-    }
 
-    return false;
+    return m_Parent
+        ? m_Parent->contains(name)
+        : false;
 }
 
 /**
  * Retrieves a type from the map.
- * If the specified name doesn't
- * match a type, nullptr is returned
- * instead.
+ * Throws an error if the specified
+ * type doesn't exist.
  */
-auto Bardlang::Utils::TypeMap::operator[](const std::string& name) const -> const Types::IType*
+auto Bardlang::Utils::TypeMap::operator[](const std::string& name) -> std::shared_ptr<Types::IType>
 {
-    assert(!m_Types.empty());
-
-    for (auto scope = m_Scopes.crbegin(); scope != m_Scopes.crend(); ++scope) {
-        auto it = scope->types.find(name);
-        if (it == scope->types.cend())
-            continue;
+    auto it = m_Container.find(name);
+    if (it != m_Container.cend())
         return it->second;
-    }
 
-    return nullptr;
+    if (!m_Parent)
+        throw std::out_of_range("unknown type");
+
+    return (*m_Parent)[name];
 }
 
 /**
- * Loads the default types into the
- * current scope.
+ * Loads the default types into
+ * the current map.
  */
 void Bardlang::Utils::TypeMap::loadDefaultTypes()
 {
-    registerType("void", std::make_unique<Types::Void>());
+    m_Container.emplace("void", std::make_unique<Types::Void>());
 
-    registerType("bool", std::make_unique<Types::Bool>());
-    registerType("char", std::make_unique<Types::Char>());
+    m_Container.emplace("bool", std::make_unique<Types::Bool>());
+    m_Container.emplace("char", std::make_unique<Types::Char>());
 
-    registerType("int8", std::make_unique<Types::Int8>());
-    registerType("int32", std::make_unique<Types::Int32>());
+    m_Container.emplace("int8", std::make_unique<Types::Int8>());
+    m_Container.emplace("int32", std::make_unique<Types::Int32>());
 
-    registerType("uint8", std::make_unique<Types::Uint8>());
-    registerType("uint32", std::make_unique<Types::Uint32>());
+    m_Container.emplace("uint8", std::make_unique<Types::Uint8>());
+    m_Container.emplace("uint32", std::make_unique<Types::Uint32>());
 
-    registerType("float32", std::make_unique<Types::Float32>());
+    m_Container.emplace("float32", std::make_unique<Types::Float32>());
 }
