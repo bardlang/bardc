@@ -41,12 +41,19 @@ bool Bardlang::Types::BaseNumericType::isImplicitlyConvertibleTo(const IType& ot
     if (size() < other.size())
         return true;
 
-    const bool thisIntegral  = dynamic_cast<const BaseIntegralType*>(this);
-    const bool otherIntegral = dynamic_cast<const BaseIntegralType*>(&other);
+    const auto* thisIntegral  = dynamic_cast<const BaseIntegralType*>(this);
+    const auto* otherIntegral = dynamic_cast<const BaseIntegralType*>(&other);
 
-    // same size and both integral or both float
-    if (thisIntegral == otherIntegral)
+    // both float, so possible (they are equivalent)
+    if (!thisIntegral && !otherIntegral)
         return true;
+
+    // both integral types of same
+    // size, so conversion is only
+    // possible if converting to
+    // a signed type.
+    if (thisIntegral == otherIntegral)
+        return otherIntegral->isSigned();
 
     // floating-point to integral is not possible
     // if both have the same size (the other way
