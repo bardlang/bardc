@@ -16,6 +16,12 @@ namespace Bardlang::Types {
         public:
             BaseIntegralType() noexcept;
 
+            /**
+             * Determines if the integral
+             * type is signed or not.
+             */
+            virtual bool isSigned() const noexcept = 0;
+
             // Binary operations
             std::unique_ptr<IType> supportsAdd(const IType& other) const override { return supportsBinop(other); }
             std::unique_ptr<IType> supportsSub(const IType& other) const override { return supportsBinop(other); }
