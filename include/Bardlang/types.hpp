@@ -13,6 +13,8 @@
 #include "../../src/types/BaseNumericType/BaseNumericType.hpp"
 #include "../../src/types/Bool/Bool.hpp"
 #include "../../src/types/Char/Char.hpp"
+#include "../../src/types/Int8/Int8.hpp"
+#include "../../src/types/Uint8/Uint8.hpp"
 #include "../../src/types/Void/Void.hpp"
 #include "../../src/types/BaseType.hpp"
 #include "../../src/types/IType.hpp"

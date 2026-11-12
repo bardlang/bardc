@@ -177,6 +177,10 @@ add_executable(bardlangc
     src/types/Bool/Bool.hpp
     src/types/Char/Char.cpp
     src/types/Char/Char.hpp
+    src/types/Int8/Int8.cpp
+    src/types/Int8/Int8.hpp
+    src/types/Uint8/Uint8.cpp
+    src/types/Uint8/Uint8.hpp
     src/types/Void/Void.cpp
     src/types/Void/Void.hpp
     src/types/BaseType.hpp
