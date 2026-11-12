@@ -29,6 +29,9 @@ namespace Bardlang::Types {
             std::unique_ptr<IType> supportsDiv(const IType& other) const override { return supportsBinop(other); }
             std::unique_ptr<IType> supportsMod(const IType& other) const override { return supportsBinop(other); }
 
+            // Unary operations
+            std::unique_ptr<IType> supportsNegate() const override;
+
         private:
             std::unique_ptr<IType> supportsBinop(const IType& other) const;
     };

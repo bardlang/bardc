@@ -24,3 +24,10 @@ auto Bardlang::Types::BaseIntegralType::supportsBinop(const IType& other) const 
         ? clone()
         : otherIntegral->clone();
 }
+
+auto Bardlang::Types::BaseIntegralType::supportsNegate() const -> std::unique_ptr<IType>
+{
+    return isSigned()
+        ? clone()
+        : nullptr;
+}
