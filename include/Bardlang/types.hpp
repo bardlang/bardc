@@ -9,6 +9,7 @@
 
 #pragma once
 
+#include "../../src/types/BaseFloatingPointType/BaseFloatingPointType.hpp"
 #include "../../src/types/BaseIntegralType/BaseIntegralType.hpp"
 #include "../../src/types/BaseNumericType/BaseNumericType.hpp"
 #include "../../src/types/Bool/Bool.hpp"

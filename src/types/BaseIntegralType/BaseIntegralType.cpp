@@ -10,6 +10,7 @@
 
 
 Bardlang::Types::BaseIntegralType::BaseIntegralType() noexcept
+    : BaseNumericType()
 {
 
 }
