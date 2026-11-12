@@ -56,6 +56,15 @@ namespace Bardlang::Types {
              */
             virtual bool isConvertibleTo(const IType& other) const noexcept = 0;
 
+            /**
+             * Determines if the type can be
+             * implicitly converted to another
+             * type. If true, isConvertibleTo()
+             * is implied (and assumed) to also
+             * be true.
+             */
+            virtual bool isImplicitlyConvertibleTo(const IType& other) const noexcept = 0;
+
             /* ------------ Binary operation support ------------ */
 
             /**
@@ -158,5 +167,9 @@ namespace Bardlang::Types {
              * despite being invocable.
              */
             virtual std::span<std::unique_ptr<IType>> invokeParams() const = 0;
+
+            /* ----------------- Implementation ----------------- */
+
+            virtual std::unique_ptr<IType> clone() const = 0;
     };
 }

@@ -18,9 +18,10 @@ namespace Bardlang::Types {
             constexpr BaseType() noexcept = default;
 
             // Utils
-            inline bool isEqual(const IType& other) const noexcept override         { return typeid(*this) == typeid(other); }
-            inline bool isEquivalent(const IType& other) const noexcept override    { return isEqual(other); }
-            inline bool isConvertibleTo(const IType& other) const noexcept override { return false; }
+            inline bool isEqual(const IType& other) const noexcept override                   { return typeid(*this) == typeid(other); }
+            inline bool isEquivalent(const IType& other) const noexcept override              { return isEqual(other); }
+            inline bool isConvertibleTo(const IType& other) const noexcept override           { return isEquivalent(other); }
+            inline bool isImplicitlyConvertibleTo(const IType& other) const noexcept override { return false; }
 
             // Binary operations
             inline std::unique_ptr<IType> supportsAdd(const IType& other) const override { return nullptr; };
@@ -35,7 +36,7 @@ namespace Bardlang::Types {
             inline std::unique_ptr<IType> supportsNegate() const override    { return nullptr; }
 
             // Misc. operations
-            inline std::unique_ptr<IType> supportsInvoke() const override { return nullptr; }
+            inline std::unique_ptr<IType> supportsInvoke() const override          { return nullptr; }
             inline std::span<std::unique_ptr<IType>> invokeParams() const override { return {}; }
     };
 }
