@@ -14,6 +14,7 @@
 #include "../../src/types/BaseNumericType/BaseNumericType.hpp"
 #include "../../src/types/Bool/Bool.hpp"
 #include "../../src/types/Char/Char.hpp"
+#include "../../src/types/Float32/Float32.hpp"
 #include "../../src/types/Int32/Int32.hpp"
 #include "../../src/types/Int8/Int8.hpp"
 #include "../../src/types/Uint32/Uint32.hpp"
