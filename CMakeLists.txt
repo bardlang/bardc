@@ -109,16 +109,12 @@ add_executable(bardlangc
     src/parsing/nodes/processed/Int32Literal/Int32Literal.hpp
     src/parsing/nodes/processed/IntCast/IntCast.cpp
     src/parsing/nodes/processed/IntCast/IntCast.hpp
-    src/parsing/nodes/processed/PointerType/PointerType.cpp
-    src/parsing/nodes/processed/PointerType/PointerType.hpp
     src/parsing/nodes/processed/Return/Return.cpp
     src/parsing/nodes/processed/Return/Return.hpp
     src/parsing/nodes/processed/StaticFunctionCall/StaticFunctionCall.cpp
     src/parsing/nodes/processed/StaticFunctionCall/StaticFunctionCall.hpp
     src/parsing/nodes/processed/StringLiteral/StringLiteral.cpp
     src/parsing/nodes/processed/StringLiteral/StringLiteral.hpp
-    src/parsing/nodes/processed/Type/Type.cpp
-    src/parsing/nodes/processed/Type/Type.hpp
     src/parsing/nodes/processed/UintCast/UintCast.cpp
     src/parsing/nodes/processed/UintCast/UintCast.hpp
     src/parsing/nodes/processed/UnaryOperation/UnaryOperation.cpp

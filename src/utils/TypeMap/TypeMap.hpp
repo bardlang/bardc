@@ -10,24 +10,31 @@
 
 #include "../../types/IType.hpp"
 #include <unordered_map>
-#include <string>
+#include <vector>
 
 
 namespace Bardlang::Utils {
     class TypeMap {
-        std::unordered_map<std::string, std::unique_ptr<Types::IType>> m_Container;
-        TypeMap* m_Parent;
+        struct Scope {
+            std::unordered_map<std::string, Types::IType*> types;
+        };
+
+        std::vector<std::unique_ptr<Types::IType>> m_Types;
+        std::vector<Scope> m_Scopes;
 
         public:
-            TypeMap(bool loadDefaults = true);
+            TypeMap();
 
-            TypeMap submap();
+            void startScope();
+            void endScope();
+
+            inline void registerType(const std::string& name, const Types::IType& type) { return registerType(name, type.clone()); }
+            void registerType(const std::string& name, std::unique_ptr<Types::IType>&& type);
 
             bool containsLocal(const std::string& name) const;
             bool contains(const std::string& name) const;
 
-            std::unique_ptr<Types::IType>& operator[](const std::string& name);
-            const std::unique_ptr<Types::IType>& operator[](const std::string& name) const;
+            const Types::IType* operator[](const std::string& name) const;
 
         private:
             void loadDefaultTypes();
