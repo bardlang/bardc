@@ -179,6 +179,8 @@ add_executable(bardlangc
     src/types/Bool/Bool.hpp
     src/types/Char/Char.cpp
     src/types/Char/Char.hpp
+    src/types/Float32/Float32.cpp
+    src/types/Float32/Float32.hpp
     src/types/Int32/Int32.cpp
     src/types/Int32/Int32.hpp
     src/types/Int8/Int8.cpp
@@ -197,6 +199,8 @@ add_executable(bardlangc
     src/utils/SourceFile/SourceFile.hpp
     src/utils/SourceInfo/SourceInfo.cpp
     src/utils/SourceInfo/SourceInfo.hpp
+    src/utils/TypeMap/TypeMap.cpp
+    src/utils/TypeMap/TypeMap.hpp
     src/main.cpp)
 
 target_include_directories(bardlangc PUBLIC "include")
