@@ -96,6 +96,14 @@ add_executable(bardlangc
    src/parsing/passes/ASTPrinter/ASTPrinter.cpp
    src/parsing/passes/InformationRetriever/InformationRetriever.cpp
    src/parsing/passes/NodeProcessor/NodeProcessor.cpp
+   src/types/BaseIntegralType/BaseIntegralType.cpp
+   src/types/BaseIntegralType/BaseIntegralType.hpp
+   src/types/BaseNumericType/BaseNumericType.cpp
+   src/types/BaseNumericType/BaseNumericType.hpp
+   src/types/Bool/Bool.cpp
+   src/types/Bool/Bool.hpp
+   src/types/BaseType.hpp
+   src/types/IType.hpp
    src/utils/ErrorContainer/ErrorContainer.cpp
    src/utils/SourceFile/SourceFile.cpp
    src/utils/SourceInfo/SourceInfo.cpp

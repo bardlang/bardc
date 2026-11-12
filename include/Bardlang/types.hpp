@@ -1,0 +1,15 @@
+/*
+** EPITECH PROJECT, 2026
+** Project - Bardlang
+** File description:
+** Utility header file for
+** everything related
+** to Bardlang's types
+*/
+
+#pragma once
+
+#include "../../src/types/BaseIntegralType/BaseIntegralType.hpp"
+#include "../../src/types/BaseNumericType/BaseNumericType.hpp"
+#include "../../src/types/BaseType.hpp"
+#include "../../src/types/IType.hpp"
