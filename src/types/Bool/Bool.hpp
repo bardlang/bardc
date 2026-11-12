@@ -18,6 +18,9 @@ namespace Bardlang::Types {
 
             inline std::string_view name() const noexcept override { return "bool"; }
             inline std::size_t size() const noexcept override      { return 1; }
-            inline std::unique_ptr<IType> clone() const override   { return std::make_unique<Bool>(); }
+
+            inline bool isSigned() const noexcept override { return false; }
+
+            inline std::unique_ptr<IType> clone() const override { return std::make_unique<Bool>(); }
     };
 }
