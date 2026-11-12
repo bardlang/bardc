@@ -12,6 +12,7 @@
 #include "Bardlang/exceptions.hpp"
 #include "Bardlang/lexing.hpp"
 #include "Bardlang/parsing.hpp"
+#include "Bardlang/types.hpp"
 #include "Bardlang/utils.hpp"
 #include "IR/bytecode.hpp"
 #include "IR/utils.hpp"
