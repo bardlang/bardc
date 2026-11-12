@@ -11,5 +11,7 @@
 
 #include "../../src/types/BaseIntegralType/BaseIntegralType.hpp"
 #include "../../src/types/BaseNumericType/BaseNumericType.hpp"
+#include "../../src/types/Bool/Bool.hpp"
+#include "../../src/types/Char/Char.hpp"
 #include "../../src/types/BaseType.hpp"
 #include "../../src/types/IType.hpp"

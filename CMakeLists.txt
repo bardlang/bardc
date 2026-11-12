@@ -175,6 +175,8 @@ add_executable(bardlangc
     src/types/BaseNumericType/BaseNumericType.hpp
     src/types/Bool/Bool.cpp
     src/types/Bool/Bool.hpp
+    src/types/Char/Char.cpp
+    src/types/Char/Char.hpp
     src/types/BaseType.hpp
     src/types/IType.hpp
     src/utils/ErrorContainer/ErrorContainer.cpp
