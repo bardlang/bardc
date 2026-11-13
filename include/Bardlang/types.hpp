@@ -15,6 +15,7 @@
 #include "../../src/types/Bool/Bool.hpp"
 #include "../../src/types/Char/Char.hpp"
 #include "../../src/types/Float32/Float32.hpp"
+#include "../../src/types/Float64/Float64.hpp"
 #include "../../src/types/Int32/Int32.hpp"
 #include "../../src/types/Int64/Int64.hpp"
 #include "../../src/types/Int8/Int8.hpp"
