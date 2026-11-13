@@ -129,6 +129,8 @@ add_executable(bardlangc
     src/parsing/nodes/raw/AmbiguousSymbolStatement/AmbiguousSymbolStatement.hpp
     src/parsing/nodes/raw/BinaryOperation/BinaryOperation.cpp
     src/parsing/nodes/raw/BinaryOperation/BinaryOperation.hpp
+    src/parsing/nodes/raw/Cast/Cast.cpp
+    src/parsing/nodes/raw/Cast/Cast.hpp
     src/parsing/nodes/raw/Container/Container.cpp
     src/parsing/nodes/raw/Container/Container.hpp
     src/parsing/nodes/raw/Float32Literal/Float32Literal.cpp
