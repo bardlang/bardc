@@ -167,6 +167,8 @@ add_executable(bardlangc
     src/parsing/passes/InformationRetriever/InformationRetriever.hpp
     src/parsing/passes/NodeProcessor/NodeProcessor.cpp
     src/parsing/passes/NodeProcessor/NodeProcessor.hpp
+    src/parsing/passes/EmptyPass.hpp
+    src/parsing/passes/EmptyRawPass.hpp
     src/types/BaseFloatingPointType/BaseFloatingPointType.cpp
     src/types/BaseFloatingPointType/BaseFloatingPointType.hpp
     src/types/BaseIntegralType/BaseIntegralType.cpp
