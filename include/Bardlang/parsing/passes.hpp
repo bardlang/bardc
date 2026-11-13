@@ -13,3 +13,4 @@
 #include "../../../src/parsing/passes/InformationRetriever/InformationRetriever.hpp"
 #include "../../../src/parsing/passes/NodeProcessor/NodeProcessor.hpp"
 #include "../../../src/parsing/passes/EmptyPass.hpp"
+#include "../../../src/parsing/passes/EmptyRawPass.hpp"
