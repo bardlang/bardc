@@ -19,6 +19,7 @@
 #include "../../src/types/Int64/Int64.hpp"
 #include "../../src/types/Int8/Int8.hpp"
 #include "../../src/types/Uint32/Uint32.hpp"
+#include "../../src/types/Uint64/Uint64.hpp"
 #include "../../src/types/Uint8/Uint8.hpp"
 #include "../../src/types/Void/Void.hpp"
 #include "../../src/types/BaseType.hpp"
