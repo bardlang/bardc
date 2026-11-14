@@ -8,7 +8,7 @@
 
 #pragma once
 
-#include "../EmptyPass.hpp"
+#include "../EmptyRawPass.hpp"
 #include <unordered_set>
 
 
@@ -32,7 +32,7 @@ namespace Bardlang::Parsing::Passes {
      * itself is, as it doesn't own any
      * information.
      */
-    class InformationRetriever : public EmptyPass<void> {
+    class InformationRetriever : public EmptyRawPass<void> {
         ASTInformation m_Info;
 
         public:
@@ -40,7 +40,7 @@ namespace Bardlang::Parsing::Passes {
 
             ASTInformation apply(std::unique_ptr<Nodes::Raw::Node>& node) &&;
 
-            using EmptyPass<void>::operator();
+            using EmptyRawPass::operator();
 
             void operator()(Nodes::Raw::Container& node);
             void operator()(Nodes::Raw::FunctionDefinition& node);

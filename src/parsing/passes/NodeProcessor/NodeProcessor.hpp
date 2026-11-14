@@ -22,6 +22,7 @@ namespace Bardlang::Parsing::Passes {
 
             std::unique_ptr<Nodes::Node> operator()(Nodes::Raw::AmbiguousSymbolStatement& node);
             std::unique_ptr<Nodes::Node> operator()(Nodes::Raw::BinaryOperation& node);
+            std::unique_ptr<Nodes::Node> operator()(Nodes::Raw::Cast& node);
             std::unique_ptr<Nodes::Node> operator()(Nodes::Raw::Container& node);
             std::unique_ptr<Nodes::Node> operator()(Nodes::Raw::Float32Literal& node);
             std::unique_ptr<Nodes::Node> operator()(Nodes::Raw::FunctionCall& node);

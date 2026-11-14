@@ -32,6 +32,11 @@ auto Bardlang::Parsing::Passes::NodeProcessor::operator()(Raw::BinaryOperation& 
     return makeNodePtr<BinaryOperation>(node.op, visit(node.lhs), visit(node.rhs));
 }
 
+auto Bardlang::Parsing::Passes::NodeProcessor::operator()(Raw::Cast& node) -> std::unique_ptr<Node>
+{
+    throw Exceptions::Exception("not implemented");  // FIXME
+}
+
 auto Bardlang::Parsing::Passes::NodeProcessor::operator()(Raw::Container& node) -> std::unique_ptr<Node>
 {
     auto containerPtr = makeNodePtr<Container>();
