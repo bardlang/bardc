@@ -8,18 +8,21 @@
 
 #pragma once
 
+#include "../EmptyPass.hpp"
 #include <Bardlang/parsing/nodes/variant.hpp>
 #include <ostream>
 #include <string>
 
 
 namespace Bardlang::Parsing::Passes {
-    class ASTPrinter {
+    class ASTPrinter : public EmptyPass<void> {
         unsigned short m_Depth;
         std::ostream& m_Stream;
 
         public:
             ASTPrinter(std::ostream& stream);
+
+            using EmptyPass::operator();
 
             void operator()(const Nodes::BinaryOperation& node);
             void operator()(const Nodes::Container& node);
