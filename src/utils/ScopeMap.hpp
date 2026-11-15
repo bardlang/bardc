@@ -17,7 +17,7 @@
 #include <array>
 
 
-namespace Bardlang::Utility {
+namespace Bardlang::Utils {
     template <typename T>
     class ScopeMap {
         struct Scope {
@@ -49,6 +49,7 @@ namespace Bardlang::Utility {
 
             }
 
+            ScopeMap(const ScopeMap& other) = delete;
             ScopeMap(ScopeMap&& other) noexcept
                 : ScopeMap()
             {
@@ -214,6 +215,12 @@ namespace Bardlang::Utility {
                 Scope* scopePtr = scope;
                 return scopePtr->data();
             }
+
+            constexpr void swap(ScopeMap& other) noexcept
+            {
+                std::swap(m_GlobalScope, other.m_GlobalScope);
+            }
+            constexpr ScopeMap& operator=(ScopeMap&& other) noexcept { swap(other); return *this; }
 
             T& operator[](ScopeID scope) { return at(scope); }
             const T& operator[](ScopeID scope) const { return at(scope); }
