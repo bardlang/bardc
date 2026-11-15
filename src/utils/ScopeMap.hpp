@@ -10,11 +10,11 @@
 
 #include <Bardlang/exceptions.hpp>
 #include <exception>
-#include <type_traits>
 #include <algorithm>
 #include <cstdint>
 #include <vector>
 #include <array>
+#include <span>
 
 
 namespace Bardlang::Utils {
@@ -186,6 +186,31 @@ namespace Bardlang::Utils {
                 delete scopePtr;
 
                 if (err) std::rethrow_exception(err);
+            }
+
+            /**
+             * Returns the ID of the
+             * specified scope's parent.
+             * If the scope doesn't have
+             * a parent, an ID of 0 is
+             * returned instead.
+             */
+            inline ScopeID parent(ScopeID scope) const noexcept { return reinterpret_cast<ScopeID>(reinterpret_cast<Scope*>(scope)->parent); }
+
+            /**
+             * Returns the IDs of the
+             * specified scope's children.
+             *
+             * If the scope has no children,
+             * or if the scope is invalid, an
+             * empty span is returned.
+             */
+            inline std::span<const ScopeID> children(ScopeID scope) const noexcept
+            {
+                Scope* scopePtr = reinterpret_cast<Scope*>(scope);
+                const ScopeID* childIDs = reinterpret_cast<const ScopeID*>(scopePtr->children.data());
+
+                return std::span(childIDs, scopePtr->children.size());
             }
 
             /**
