@@ -1,0 +1,221 @@
+/*
+** EPITECH PROJECT, 2026
+** Project - Bardlang
+** File description:
+** Header file for
+** ScopeMap utility type
+*/
+
+#pragma once
+
+#include <Bardlang/exceptions.hpp>
+#include <exception>
+#include <type_traits>
+#include <algorithm>
+#include <cstdint>
+#include <vector>
+#include <array>
+
+
+namespace Bardlang::Utility {
+    template <typename T>
+    class ScopeMap {
+        struct Scope {
+            std::array<std::uint8_t, sizeof(T)> memory;
+            Scope* parent;
+            std::vector<Scope*> children;
+
+            constexpr Scope() noexcept
+                : memory()
+                , parent(nullptr)
+                , children(nullptr)
+            {
+            }
+
+            // Note: the following functions assume
+            // the value has been constructed
+            inline T& data() noexcept { return *reinterpret_cast<T*>(memory.data()); }
+            inline const T& data() const noexcept { return *reinterpret_cast<const T*>(memory.data()); }
+        };
+
+        using ScopeID = std::uintptr_t;
+
+        Scope* m_GlobalScope;
+
+        public:
+            constexpr ScopeMap() noexcept
+                : m_GlobalScope(nullptr)
+            {
+
+            }
+
+            ScopeMap(ScopeMap&& other) noexcept
+                : ScopeMap()
+            {
+                swap(other);
+            }
+
+            ~ScopeMap()
+            {
+                clear();
+            }
+
+            /**
+             * Determines whether the scope
+             * is empty or not.
+             */
+            [[nodiscard]] constexpr bool empty() const noexcept { return m_GlobalScope; }
+
+            /**
+             * Retrieves the data stored in the
+             * global scope.
+             */
+            [[nodiscard]] inline T& global() { return at(globalID()); }
+            [[nodiscard]] inline const T& global() const { at(globalID()); }
+
+            /**
+             * Retrieves the ID of the global
+             * scope. This is only possible
+             * if the global scope has been
+             * created.
+             */
+            [[nodiscard]] ScopeID globalID() const
+            {
+                if (empty())
+                    throw Exceptions::Exception("ScopeMap::globalID() with unconstructed global scope");
+                return m_GlobalScope;
+            }
+
+            /**
+             * Determines if the specified
+             * scope is part of this scope
+             * map.
+             */
+            [[nodiscard]] bool contains(ScopeID scope) const noexcept
+            {
+                if (empty() || scope == 0)
+                    return false;
+
+                Scope* scopePtr = scope;
+
+                if (!scopePtr->parent)
+                    return scopePtr == &m_GlobalScope;
+
+                return contains(scopePtr->parent);
+            }
+
+            /**
+             * Creates a new top-level
+             * scope.
+             *
+             * Note: this function may
+             * only be called if the
+             * global scope hasn't
+             * been defined yet.
+             */
+            template <typename ...Args>
+            ScopeID emplace(Args... args) noexcept(std::is_nothrow_constructible_v<T, Args...>)
+            {
+                if (!empty())
+                    throw Exceptions::Exception("ScopeMap::emplace() with existing global scope (add parent scope)");
+
+                m_GlobalScope = new Scope;
+                new (m_GlobalScope->memory) T(args...);
+                return m_GlobalScope;
+            }
+
+            /**
+             * Creates a new scope
+             * under the specified
+             * parent scope.
+             */
+            template <typename ...Args>
+            ScopeID emplace(ScopeID parent, Args... args)
+            {
+                Scope* parentScope = parent;
+                Scope* scope = new Scope;
+
+                parentScope->children.push_back(scope);
+                scope->parent = parentScope;
+
+                // do this last since it may throw
+                new (scope->memory) T(args...);
+            }
+
+            /**
+             * Removes a scope and all
+             * subsequent child scopes.
+             *
+             * Note:
+             * This invalidates all
+             * references to the
+             * specified scope, as well
+             * as all scopes defined under
+             * the specified scope.
+             */
+            void remove(ScopeID scope)
+            {
+                if (scope == 0)
+                    return;
+
+                Scope* scopePtr = scope;
+
+                for (auto* subscope : scopePtr->children)
+                    remove(subscope);
+
+                if (scopePtr->parent != nullptr) {
+                    auto it = std::find(scopePtr->parent->children.begin(), scopePtr->parent->children.end(), scope);
+                    if (it != scopePtr->parent->children.end())
+                        scopePtr->parent->children.erase(it);
+                } else {
+                    m_GlobalScope = nullptr;
+                }
+
+                std::exception_ptr err;
+                try {
+                    scopePtr->data().~T();
+                } catch (...) {
+                    err = std::current_exception();
+                }
+
+                delete scopePtr;
+
+                if (err) std::rethrow_exception(err);
+            }
+
+            /**
+             * Clears the scope map,
+             * deleting the contained
+             * data. This function is
+             * equivalent to calling
+             * remove() on the global
+             * scope.
+             *
+             * Note:
+             * This invalidates all
+             * references to scopes.
+             */
+            inline void clear() { remove(m_GlobalScope); }
+
+            inline T& at(ScopeID scope)
+            {
+                if (scope == 0)
+                    throw Exceptions::Exception("ScopeMap::at() with invalid scope");
+
+                Scope* scopePtr = scope;
+                return scopePtr->data();
+            }
+
+            inline const T& at(ScopeID scope) const
+            {
+                if (scope == 0)
+                    throw Exceptions::Exception("ScopeMap::at() with invalid scope");
+
+                Scope* scopePtr = scope;
+                return scopePtr->data();
+            }
+
+            T& operator[](ScopeID scope) { return at(scope); }
+            const T& operator[](ScopeID scope) const { return at(scope); }
+    };
+}
