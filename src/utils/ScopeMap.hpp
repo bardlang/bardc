@@ -28,7 +28,7 @@ namespace Bardlang::Utils {
             constexpr Scope() noexcept
                 : memory()
                 , parent(nullptr)
-                , children(nullptr)
+                , children()
             {
             }
 
@@ -38,9 +38,11 @@ namespace Bardlang::Utils {
             inline const T& data() const noexcept { return *reinterpret_cast<const T*>(memory.data()); }
         };
 
-        using ScopeID = std::uintptr_t;
+        public:
+            using ScopeID = std::uintptr_t;
 
-        Scope* m_GlobalScope;
+        private:
+            Scope* m_GlobalScope;
 
         public:
             constexpr ScopeMap() noexcept
@@ -84,7 +86,7 @@ namespace Bardlang::Utils {
             {
                 if (empty())
                     throw Exceptions::Exception("ScopeMap::globalID() with unconstructed global scope");
-                return m_GlobalScope;
+                return reinterpret_cast<ScopeID>(m_GlobalScope);
             }
 
             /**
@@ -97,7 +99,7 @@ namespace Bardlang::Utils {
                 if (empty() || scope == 0)
                     return false;
 
-                Scope* scopePtr = scope;
+                Scope* scopePtr = reinterpret_cast<Scope*>(scope);
 
                 if (!scopePtr->parent)
                     return scopePtr == &m_GlobalScope;
@@ -115,14 +117,14 @@ namespace Bardlang::Utils {
              * been defined yet.
              */
             template <typename ...Args>
-            ScopeID emplace(Args... args) noexcept(std::is_nothrow_constructible_v<T, Args...>)
+            ScopeID emplace(Args... args)
             {
                 if (!empty())
                     throw Exceptions::Exception("ScopeMap::emplace() with existing global scope (add parent scope)");
 
                 m_GlobalScope = new Scope;
-                new (m_GlobalScope->memory) T(args...);
-                return m_GlobalScope;
+                new (m_GlobalScope->memory.data()) T(args...);
+                return reinterpret_cast<ScopeID>(m_GlobalScope);
             }
 
             /**
@@ -133,14 +135,16 @@ namespace Bardlang::Utils {
             template <typename ...Args>
             ScopeID emplace(ScopeID parent, Args... args)
             {
-                Scope* parentScope = parent;
+                Scope* parentScope = reinterpret_cast<Scope*>(parent);
                 Scope* scope = new Scope;
 
                 parentScope->children.push_back(scope);
                 scope->parent = parentScope;
 
                 // do this last since it may throw
-                new (scope->memory) T(args...);
+                new (scope->memory.data()) T(args...);
+
+                return reinterpret_cast<ScopeID>(scope);
             }
 
             /**
@@ -159,13 +163,13 @@ namespace Bardlang::Utils {
                 if (scope == 0)
                     return;
 
-                Scope* scopePtr = scope;
+                Scope* scopePtr = reinterpret_cast<Scope*>(scope);
 
                 for (auto* subscope : scopePtr->children)
-                    remove(subscope);
+                    remove(reinterpret_cast<ScopeID>(subscope));
 
                 if (scopePtr->parent != nullptr) {
-                    auto it = std::find(scopePtr->parent->children.begin(), scopePtr->parent->children.end(), scope);
+                    auto it = std::find(scopePtr->parent->children.begin(), scopePtr->parent->children.end(), scopePtr);
                     if (it != scopePtr->parent->children.end())
                         scopePtr->parent->children.erase(it);
                 } else {
@@ -196,14 +200,14 @@ namespace Bardlang::Utils {
              * This invalidates all
              * references to scopes.
              */
-            inline void clear() { remove(m_GlobalScope); }
+            inline void clear() { remove(reinterpret_cast<ScopeID>(m_GlobalScope)); }
 
             inline T& at(ScopeID scope)
             {
                 if (scope == 0)
                     throw Exceptions::Exception("ScopeMap::at() with invalid scope");
 
-                Scope* scopePtr = scope;
+                Scope* scopePtr = reinterpret_cast<Scope*>(scope);
                 return scopePtr->data();
             }
 
@@ -212,7 +216,7 @@ namespace Bardlang::Utils {
                 if (scope == 0)
                     throw Exceptions::Exception("ScopeMap::at() with invalid scope");
 
-                Scope* scopePtr = scope;
+                Scope* scopePtr = reinterpret_cast<Scope*>(scope);
                 return scopePtr->data();
             }
 
