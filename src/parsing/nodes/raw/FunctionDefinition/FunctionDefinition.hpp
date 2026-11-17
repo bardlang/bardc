@@ -10,6 +10,7 @@
 
 #include "../Node.hpp"
 #include <Bardlang/lexing.hpp>
+#include <Bardlang/utils.hpp>
 #include <memory>
 #include <vector>
 
@@ -25,5 +26,6 @@ namespace Bardlang::Parsing::Nodes::Raw {
         Lexing::Token name;
         std::vector<Parameter> parameters;
         std::unique_ptr<Node> definition;
+        Utils::TypeMap::ScopeID scope;
     };
 }
