@@ -205,6 +205,11 @@ add_executable(bardlangc
     src/utils/SourceFile/SourceFile.hpp
     src/utils/SourceInfo/SourceInfo.cpp
     src/utils/SourceInfo/SourceInfo.hpp
+    src/utils/TypeMap/TypeMap.cpp
+    src/utils/TypeMap/TypeMap.hpp
+    src/utils/CloneFactory.hpp
+    src/utils/Concepts.hpp
+    src/utils/DefaultValue.hpp
     src/utils/ScopeMap.hpp
     src/main.cpp)
 
