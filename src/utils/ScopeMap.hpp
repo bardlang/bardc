@@ -86,7 +86,7 @@ namespace Bardlang::Utils {
             {
                 if (empty())
                     throw Exceptions::Exception("ScopeMap::globalID() with unconstructed global scope");
-                return reinterpret_cast<ScopeID>(m_GlobalScope);
+                return getScopeID(m_GlobalScope);
             }
 
             /**
@@ -99,7 +99,7 @@ namespace Bardlang::Utils {
                 if (empty() || scope == 0)
                     return false;
 
-                Scope* scopePtr = reinterpret_cast<Scope*>(scope);
+                const auto* scopePtr = getScope(scope);
 
                 if (!scopePtr->parent)
                     return scopePtr == &m_GlobalScope;
@@ -124,7 +124,7 @@ namespace Bardlang::Utils {
 
                 m_GlobalScope = new Scope;
                 new (m_GlobalScope->memory.data()) T(args...);
-                return reinterpret_cast<ScopeID>(m_GlobalScope);
+                return getScopeID(m_GlobalScope);
             }
 
             /**
@@ -135,8 +135,8 @@ namespace Bardlang::Utils {
             template <typename ...Args>
             ScopeID emplace(ScopeID parent, Args... args)
             {
-                Scope* parentScope = reinterpret_cast<Scope*>(parent);
-                Scope* scope = new Scope;
+                auto* parentScope = getScope(parent);
+                auto* scope = new Scope;
 
                 parentScope->children.push_back(scope);
                 scope->parent = parentScope;
@@ -144,7 +144,7 @@ namespace Bardlang::Utils {
                 // do this last since it may throw
                 new (scope->memory.data()) T(args...);
 
-                return reinterpret_cast<ScopeID>(scope);
+                return getScopeID(scope);
             }
 
             /**
@@ -163,10 +163,10 @@ namespace Bardlang::Utils {
                 if (scope == 0)
                     return;
 
-                Scope* scopePtr = reinterpret_cast<Scope*>(scope);
+                auto* scopePtr = getScope(scope);
 
                 for (auto* subscope : scopePtr->children)
-                    remove(reinterpret_cast<ScopeID>(subscope));
+                    remove(getScopeID(subscope));
 
                 if (scopePtr->parent != nullptr) {
                     auto it = std::find(scopePtr->parent->children.begin(), scopePtr->parent->children.end(), scopePtr);
@@ -195,7 +195,7 @@ namespace Bardlang::Utils {
              * a parent, an ID of 0 is
              * returned instead.
              */
-            inline ScopeID parent(ScopeID scope) const noexcept { return reinterpret_cast<ScopeID>(reinterpret_cast<Scope*>(scope)->parent); }
+            inline ScopeID parent(ScopeID scope) const noexcept { return getScopeID(getScope(scope)->parent); }
 
             /**
              * Returns the IDs of the
@@ -207,7 +207,7 @@ namespace Bardlang::Utils {
              */
             inline std::span<const ScopeID> children(ScopeID scope) const noexcept
             {
-                Scope* scopePtr = reinterpret_cast<Scope*>(scope);
+                const auto* scopePtr = getScope(scope);
                 const ScopeID* childIDs = reinterpret_cast<const ScopeID*>(scopePtr->children.data());
 
                 return std::span(childIDs, scopePtr->children.size());
@@ -225,14 +225,14 @@ namespace Bardlang::Utils {
              * This invalidates all
              * references to scopes.
              */
-            inline void clear() { remove(reinterpret_cast<ScopeID>(m_GlobalScope)); }
+            inline void clear() { remove(getScopeID(m_GlobalScope)); }
 
             inline T& at(ScopeID scope)
             {
                 if (scope == 0)
                     throw Exceptions::Exception("ScopeMap::at() with invalid scope");
 
-                Scope* scopePtr = reinterpret_cast<Scope*>(scope);
+                auto* scopePtr = getScope(scope);
                 return scopePtr->data();
             }
 
@@ -241,7 +241,7 @@ namespace Bardlang::Utils {
                 if (scope == 0)
                     throw Exceptions::Exception("ScopeMap::at() with invalid scope");
 
-                Scope* scopePtr = reinterpret_cast<Scope*>(scope);
+                const auto* scopePtr = getScope(scope);
                 return scopePtr->data();
             }
 
@@ -253,5 +253,21 @@ namespace Bardlang::Utils {
 
             T& operator[](ScopeID scope) { return at(scope); }
             const T& operator[](ScopeID scope) const { return at(scope); }
+
+        private:
+            Scope* getScope(ScopeID scope) noexcept
+            {
+                return reinterpret_cast<Scope*>(scope);
+            }
+
+            const Scope* getScope(ScopeID scope) const noexcept
+            {
+                return reinterpret_cast<const Scope*>(scope);
+            }
+
+            ScopeID getScopeID(const Scope* scope) const noexcept
+            {
+                return reinterpret_cast<ScopeID>(scope);
+            }
     };
 }
