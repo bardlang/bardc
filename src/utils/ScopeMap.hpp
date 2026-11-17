@@ -74,7 +74,7 @@ namespace Bardlang::Utils {
              * global scope.
              */
             [[nodiscard]] inline T& global() { return at(globalID()); }
-            [[nodiscard]] inline const T& global() const { at(globalID()); }
+            [[nodiscard]] inline const T& global() const { return at(globalID()); }
 
             /**
              * Retrieves the ID of the global
