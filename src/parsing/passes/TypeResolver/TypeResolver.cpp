@@ -10,11 +10,12 @@
 #include <Bardlang/parsing/nodes/raw.hpp>
 
 
-Bardlang::Parsing::Passes::TypeResolver::TypeResolver()
-    : m_Types()
+Bardlang::Parsing::Passes::TypeResolver::TypeResolver(Utils::TypeMap&& types)
+    : m_Types(std::move(types))
     , m_CurrentScope()
 {
-    m_CurrentScope = m_Types.emplace();
+    if (m_Types.empty())
+        m_Types.emplace();
 }
 
 void Bardlang::Parsing::Passes::TypeResolver::operator()(Nodes::Raw::BinaryOperation& node)
@@ -47,8 +48,12 @@ void Bardlang::Parsing::Passes::TypeResolver::operator()(Nodes::Raw::FunctionCal
 void Bardlang::Parsing::Passes::TypeResolver::operator()(Nodes::Raw::FunctionDefinition& node)
 {
     auto oldScope = m_CurrentScope;
-    m_CurrentScope = m_Types.emplace(m_CurrentScope);
+
+    node.scope = m_Types.emplace(m_CurrentScope);
+    m_CurrentScope = node.scope;
+
     visit(node.definition);
+
     m_CurrentScope = oldScope;
 }
 

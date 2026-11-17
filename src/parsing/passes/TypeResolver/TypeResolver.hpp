@@ -9,8 +9,7 @@
 #pragma once
 
 #include "../EmptyRawPass.hpp"
-#include <Bardlang/types.hpp>
-#include <unordered_map>
+#include <Bardlang/utils.hpp>
 
 
 namespace Bardlang::Parsing::Passes {
@@ -20,15 +19,13 @@ namespace Bardlang::Parsing::Passes {
      * in which scopes.
      */
     class TypeResolver : public EmptyRawPass<void> {
-        using TypeMap = Utils::ScopeMap<std::unordered_map<std::string, std::unique_ptr<Types::IType>>>;
-
-        TypeMap m_Types;
-        TypeMap::ScopeID m_CurrentScope;
+        Utils::TypeMap m_Types;
+        Utils::TypeMap::ScopeID m_CurrentScope;
 
         public:
-            TypeResolver();
+            TypeResolver(Utils::TypeMap&& types);
 
-            inline TypeMap& types() noexcept { return m_Types; }
+            inline Utils::TypeMap& types() noexcept { return m_Types; }
 
             using EmptyRawPass::operator();
 

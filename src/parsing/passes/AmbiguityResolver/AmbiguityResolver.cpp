@@ -10,17 +10,13 @@
 #include <Bardlang/parsing.hpp>
 
 
-Bardlang::Parsing::Passes::AmbiguityResolver::AmbiguityResolver(Utils::ErrorContainer& errors) noexcept
-    : m_Types()
-    , m_Current(nullptr)
+Bardlang::Parsing::Passes::AmbiguityResolver::AmbiguityResolver(const Utils::TypeMap& types, Utils::ErrorContainer& errors) noexcept
+    : m_Current(nullptr)
     , m_ErrorContainer(errors)
+    , m_Types(types)
+    , m_CurrentScope(m_Types.globalID())
 {
 
-}
-
-void Bardlang::Parsing::Passes::AmbiguityResolver::apply(RawNode& rawAST)
-{
-    visit(rawAST);
 }
 
 void Bardlang::Parsing::Passes::AmbiguityResolver::operator()(Nodes::Raw::AmbiguousSymbolStatement& node)
@@ -29,7 +25,7 @@ void Bardlang::Parsing::Passes::AmbiguityResolver::operator()(Nodes::Raw::Ambigu
     // resulting statement is an expression statement,
     // and thus a variable declaration and function
     // definition can be excluded without a doubt.
-    if (!m_Types.contains(node.statement[0].lexeme)) {
+    if (!m_Types.contains(m_CurrentScope, node.statement[0])) {
         *m_Current = node.resolveAsOperation(m_ErrorContainer);
         return;
     }
@@ -47,7 +43,11 @@ void Bardlang::Parsing::Passes::AmbiguityResolver::operator()(Nodes::Raw::Contai
 
 void Bardlang::Parsing::Passes::AmbiguityResolver::operator()(Nodes::Raw::FunctionDefinition& node)
 {
+    auto oldScope = m_CurrentScope;
+
+    m_CurrentScope = node.scope;
     visit(node.definition);
+    m_CurrentScope = oldScope;
 }
 
 void Bardlang::Parsing::Passes::AmbiguityResolver::visit(RawNode& node)
