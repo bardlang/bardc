@@ -9,37 +9,34 @@
 #pragma once
 
 #include <Bardlang/exceptions.hpp>
-#include <exception>
+#include <type_traits>
 #include <algorithm>
 #include <cstdint>
 #include <vector>
-#include <array>
 #include <span>
 
 
 namespace Bardlang::Utils {
     template <typename T>
     class ScopeMap {
-        struct Scope {
-            std::array<std::uint8_t, sizeof(T)> memory;
-            Scope* parent;
-            std::vector<Scope*> children;
-
-            constexpr Scope() noexcept
-                : memory()
-                , parent(nullptr)
-                , children()
-            {
-            }
-
-            // Note: the following functions assume
-            // the value has been constructed
-            inline T& data() noexcept { return *reinterpret_cast<T*>(memory.data()); }
-            inline const T& data() const noexcept { return *reinterpret_cast<const T*>(memory.data()); }
-        };
-
         public:
-            using ScopeID = std::uintptr_t;
+            using ScopeID = std::uint64_t;
+
+        private:
+            struct Scope {
+                T data;
+                ScopeID parent;
+                std::vector<ScopeID> children;
+
+                template <typename ...Args>
+                constexpr Scope(Args ...args) noexcept(std::is_nothrow_constructible_v<T, Args...>)
+                    : data(args...)
+                    , parent(0)
+                    , children()
+                {
+                }
+            };
+
 
         private:
             Scope* m_GlobalScope;
@@ -122,8 +119,8 @@ namespace Bardlang::Utils {
                 if (!empty())
                     throw Exceptions::Exception("ScopeMap::emplace() with existing global scope (add parent scope)");
 
-                m_GlobalScope = new Scope;
-                new (m_GlobalScope->memory.data()) T(args...);
+                auto* scope = new Scope(args...);  // user-defined construction, so may very well throw
+                m_GlobalScope = scope;
                 return getScopeID(m_GlobalScope);
             }
 
@@ -135,14 +132,11 @@ namespace Bardlang::Utils {
             template <typename ...Args>
             ScopeID emplace(ScopeID parent, Args... args)
             {
+                auto* scope = new Scope(args...);  // user-defined construction, so may very well throw
                 auto* parentScope = getScope(parent);
-                auto* scope = new Scope;
 
-                parentScope->children.push_back(scope);
-                scope->parent = parentScope;
-
-                // do this last since it may throw
-                new (scope->memory.data()) T(args...);
+                parentScope->children.push_back(getScopeID(scope));
+                scope->parent = getScopeID(parentScope);
 
                 return getScopeID(scope);
             }
@@ -165,27 +159,19 @@ namespace Bardlang::Utils {
 
                 auto* scopePtr = getScope(scope);
 
-                for (auto* subscope : scopePtr->children)
-                    remove(getScopeID(subscope));
+                for (auto subscope : scopePtr->children)
+                    remove(subscope);
 
-                if (scopePtr->parent != nullptr) {
-                    auto it = std::find(scopePtr->parent->children.begin(), scopePtr->parent->children.end(), scopePtr);
-                    if (it != scopePtr->parent->children.end())
-                        scopePtr->parent->children.erase(it);
+                if (scopePtr->parent != 0) {
+                    auto* parent = getScope(scopePtr->parent);
+                    auto it = std::find(parent->children.begin(), parent->children.end(), scope);
+                    if (it != parent->children.end())
+                        parent->children.erase(it);
                 } else {
                     m_GlobalScope = nullptr;
                 }
 
-                std::exception_ptr err;
-                try {
-                    scopePtr->data().~T();
-                } catch (...) {
-                    err = std::current_exception();
-                }
-
                 delete scopePtr;
-
-                if (err) std::rethrow_exception(err);
             }
 
             /**
@@ -207,10 +193,8 @@ namespace Bardlang::Utils {
              */
             inline std::span<const ScopeID> children(ScopeID scope) const noexcept
             {
-                const auto* scopePtr = getScope(scope);
-                const ScopeID* childIDs = reinterpret_cast<const ScopeID*>(scopePtr->children.data());
-
-                return std::span(childIDs, scopePtr->children.size());
+                const Scope* scopePtr = getScope(scope);
+                return scopePtr->children;
             }
 
             /**
@@ -233,7 +217,7 @@ namespace Bardlang::Utils {
                     throw Exceptions::Exception("ScopeMap::at() with invalid scope");
 
                 auto* scopePtr = getScope(scope);
-                return scopePtr->data();
+                return scopePtr->data;
             }
 
             inline const T& at(ScopeID scope) const
@@ -242,7 +226,7 @@ namespace Bardlang::Utils {
                     throw Exceptions::Exception("ScopeMap::at() with invalid scope");
 
                 const auto* scopePtr = getScope(scope);
-                return scopePtr->data();
+                return scopePtr->data;
             }
 
             constexpr void swap(ScopeMap& other) noexcept
