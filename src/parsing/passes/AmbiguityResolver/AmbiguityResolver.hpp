@@ -8,27 +8,24 @@
 
 #pragma once
 
-#include "../EmptyPass.hpp"
+#include "../EmptyRawPass.hpp"
 #include <Bardlang/utils.hpp>
-#include <unordered_set>
-#include <string_view>
 
 
 namespace Bardlang::Parsing::Passes {
-    class AmbiguityResolver : public EmptyPass<void> {
+    class AmbiguityResolver : public EmptyRawPass<void> {
         using RawNode = std::unique_ptr<Nodes::Raw::Node>;
 
-        std::unordered_set<std::string_view> m_Types;
         RawNode* m_Current;
         Utils::ErrorContainer& m_ErrorContainer;
 
+        const Utils::TypeMap& m_Types;
+        Utils::TypeMap::ScopeID m_CurrentScope;
+
         public:
-            AmbiguityResolver(Utils::ErrorContainer& errors) noexcept;
+            AmbiguityResolver(const Utils::TypeMap& types, Utils::ErrorContainer& errors) noexcept;
 
-            inline void registerType(std::string_view name) { m_Types.insert(name); }
-            void apply(RawNode& rawAST);
-
-            using EmptyPass<void>::operator();
+            using EmptyRawPass::operator();
 
             void operator()(Nodes::Raw::AmbiguousSymbolStatement& node);
             void operator()(Nodes::Raw::FunctionDefinition& node);

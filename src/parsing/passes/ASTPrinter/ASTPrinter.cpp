@@ -79,12 +79,6 @@ void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Nodes::IntCast& nod
 
 }
 
-void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Nodes::PointerType& node)
-{
-    std::visit(*this, *node.baseType);
-    m_Stream << '*';
-}
-
 void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Nodes::Return& node)
 {
     stream() << "return" << (node.value ? ":" : "") << "\n";
@@ -105,11 +99,6 @@ void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Nodes::StaticFuncti
 void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Nodes::StringLiteral& node)
 {
     stream() << "string: " << node.repr.lexeme << '\n';
-}
-
-void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Nodes::Type& node)
-{
-    m_Stream << node.name.lexeme;
 }
 
 void Bardlang::Parsing::Passes::ASTPrinter::operator()(const Nodes::UintCast& node)

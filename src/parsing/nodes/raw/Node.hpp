@@ -16,6 +16,7 @@
 namespace Bardlang::Parsing::Nodes::Raw {
     struct AmbiguousSymbolStatement;
     struct BinaryOperation;
+    struct Cast;
     struct Container;
     struct Float32Literal;
     struct FunctionCall;
@@ -32,6 +33,7 @@ namespace Bardlang::Parsing::Nodes::Raw {
 
     using Node = std::variant<AmbiguousSymbolStatement,
                               BinaryOperation,
+                              Cast,
                               Container,
                               Float32Literal,
                               FunctionCall,

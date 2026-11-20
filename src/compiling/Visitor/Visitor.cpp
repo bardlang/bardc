@@ -175,12 +175,12 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::IntCast& nod
     return nullptr;
 }
 
-auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::PointerType& node) -> Ret
-{
-    auto baseType = visit(node.baseType);
+// auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::PointerType& node) -> Ret
+// {
+//     auto baseType = visit(node.baseType);
 
-    return std::make_unique<Types::Pointer>(std::move(baseType));
-}
+//     return std::make_unique<Types::Pointer>(std::move(baseType));
+// }
 
 auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::Return& node) -> Ret
 {
@@ -233,15 +233,15 @@ auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::StringLitera
     // return BLString{};
 }
 
-auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::Type& node) -> Ret
-{
-    auto type = m_Context.types.create(node.name.lexeme);
+// auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::Type& node) -> Ret
+// {
+//     auto type = m_Context.types.create(node.name.lexeme);
 
-    if (!type)
-        throw Exceptions::UnknownTypeException(node.name);
+//     if (!type)
+//         throw Exceptions::UnknownTypeException(node.name);
 
-    return type;
-}
+//     return type;
+// }
 
 auto Bardlang::Compiling::Visitor::operator()(const Parsing::Nodes::UintCast& node) -> Ret
 {

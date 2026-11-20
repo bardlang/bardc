@@ -129,6 +129,8 @@ add_executable(bardlangc
     src/parsing/nodes/raw/AmbiguousSymbolStatement/AmbiguousSymbolStatement.hpp
     src/parsing/nodes/raw/BinaryOperation/BinaryOperation.cpp
     src/parsing/nodes/raw/BinaryOperation/BinaryOperation.hpp
+    src/parsing/nodes/raw/Cast/Cast.cpp
+    src/parsing/nodes/raw/Cast/Cast.hpp
     src/parsing/nodes/raw/Container/Container.cpp
     src/parsing/nodes/raw/Container/Container.hpp
     src/parsing/nodes/raw/Float32Literal/Float32Literal.cpp
@@ -161,10 +163,16 @@ add_executable(bardlangc
     src/parsing/passes/AmbiguityResolver/AmbiguityResolver.hpp
     src/parsing/passes/ASTPrinter/ASTPrinter.cpp
     src/parsing/passes/ASTPrinter/ASTPrinter.hpp
-    src/parsing/passes/InformationRetriever/InformationRetriever.cpp
-    src/parsing/passes/InformationRetriever/InformationRetriever.hpp
+    src/parsing/passes/FunctionResolver/FunctionResolver.cpp
+    src/parsing/passes/FunctionResolver/FunctionResolver.hpp
     src/parsing/passes/NodeProcessor/NodeProcessor.cpp
     src/parsing/passes/NodeProcessor/NodeProcessor.hpp
+    src/parsing/passes/TransformType/TransformType.cpp
+    src/parsing/passes/TransformType/TransformType.hpp
+    src/parsing/passes/TypeResolver/TypeResolver.cpp
+    src/parsing/passes/TypeResolver/TypeResolver.hpp
+    src/parsing/passes/EmptyPass.hpp
+    src/parsing/passes/EmptyRawPass.hpp
     src/types/BaseFloatingPointType/BaseFloatingPointType.cpp
     src/types/BaseFloatingPointType/BaseFloatingPointType.hpp
     src/types/BaseIntegralType/BaseIntegralType.cpp
@@ -203,6 +211,10 @@ add_executable(bardlangc
     src/utils/SourceInfo/SourceInfo.hpp
     src/utils/TypeMap/TypeMap.cpp
     src/utils/TypeMap/TypeMap.hpp
+    src/utils/CloneFactory.hpp
+    src/utils/Concepts.hpp
+    src/utils/DefaultValue.hpp
+    src/utils/ScopeMap.hpp
     src/main.cpp)
 
 target_include_directories(bardlangc PUBLIC "include")

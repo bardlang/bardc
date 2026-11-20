@@ -3,94 +3,58 @@
 ** Project - Bardlang
 ** File description:
 ** Implementation for
-** TypeMap class
+** TypeMap utility class
 */
 
 #include "TypeMap.hpp"
-#include <Bardlang/exceptions.hpp>
+#include <Bardlang/lexing.hpp>
 #include <Bardlang/types.hpp>
-#include <cassert>
+#include <memory>
 
 
-Bardlang::Utils::TypeMap::TypeMap()
-    : m_Container()
-    , m_Parent(nullptr)
+Bardlang::Utils::TypeMap::TypeMap() noexcept
+    : ScopeMap()
 {
 
 }
 
-/**
- * Creates a sub-typemap.
- */
-auto Bardlang::Utils::TypeMap::submap() -> TypeMap
+auto Bardlang::Utils::TypeMap::get(ScopeID scope, const std::string& name) const -> const Types::IType&
 {
-    TypeMap map;
-    map.m_Parent = this;
-    return map;
+    auto it = find(scope, name);
+    if (it != global().end())
+        return *it->second;
+
+    throw std::out_of_range("unknown type \"" + name + "\"");
 }
 
-/**
- * Determines if the specified
- * type is contained in the local
- * type map (i.e. without checking
- * in the parent map).
- */
-bool Bardlang::Utils::TypeMap::containsLocal(const std::string& name) const
+auto Bardlang::Utils::TypeMap::get(ScopeID scope, const Lexing::Token& name) const -> const Types::IType&
 {
-    auto it = m_Container.find(name);
-    return it != m_Container.cend();
+    auto it = find(scope, name.lexeme);
+    if (it != global().end())
+        return *it->second;
+
+    throw Exceptions::UnknownTypeException(name);
 }
 
-/**
- * Determines if the specified
- * type is contained in the type
- * map. If the type isn't part
- * of the current scope, the parent
- * scope is checked.
- */
-bool Bardlang::Utils::TypeMap::contains(const std::string& name) const
+bool Bardlang::Utils::TypeMap::contains(ScopeID scope, const std::string& name) const noexcept
 {
-    if (containsLocal(name))
-        return true;
-
-    return m_Parent
-        ? m_Parent->contains(name)
-        : false;
+    return find(scope, name) != global().end();
 }
 
-/**
- * Retrieves a type from the map.
- * Throws an error if the specified
- * type doesn't exist.
- */
-auto Bardlang::Utils::TypeMap::operator[](const std::string& name) -> std::shared_ptr<Types::IType>
+bool Bardlang::Utils::TypeMap::contains(ScopeID scope, const Lexing::Token& name) const noexcept
 {
-    auto it = m_Container.find(name);
-    if (it != m_Container.cend())
-        return it->second;
-
-    if (!m_Parent)
-        throw std::out_of_range("unknown type");
-
-    return (*m_Parent)[name];
+    return contains(scope, name.lexeme);
 }
 
-/**
- * Loads the default types into
- * the current map.
- */
-void Bardlang::Utils::TypeMap::loadDefaultTypes()
+auto Bardlang::Utils::TypeMap::find(ScopeID scope, const std::string& name) const noexcept -> std::unordered_map<std::string, std::unique_ptr<Types::IType>>::const_iterator
 {
-    m_Container.emplace("void", std::make_unique<Types::Void>());
+    while (scope != 0) {
+        const auto& currentScope = at(scope);
+        auto it = currentScope.find(name);
+        if (it != currentScope.end())
+            return it;
+        scope = parent(scope);
+    }
 
-    m_Container.emplace("bool", std::make_unique<Types::Bool>());
-    m_Container.emplace("char", std::make_unique<Types::Char>());
-
-    m_Container.emplace("int8", std::make_unique<Types::Int8>());
-    m_Container.emplace("int32", std::make_unique<Types::Int32>());
-
-    m_Container.emplace("uint8", std::make_unique<Types::Uint8>());
-    m_Container.emplace("uint32", std::make_unique<Types::Uint32>());
-
-    m_Container.emplace("float32", std::make_unique<Types::Float32>());
+    return global().end();
 }

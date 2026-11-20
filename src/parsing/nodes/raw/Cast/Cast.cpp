@@ -3,7 +3,7 @@
 ** Project - Bardlang
 ** File description:
 ** Implementation for
-** Type node
+** Cast node
 */
 
-#include "Type.hpp"
+#include "Cast.hpp"

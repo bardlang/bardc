@@ -17,6 +17,8 @@ Bardlang::Parsing::Parser::Parser(Lexing::ITokenStream& input, Utils::ErrorConta
     : m_TokenStream(&input)
     , m_Current()
     , m_Lookahead()
+    , m_Types()
+    , m_Functions()
     , m_Errors(errors)
 {
     m_Current = m_TokenStream->read();
@@ -24,32 +26,63 @@ Bardlang::Parsing::Parser::Parser(Lexing::ITokenStream& input, Utils::ErrorConta
     for (auto& slot : m_Lookahead) {
         slot = m_TokenStream->read();
     }
+
+    m_Types.emplace();  // create the global scope
+
+    m_Types.global().emplace("void", std::make_unique<Types::Void>());
+    m_Types.global().emplace("bool", std::make_unique<Types::Bool>());
+    m_Types.global().emplace("char", std::make_unique<Types::Char>());
+    m_Types.global().emplace("float32", std::make_unique<Types::Float32>());
+    m_Types.global().emplace("float64", std::make_unique<Types::Float64>());
+    m_Types.global().emplace("int32", std::make_unique<Types::Int32>());
+    m_Types.global().emplace("int64", std::make_unique<Types::Int64>());
+    m_Types.global().emplace("uint32", std::make_unique<Types::Uint32>());
+    m_Types.global().emplace("uint64", std::make_unique<Types::Uint64>());
 }
 
 auto Bardlang::Parsing::Parser::parse() -> std::unique_ptr<Nodes::Node>
 {
     auto result = parseProgram();
 
-    applyTypePass(result);
+    applyTypeResolverPass(result);
+    applyFunctionResolverPass(result);
     applyAmbiguityResolverPass(result);
 
-    auto info = Passes::InformationRetriever().apply(result);
-    return applyNodeProcessingPass(std::move(result), info);
+    return applyNodeProcessingPass(std::move(result));
 }
 
 /* ----------------------------- Parser Passes ---------------------------- */
 
 /**
- * Applies the type pass to the
- * given AST.
+ * Applies the type resolver pass
+ * to the given AST.
  *
- * This pass is responsible for placing
- * all type definitions at the beginning
- * of the AST.
+ * This pass is responsible for resolving
+ * types defined in any and all scopes of
+ * the program. The resulting types are
+ * saved to a scoped map.
  */
-void Bardlang::Parsing::Parser::applyTypePass(RawNode& node)
+void Bardlang::Parsing::Parser::applyTypeResolverPass(RawNode& ast)
 {
+    Passes::TypeResolver resolver(std::move(m_Types));
+    std::visit(resolver, *ast);
+    m_Types = std::move(resolver.types());
+}
 
+/**
+ * Applies the function resolver pass
+ * to the given AST.
+ *
+ * This pass is responsible for resolving
+ * functions defined in any and all scopes of
+ * the program. The resulting functions are
+ * saved to a scoped map.
+ */
+void Bardlang::Parsing::Parser::applyFunctionResolverPass(RawNode& ast)
+{
+    Passes::FunctionResolver resolver(std::move(m_Functions), m_Types);
+    std::visit(resolver, *ast);
+    m_Functions = std::move(resolver.functions());
 }
 
 /**
@@ -63,20 +96,7 @@ void Bardlang::Parsing::Parser::applyTypePass(RawNode& node)
  */
 void Bardlang::Parsing::Parser::applyAmbiguityResolverPass(RawNode& ast)
 {
-    Passes::AmbiguityResolver resolver(m_Errors);
-
-    // TODO: retrieve these from somewhere
-    resolver.registerType("bool");
-    resolver.registerType("char");
-    resolver.registerType("float32");
-    resolver.registerType("float64");
-    resolver.registerType("int32");
-    resolver.registerType("int64");
-    resolver.registerType("uint32");
-    resolver.registerType("uint64");
-    resolver.registerType("void");
-
-    resolver.apply(ast);
+    std::visit(Passes::AmbiguityResolver(m_Types, m_Errors), *ast);
 }
 
 /**
@@ -93,11 +113,9 @@ void Bardlang::Parsing::Parser::applyAmbiguityResolverPass(RawNode& ast)
  * worry about, and relevant information is
  * more easily accessible).
  */
-auto Bardlang::Parsing::Parser::applyNodeProcessingPass(RawNode&& rawAST, const Passes::ASTInformation& info) -> std::unique_ptr<Nodes::Node>
+auto Bardlang::Parsing::Parser::applyNodeProcessingPass(RawNode&& rawAST) -> std::unique_ptr<Nodes::Node>
 {
-    Passes::NodeProcessor processor(info);
-
-    return std::visit(processor, *rawAST);
+    return std::visit(Passes::NodeProcessor(m_Types), *rawAST);
 }
 
 
@@ -501,7 +519,8 @@ auto Bardlang::Parsing::Parser::parseFunctionDefinition() -> RawNode
         std::move(type),
         std::move(name),
         std::move(params),
-        std::move(body)
+        std::move(body),
+        0
     );
 }
 

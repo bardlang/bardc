@@ -9,19 +9,19 @@
 #pragma once
 
 #include <Bardlang/parsing/nodes/variant.hpp>
+#include <Bardlang/utils.hpp>
 
 
 namespace Bardlang::Parsing::Passes {
-    struct ASTInformation;
-
     class NodeProcessor {
-        const ASTInformation& m_Info;
+        const Utils::TypeMap& m_Types;
 
         public:
-            NodeProcessor(const ASTInformation& info) noexcept;
+            NodeProcessor(const Utils::TypeMap& types) noexcept;
 
             std::unique_ptr<Nodes::Node> operator()(Nodes::Raw::AmbiguousSymbolStatement& node);
             std::unique_ptr<Nodes::Node> operator()(Nodes::Raw::BinaryOperation& node);
+            std::unique_ptr<Nodes::Node> operator()(Nodes::Raw::Cast& node);
             std::unique_ptr<Nodes::Node> operator()(Nodes::Raw::Container& node);
             std::unique_ptr<Nodes::Node> operator()(Nodes::Raw::Float32Literal& node);
             std::unique_ptr<Nodes::Node> operator()(Nodes::Raw::FunctionCall& node);

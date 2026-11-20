@@ -14,8 +14,8 @@
 using namespace Bardlang::Parsing::Nodes;
 
 
-Bardlang::Parsing::Passes::NodeProcessor::NodeProcessor(const ASTInformation& info) noexcept
-    : m_Info(info)
+Bardlang::Parsing::Passes::NodeProcessor::NodeProcessor(const Utils::TypeMap& types) noexcept
+    : m_Types(types)
 {
 
 }
@@ -30,6 +30,11 @@ auto Bardlang::Parsing::Passes::NodeProcessor::operator()(Raw::BinaryOperation& 
     // TODO: automatically insert type casts
     // or throw type errors where required
     return makeNodePtr<BinaryOperation>(node.op, visit(node.lhs), visit(node.rhs));
+}
+
+auto Bardlang::Parsing::Passes::NodeProcessor::operator()(Raw::Cast& node) -> std::unique_ptr<Node>
+{
+    throw Exceptions::Exception("not implemented");  // FIXME
 }
 
 auto Bardlang::Parsing::Passes::NodeProcessor::operator()(Raw::Container& node) -> std::unique_ptr<Node>
@@ -70,9 +75,10 @@ auto Bardlang::Parsing::Passes::NodeProcessor::operator()(Raw::FunctionCall& nod
     // The Raw::VariableAccess node may
     // be for a variable, in which case
     // the indirection can't be skipped.
-    return m_Info.functions.contains(fncName->identifier.lexeme)
-        ? makeNodePtr<StaticFunctionCall>(std::move(fncName->identifier), std::move(arguments))
-        : makeNodePtr<DynamicFunctionCall>(visit(node.function), std::move(arguments));
+    // return m_Functions.contains(fncName->identifier.lexeme)
+    //     ? makeNodePtr<StaticFunctionCall>(std::move(fncName->identifier), std::move(arguments))
+    //     : makeNodePtr<DynamicFunctionCall>(visit(node.function), std::move(arguments));
+    return nullptr;
 }
 
 auto Bardlang::Parsing::Passes::NodeProcessor::operator()(Raw::FunctionDefinition& node) -> std::unique_ptr<Node>
@@ -99,7 +105,7 @@ auto Bardlang::Parsing::Passes::NodeProcessor::operator()(Raw::Int32Literal& nod
 
 auto Bardlang::Parsing::Passes::NodeProcessor::operator()(Raw::PointerType& node) -> std::unique_ptr<Node>
 {
-    return makeNodePtr<PointerType>(visit(node.baseType), node.pointerAsterisk);
+    // return makeNodePtr<PointerType>(visit(node.baseType), node.pointerAsterisk);
 }
 
 auto Bardlang::Parsing::Passes::NodeProcessor::operator()(Raw::Return& node) -> std::unique_ptr<Node>
@@ -114,7 +120,7 @@ auto Bardlang::Parsing::Passes::NodeProcessor::operator()(Raw::StringLiteral& no
 
 auto Bardlang::Parsing::Passes::NodeProcessor::operator()(Raw::Type& node) -> std::unique_ptr<Node>
 {
-    return makeNodePtr<Type>(node);
+    // return makeNodePtr<Type>(node);
 }
 
 auto Bardlang::Parsing::Passes::NodeProcessor::operator()(Raw::UnaryOperation& node) -> std::unique_ptr<Node>

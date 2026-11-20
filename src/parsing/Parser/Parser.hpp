@@ -10,6 +10,7 @@
 
 #include <Bardlang/parsing/nodes/variant.hpp>
 #include <Bardlang/lexing.hpp>
+#include <Bardlang/utils.hpp>
 #include <functional>
 #include <memory>
 #include <vector>
@@ -18,8 +19,6 @@
 namespace Bardlang::Utils { class ErrorContainer; }
 
 namespace Bardlang::Parsing {
-    namespace Passes { struct ASTInformation; }
-
     class Parser {
         using RawNode = std::unique_ptr<Nodes::Raw::Node>;
 
@@ -28,6 +27,9 @@ namespace Bardlang::Parsing {
         Lexing::ITokenStream* m_TokenStream;
         Lexing::Token m_Current;
         std::array<Lexing::Token, LOOKAHEAD> m_Lookahead;
+
+        Utils::TypeMap m_Types;
+        Utils::TypeMap m_Functions;
         Utils::ErrorContainer& m_Errors;
 
         public:
@@ -39,9 +41,10 @@ namespace Bardlang::Parsing {
 
         private:
             // Passes:
-            void applyTypePass(RawNode& ast);
+            void applyTypeResolverPass(RawNode& ast);
+            void applyFunctionResolverPass(RawNode& ast);
             void applyAmbiguityResolverPass(RawNode& ast);
-            std::unique_ptr<Nodes::Node> applyNodeProcessingPass(RawNode&& rawAST, const Passes::ASTInformation& info);
+            std::unique_ptr<Nodes::Node> applyNodeProcessingPass(RawNode&& rawAST);
 
             // Grammar:
             RawNode parseProgram();
