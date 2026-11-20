@@ -21,11 +21,9 @@ namespace Bardlang::Parsing::Nodes::inline Processed {
     struct FunctionDefinition;
     struct Int32Literal;
     struct IntCast;
-    struct PointerType;
     struct Return;
     struct StaticFunctionCall;
     struct StringLiteral;
-    struct Type;
     struct UintCast;
     struct UnaryOperation;
     struct VariableAccess;
@@ -40,11 +38,9 @@ namespace Bardlang::Parsing::Nodes::inline Processed {
                               FunctionDefinition,
                               Int32Literal,
                               IntCast,
-                              PointerType,
                               Return,
                               StaticFunctionCall,
                               StringLiteral,
-                              Type,
                               UintCast,
                               UnaryOperation,
                               VariableAccess,
