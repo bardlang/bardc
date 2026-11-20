@@ -18,4 +18,7 @@ namespace Bardlang::Utils {
 
     template <>
     struct DefaultValue<void> { static constexpr void get() { return; } };
+
+    template <typename T, typename E>
+    struct ThrowDefaultValue { [[noreturn]] static constexpr T get() { throw E(); } };
 }
