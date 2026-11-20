@@ -80,9 +80,9 @@ void Bardlang::Parsing::Parser::applyTypeResolverPass(RawNode& ast)
  */
 void Bardlang::Parsing::Parser::applyFunctionResolverPass(RawNode& ast)
 {
-    Passes::TypeResolver resolver(std::move(m_Functions));
+    Passes::FunctionResolver resolver(std::move(m_Functions), m_Types);
     std::visit(resolver, *ast);
-    m_Functions = std::move(resolver.types());
+    m_Functions = std::move(resolver.functions());
 }
 
 /**

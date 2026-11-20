@@ -163,6 +163,8 @@ add_executable(bardlangc
     src/parsing/passes/AmbiguityResolver/AmbiguityResolver.hpp
     src/parsing/passes/ASTPrinter/ASTPrinter.cpp
     src/parsing/passes/ASTPrinter/ASTPrinter.hpp
+    src/parsing/passes/FunctionResolver/FunctionResolver.cpp
+    src/parsing/passes/FunctionResolver/FunctionResolver.hpp
     src/parsing/passes/NodeProcessor/NodeProcessor.cpp
     src/parsing/passes/NodeProcessor/NodeProcessor.hpp
     src/parsing/passes/TransformType/TransformType.cpp
