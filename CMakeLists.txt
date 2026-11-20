@@ -193,6 +193,8 @@ add_executable(bardlangc
     src/types/Int64/Int64.hpp
     src/types/Int8/Int8.cpp
     src/types/Int8/Int8.hpp
+    src/types/Pointer/Pointer.cpp
+    src/types/Pointer/Pointer.hpp
     src/types/Uint32/Uint32.cpp
     src/types/Uint32/Uint32.hpp
     src/types/Uint64/Uint64.cpp
