@@ -18,6 +18,7 @@ Bardlang::Parsing::Parser::Parser(Lexing::ITokenStream& input, Utils::ErrorConta
     , m_Current()
     , m_Lookahead()
     , m_Types()
+    , m_Functions()
     , m_Errors(errors)
 {
     m_Current = m_TokenStream->read();
@@ -44,6 +45,7 @@ auto Bardlang::Parsing::Parser::parse() -> std::unique_ptr<Nodes::Node>
     auto result = parseProgram();
 
     applyTypeResolverPass(result);
+    applyFunctionResolverPass(result);
     applyAmbiguityResolverPass(result);
 
     return applyNodeProcessingPass(std::move(result));
@@ -65,6 +67,22 @@ void Bardlang::Parsing::Parser::applyTypeResolverPass(RawNode& ast)
     Passes::TypeResolver resolver(std::move(m_Types));
     std::visit(resolver, *ast);
     m_Types = std::move(resolver.types());
+}
+
+/**
+ * Applies the function resolver pass
+ * to the given AST.
+ *
+ * This pass is responsible for resolving
+ * functions defined in any and all scopes of
+ * the program. The resulting functions are
+ * saved to a scoped map.
+ */
+void Bardlang::Parsing::Parser::applyFunctionResolverPass(RawNode& ast)
+{
+    Passes::TypeResolver resolver(std::move(m_Functions));
+    std::visit(resolver, *ast);
+    m_Functions = std::move(resolver.types());
 }
 
 /**

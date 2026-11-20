@@ -29,6 +29,7 @@ namespace Bardlang::Parsing {
         std::array<Lexing::Token, LOOKAHEAD> m_Lookahead;
 
         Utils::TypeMap m_Types;
+        Utils::TypeMap m_Functions;
         Utils::ErrorContainer& m_Errors;
 
         public:
@@ -41,6 +42,7 @@ namespace Bardlang::Parsing {
         private:
             // Passes:
             void applyTypeResolverPass(RawNode& ast);
+            void applyFunctionResolverPass(RawNode& ast);
             void applyAmbiguityResolverPass(RawNode& ast);
             std::unique_ptr<Nodes::Node> applyNodeProcessingPass(RawNode&& rawAST);
 

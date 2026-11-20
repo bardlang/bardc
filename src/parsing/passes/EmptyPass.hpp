@@ -30,11 +30,9 @@ namespace Bardlang::Parsing::Passes {
             inline ReturnType operator()(const Nodes::FunctionDefinition& node)  { return defaultValue(); }
             inline ReturnType operator()(const Nodes::Int32Literal& node)        { return defaultValue(); }
             inline ReturnType operator()(const Nodes::IntCast& node)             { return defaultValue(); }
-            inline ReturnType operator()(const Nodes::PointerType& node)         { return defaultValue(); }
             inline ReturnType operator()(const Nodes::Return& node)              { return defaultValue(); }
             inline ReturnType operator()(const Nodes::StaticFunctionCall& node)  { return defaultValue(); }
             inline ReturnType operator()(const Nodes::StringLiteral& node)       { return defaultValue(); }
-            inline ReturnType operator()(const Nodes::Type& node)                { return defaultValue(); }
             inline ReturnType operator()(const Nodes::UintCast& node)            { return defaultValue(); }
             inline ReturnType operator()(const Nodes::UnaryOperation& node)      { return defaultValue(); }
             inline ReturnType operator()(const Nodes::VariableAccess& node)      { return defaultValue(); }

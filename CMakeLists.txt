@@ -165,6 +165,8 @@ add_executable(bardlangc
     src/parsing/passes/ASTPrinter/ASTPrinter.hpp
     src/parsing/passes/NodeProcessor/NodeProcessor.cpp
     src/parsing/passes/NodeProcessor/NodeProcessor.hpp
+    src/parsing/passes/TransformType/TransformType.cpp
+    src/parsing/passes/TransformType/TransformType.hpp
     src/parsing/passes/TypeResolver/TypeResolver.cpp
     src/parsing/passes/TypeResolver/TypeResolver.hpp
     src/parsing/passes/EmptyPass.hpp
