@@ -166,7 +166,7 @@ namespace Bardlang::Types {
              * meaning it will return an empty span
              * despite being invocable.
              */
-            virtual std::span<std::unique_ptr<IType>> invokeParams() const = 0;
+            virtual std::span<const std::unique_ptr<IType>> invokeParams() const = 0;
 
             /* ----------------- Implementation ----------------- */
 

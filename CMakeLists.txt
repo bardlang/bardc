@@ -187,6 +187,8 @@ add_executable(bardlangc
     src/types/Float32/Float32.hpp
     src/types/Float64/Float64.cpp
     src/types/Float64/Float64.hpp
+    src/types/Function/Function.cpp
+    src/types/Function/Function.hpp
     src/types/Int32/Int32.cpp
     src/types/Int32/Int32.hpp
     src/types/Int64/Int64.cpp

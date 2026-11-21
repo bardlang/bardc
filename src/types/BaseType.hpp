@@ -36,7 +36,7 @@ namespace Bardlang::Types {
             inline std::unique_ptr<IType> supportsNegate() const override    { return nullptr; }
 
             // Misc. operations
-            inline std::unique_ptr<IType> supportsInvoke() const override          { return nullptr; }
-            inline std::span<std::unique_ptr<IType>> invokeParams() const override { return {}; }
+            inline std::unique_ptr<IType> supportsInvoke() const override                { return nullptr; }
+            inline std::span<const std::unique_ptr<IType>> invokeParams() const override { return {}; }
     };
 }
