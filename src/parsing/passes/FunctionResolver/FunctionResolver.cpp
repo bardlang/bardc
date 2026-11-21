@@ -29,8 +29,12 @@ void Bardlang::Parsing::Passes::FunctionResolver::operator()(Nodes::Raw::Contain
 
 void Bardlang::Parsing::Passes::FunctionResolver::operator()(Nodes::Raw::FunctionDefinition& node)
 {
-    // TODO: add function type to map
-    // m_Functions[m_CurrentScope][node.name.lexeme] = ...;
+    auto fnc = std::make_unique<Types::Function>(getType(node.returnType));
+    for (auto& param : node.parameters) {
+        fnc->addParameter(getType(param.type));
+    }
+
+    m_Functions[m_CurrentScope][node.name.lexeme] = std::move(fnc);
 
     auto oldScope = m_CurrentScope;
     m_CurrentScope = node.scope;
