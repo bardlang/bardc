@@ -14,15 +14,12 @@
 using namespace Bardlang::Parsing::Nodes;
 
 
-Bardlang::Parsing::Passes::NodeProcessor::NodeProcessor(const Utils::TypeMap& types) noexcept
+Bardlang::Parsing::Passes::NodeProcessor::NodeProcessor(const Utils::TypeMap& types, const Utils::TypeMap& functions) noexcept
     : m_Types(types)
+    , m_Functions(functions)
+    , m_CurrentScope(types.globalID())
 {
 
-}
-
-auto Bardlang::Parsing::Passes::NodeProcessor::operator()(Raw::AmbiguousSymbolStatement& node) -> std::unique_ptr<Node>
-{
-    throw Exceptions::Exception("NodeProcessor: developer error: impossible state (ambiguous symbol stmt node)");
 }
 
 auto Bardlang::Parsing::Passes::NodeProcessor::operator()(Raw::BinaryOperation& node) -> std::unique_ptr<Node>
@@ -34,7 +31,7 @@ auto Bardlang::Parsing::Passes::NodeProcessor::operator()(Raw::BinaryOperation& 
 
 auto Bardlang::Parsing::Passes::NodeProcessor::operator()(Raw::Cast& node) -> std::unique_ptr<Node>
 {
-    throw Exceptions::Exception("not implemented");  // FIXME
+    throw Exceptions::Exception("not implemented");  // TODO: Implement
 }
 
 auto Bardlang::Parsing::Passes::NodeProcessor::operator()(Raw::Container& node) -> std::unique_ptr<Node>
@@ -75,37 +72,37 @@ auto Bardlang::Parsing::Passes::NodeProcessor::operator()(Raw::FunctionCall& nod
     // The Raw::VariableAccess node may
     // be for a variable, in which case
     // the indirection can't be skipped.
-    // return m_Functions.contains(fncName->identifier.lexeme)
-    //     ? makeNodePtr<StaticFunctionCall>(std::move(fncName->identifier), std::move(arguments))
-    //     : makeNodePtr<DynamicFunctionCall>(visit(node.function), std::move(arguments));
-    return nullptr;
+    return m_Functions.contains(m_CurrentScope, fncName->identifier.lexeme)
+        ? makeNodePtr<StaticFunctionCall>(std::move(fncName->identifier), std::move(arguments))
+        : makeNodePtr<DynamicFunctionCall>(visit(node.function), std::move(arguments));
 }
 
 auto Bardlang::Parsing::Passes::NodeProcessor::operator()(Raw::FunctionDefinition& node) -> std::unique_ptr<Node>
 {
     std::vector<FunctionDefinition::Parameter> parameters;
+
     for (auto& rawParam : node.parameters) {
         auto& param = parameters.emplace_back();
         param.type = visit(rawParam.type);
         param.name = std::move(rawParam.name);
     }
 
+    auto oldScope = m_CurrentScope;
+    m_CurrentScope = node.scope;
+    auto fncBody = visit(node.definition);
+    m_CurrentScope = oldScope;
+
     return makeNodePtr<FunctionDefinition>(
         visit(node.returnType),
         std::move(node.name),
         std::move(parameters),
-        visit(node.definition)
+        std::move(fncBody)
     );
 }
 
 auto Bardlang::Parsing::Passes::NodeProcessor::operator()(Raw::Int32Literal& node) -> std::unique_ptr<Node>
 {
     return makeNodePtr<Int32Literal>(node);
-}
-
-auto Bardlang::Parsing::Passes::NodeProcessor::operator()(Raw::PointerType& node) -> std::unique_ptr<Node>
-{
-    // return makeNodePtr<PointerType>(visit(node.baseType), node.pointerAsterisk);
 }
 
 auto Bardlang::Parsing::Passes::NodeProcessor::operator()(Raw::Return& node) -> std::unique_ptr<Node>
@@ -116,11 +113,6 @@ auto Bardlang::Parsing::Passes::NodeProcessor::operator()(Raw::Return& node) -> 
 auto Bardlang::Parsing::Passes::NodeProcessor::operator()(Raw::StringLiteral& node) -> std::unique_ptr<Node>
 {
     return makeNodePtr<StringLiteral>(node);
-}
-
-auto Bardlang::Parsing::Passes::NodeProcessor::operator()(Raw::Type& node) -> std::unique_ptr<Node>
-{
-    // return makeNodePtr<Type>(node);
 }
 
 auto Bardlang::Parsing::Passes::NodeProcessor::operator()(Raw::UnaryOperation& node) -> std::unique_ptr<Node>

@@ -16,16 +16,8 @@ Bardlang::Parsing::Passes::TypeResolver::TypeResolver(Utils::TypeMap&& types)
 {
     if (m_Types.empty())
         m_Types.emplace();
-}
 
-void Bardlang::Parsing::Passes::TypeResolver::operator()(Nodes::Raw::BinaryOperation& node)
-{
-
-}
-
-void Bardlang::Parsing::Passes::TypeResolver::operator()(Nodes::Raw::Cast& node)
-{
-
+    m_CurrentScope = m_Types.globalID();
 }
 
 void Bardlang::Parsing::Passes::TypeResolver::operator()(Nodes::Raw::Container& node)
@@ -33,16 +25,6 @@ void Bardlang::Parsing::Passes::TypeResolver::operator()(Nodes::Raw::Container& 
     for (auto& childNode : node.nodes) {
         visit(childNode);
     }
-}
-
-void Bardlang::Parsing::Passes::TypeResolver::operator()(Nodes::Raw::Float32Literal& node)
-{
-
-}
-
-void Bardlang::Parsing::Passes::TypeResolver::operator()(Nodes::Raw::FunctionCall& node)
-{
-
 }
 
 void Bardlang::Parsing::Passes::TypeResolver::operator()(Nodes::Raw::FunctionDefinition& node)
@@ -55,51 +37,6 @@ void Bardlang::Parsing::Passes::TypeResolver::operator()(Nodes::Raw::FunctionDef
     visit(node.definition);
 
     m_CurrentScope = oldScope;
-}
-
-void Bardlang::Parsing::Passes::TypeResolver::operator()(Nodes::Raw::Int32Literal& node)
-{
-
-}
-
-void Bardlang::Parsing::Passes::TypeResolver::operator()(Nodes::Raw::PointerType& node)
-{
-
-}
-
-void Bardlang::Parsing::Passes::TypeResolver::operator()(Nodes::Raw::Return& node)
-{
-
-}
-
-void Bardlang::Parsing::Passes::TypeResolver::operator()(Nodes::Raw::StringLiteral& node)
-{
-
-}
-
-void Bardlang::Parsing::Passes::TypeResolver::operator()(Nodes::Raw::Type& node)
-{
-
-}
-
-void Bardlang::Parsing::Passes::TypeResolver::operator()(Nodes::Raw::UnaryOperation& node)
-{
-
-}
-
-void Bardlang::Parsing::Passes::TypeResolver::operator()(Nodes::Raw::VariableAccess& node)
-{
-
-}
-
-void Bardlang::Parsing::Passes::TypeResolver::operator()(Nodes::Raw::VariableAssignment& node)
-{
-
-}
-
-void Bardlang::Parsing::Passes::TypeResolver::operator()(Nodes::Raw::VariableDeclaration& node)
-{
-
 }
 
 void Bardlang::Parsing::Passes::TypeResolver::visit(std::unique_ptr<Nodes::Raw::Node>& node)

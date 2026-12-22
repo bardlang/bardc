@@ -8,18 +8,32 @@
 
 #pragma once
 
+#include "../EmptyRawPass.hpp"
 #include <Bardlang/parsing/nodes/variant.hpp>
 #include <Bardlang/utils.hpp>
 
 
 namespace Bardlang::Parsing::Passes {
-    class NodeProcessor {
+    namespace Impl {
+        struct NodeProcessorError : Exceptions::Exception {
+            NodeProcessorError()
+                : Exception("node processor: visiting unsupported node type")
+            {}
+        };
+
+        using NodeProcessorDefault = Utils::ThrowDefaultValue<std::unique_ptr<Nodes::Node>, NodeProcessorError>;
+    }
+
+    class NodeProcessor : public EmptyRawPass<std::unique_ptr<Nodes::Node>, Impl::NodeProcessorDefault> {
         const Utils::TypeMap& m_Types;
+        const Utils::TypeMap& m_Functions;
+        Utils::TypeMap::ScopeID m_CurrentScope;
 
         public:
-            NodeProcessor(const Utils::TypeMap& types) noexcept;
+            NodeProcessor(const Utils::TypeMap& types, const Utils::TypeMap& functions) noexcept;
 
-            std::unique_ptr<Nodes::Node> operator()(Nodes::Raw::AmbiguousSymbolStatement& node);
+            using EmptyRawPass::operator();
+
             std::unique_ptr<Nodes::Node> operator()(Nodes::Raw::BinaryOperation& node);
             std::unique_ptr<Nodes::Node> operator()(Nodes::Raw::Cast& node);
             std::unique_ptr<Nodes::Node> operator()(Nodes::Raw::Container& node);
@@ -27,10 +41,8 @@ namespace Bardlang::Parsing::Passes {
             std::unique_ptr<Nodes::Node> operator()(Nodes::Raw::FunctionCall& node);
             std::unique_ptr<Nodes::Node> operator()(Nodes::Raw::FunctionDefinition& node);
             std::unique_ptr<Nodes::Node> operator()(Nodes::Raw::Int32Literal& node);
-            std::unique_ptr<Nodes::Node> operator()(Nodes::Raw::PointerType& node);
             std::unique_ptr<Nodes::Node> operator()(Nodes::Raw::Return& node);
             std::unique_ptr<Nodes::Node> operator()(Nodes::Raw::StringLiteral& node);
-            std::unique_ptr<Nodes::Node> operator()(Nodes::Raw::Type& node);
             std::unique_ptr<Nodes::Node> operator()(Nodes::Raw::UnaryOperation& node);
             std::unique_ptr<Nodes::Node> operator()(Nodes::Raw::VariableAccess& node);
             std::unique_ptr<Nodes::Node> operator()(Nodes::Raw::VariableAssignment& node);

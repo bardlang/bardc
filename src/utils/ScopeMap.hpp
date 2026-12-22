@@ -111,6 +111,7 @@ namespace Bardlang::Utils {
 
                 m_IndexToScopeId[index] = scope.id;
                 m_ScopeIdToIndex[scope.id] = index;
+                m_GlobalScope = scope.id;
 
                 return scope.id;
             }
@@ -213,11 +214,11 @@ namespace Bardlang::Utils {
 
             constexpr void swap(ScopeMap& other) noexcept
             {
-                std::swap(m_IndexToScopeId, other.m_IndexToScopeId);
                 std::swap(m_ScopeIdToIndex, other.m_ScopeIdToIndex);
-                std::swap(m_Scopes, other.m_Scopes);
-                std::swap(m_GlobalScope, other.m_GlobalScope);
-                std::swap(m_NextScope, other.m_NextScope);
+                std::swap(m_IndexToScopeId, other.m_IndexToScopeId);
+                std::swap(m_Scopes,         other.m_Scopes);
+                std::swap(m_GlobalScope,    other.m_GlobalScope);
+                std::swap(m_NextScope,      other.m_NextScope);
             }
 
             constexpr ScopeMap& operator=(ScopeMap&& other) noexcept { swap(other); return *this; }

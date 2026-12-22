@@ -115,7 +115,7 @@ void Bardlang::Parsing::Parser::applyAmbiguityResolverPass(RawNode& ast)
  */
 auto Bardlang::Parsing::Parser::applyNodeProcessingPass(RawNode&& rawAST) -> std::unique_ptr<Nodes::Node>
 {
-    return std::visit(Passes::NodeProcessor(m_Types), *rawAST);
+    return std::visit(Passes::NodeProcessor(m_Types, m_Functions), *rawAST);
 }
 
 
