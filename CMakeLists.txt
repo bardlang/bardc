@@ -8,21 +8,12 @@
 cmake_minimum_required(VERSION 3.15)
 
 project(Bardlang-Compiler VERSION 1.0
-                           DESCRIPTION "Official Bardlang Compiler"
-                           LANGUAGES CXX)
+                          DESCRIPTION "Official Bardlang Compiler"
+                          LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 
-# Add custom asan build type to run the address sanitizer:
-if(CMAKE_BUILD_TYPE MATCHES "Asan")
-    set(
-        CMAKE_CXX_FLAGS
-        "${CMAKE_CXX_FLAGS} -g -fsanitize=address"
-    )
-endif()
-
-
-add_executable(bardlangc
+add_executable(bardc
     src/compiling/Compiler/Compiler.cpp
     src/compiling/Compiler/Compiler.hpp
     src/compiling/Context/Context.cpp
